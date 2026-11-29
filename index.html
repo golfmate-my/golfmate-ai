@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -41,6 +40,33 @@ input,select,textarea {
 input:focus,select:focus,textarea:focus {border-color:var(--gold)}
 textarea {resize:vertical;min-height:65px}
 .grid {display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid > div {min-width:0}
+.grid input,.grid select {min-width:0;max-width:100%}
+/* Keep the practice date control consistent and contained on narrow screens. */
+.grid input[type="date"] {
+  display:block;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  height:46px;
+  padding:10px 8px;
+  border:1px solid var(--line);
+  border-radius:10px;
+  font:inherit;
+  font-size:14px;
+  line-height:normal;
+  color-scheme:dark;
+  -webkit-appearance:none;
+  appearance:none;
+}
+.grid input[type="date"]::-webkit-date-and-time-value {
+  min-height:1em;
+  text-align:left;
+}
+.grid input[type="date"]::-webkit-calendar-picker-indicator {
+  margin:0;
+  padding:0;
+}
 button {
   border:0;border-radius:11px;padding:14px 16px;
   background:var(--gold);color:#182017;font-size:14px;
@@ -83,9 +109,6 @@ nav button.active {color:var(--gold)}
 .hidden {display:none}
 .note {font-size:11px;color:var(--muted);line-height:1.5}
 h2 {font-size:17px;margin:0 0 8px}
-.grid > div {min-width:0}
-.grid input,.grid select {min-width:0;max-width:100%}
-
 @media(max-width:600px) {
   .grid {grid-template-columns:1fr}
 }
@@ -169,7 +192,6 @@ h2 {font-size:17px;margin:0 0 8px}
     </div>
     <div style="margin-top:15px">
       <button class="secondary" onclick="saveSession()">Save Session</button>
-      <button class="secondary" onclick="exportCSV()">Export CSV</button>
     </div>
   </div>
 
@@ -183,6 +205,7 @@ h2 {font-size:17px;margin:0 0 8px}
   <h1>Practice History</h1>
   <div class="sub">Your saved range sessions.</div>
   <div id="sessions"></div>
+  <button class="secondary full" onclick="exportCSV()">Export CSV</button>
 </section>
 
 <section id="profile" class="hidden">
@@ -245,7 +268,7 @@ function update() {
     <div class="shot">
       <div>
         <strong>${escapeHTML(s.club)}</strong>
-        <small>${escapeHTML(s.contact)} · ${escapeHTML(s.direction)} · ${s.time}</small>
+        <small>${escapeHTML(s.contact)} · ${escapeHTML(s.direction)} · ${escapeHTML(s.time)}</small>
         ${s.notes?`<small>${escapeHTML(s.notes)}</small>`:''}
       </div>
       <div style="text-align:right">
@@ -298,7 +321,7 @@ function renderSessions() {
         <div class="stat"><strong>${s.average}m</strong><small>AVG CARRY</small></div>
         <div class="stat"><strong>${s.fat}</strong><small>FAT SHOTS</small></div>
       </div>
-      <p class="note">${s.duration} minutes · ${s.shots.length} recorded shots</p>
+      <p class="note">${escapeHTML(s.duration)} minutes · ${s.shots.length} recorded shots</p>
       <button class="secondary" onclick="viewSession(${i})">View Shots</button>
     </div>`).join('') : '<div class="card empty">No saved sessions yet.</div>';
 }
@@ -309,17 +332,30 @@ function viewSession(i) {
 }
 
 function exportCSV() {
-  if (!shots.length) {
-    alert('No current shots to export.');
+  if (!sessions.length) {
+    alert('No saved practice sessions to export.');
     return;
   }
-  const rows=[['Club','Carry metres','Contact','Direction','Notes','Time']];
-  shots.forEach(s=>rows.push([s.club,s.carry,s.contact,s.direction,s.notes,s.time]));
-  const csv=rows.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
-  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+  const rows=[['Session Date','Duration (minutes)','Club','Carry metres','Contact quality','Direction','Notes','Shot time']];
+  sessions.forEach(session => {
+    (session.shots || []).forEach(shot => rows.push([
+      session.date || '',
+      session.duration || '',
+      shot.club || '',
+      shot.carry ?? '',
+      shot.contact || '',
+      shot.direction || '',
+      shot.notes || '',
+      shot.time || ''
+    ]));
+  });
+  const csv=rows.map(row=>row.map(value=>'"'+String(value).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+  const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'});
   const url=URL.createObjectURL(blob);
   const a=document.createElement('a');
-  a.href=url;a.download='golfmate-practice.csv';a.click();
+  a.href=url;
+  a.download='golfmate-practice-history.csv';
+  a.click();
   URL.revokeObjectURL(url);
 }
 
