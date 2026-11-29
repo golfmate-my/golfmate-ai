@@ -84,6 +84,31 @@ nav button.active {color:var(--gold)}
 h2 {font-size:17px;margin:0 0 8px}
 .grid > div {min-width:0}
 .grid input,.grid select {min-width:0;max-width:100%}
+/* Keep the date and duration controls aligned and contained on iPhone Safari. */
+.grid #practiceDate,.grid #duration {
+  display:block;
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  height:46px;
+  margin:0;
+  padding:10px 8px;
+  font:inherit;
+  font-size:14px;
+  line-height:normal;
+}
+.grid #practiceDate {
+  color-scheme:dark;
+}
+.grid #practiceDate::-webkit-date-and-time-value {
+  min-height:1em;
+  text-align:left;
+}
+.grid #practiceDate::-webkit-calendar-picker-indicator {
+  margin:0;
+  padding:0;
+}
 /* Contact quality visual summaries */
 .contact-summary {margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
 .contact-summary-title {font-size:14px;font-weight:750;margin-bottom:13px}
