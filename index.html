@@ -1,0 +1,332 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1712">
+<title>GolfMate AI</title>
+<style>
+:root {
+  --bg:#0b1712; --panel:#14231b; --panel2:#1b2d23;
+  --gold:#d6b66b; --green:#a8c5a0; --muted:#9aab9f;
+  --white:#f4f4ec; --line:#2c4034;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;background:var(--bg);color:var(--white);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+header {
+  padding:22px 20px 16px;border-bottom:1px solid var(--line);
+  display:flex;justify-content:space-between;align-items:center;
+}
+.logo {font-size:20px;font-weight:800;letter-spacing:.3px}
+.logo span {color:var(--gold)}
+.tag {font-size:10px;color:var(--muted);letter-spacing:1.5px;margin-top:4px}
+main {max-width:650px;margin:auto;padding:20px 16px 105px}
+h1 {font-size:25px;margin:8px 0 5px}
+.sub {color:var(--muted);font-size:13px;margin-bottom:22px}
+.card {
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:17px;padding:17px;margin-bottom:15px;
+}
+.section-title {font-size:15px;font-weight:750;margin-bottom:15px}
+label {display:block;font-size:12px;color:var(--muted);margin:13px 0 7px}
+input,select,textarea {
+  width:100%;padding:13px;border:1px solid var(--line);
+  border-radius:10px;background:#0d1b14;color:var(--white);
+  font-size:15px;outline:none;
+}
+input:focus,select:focus,textarea:focus {border-color:var(--gold)}
+textarea {resize:vertical;min-height:65px}
+.grid {display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button {
+  border:0;border-radius:11px;padding:14px 16px;
+  background:var(--gold);color:#182017;font-size:14px;
+  font-weight:750;cursor:pointer;
+}
+button.secondary {
+  background:var(--panel2);color:var(--white);
+  border:1px solid var(--line);
+}
+button.danger {background:#492923;color:#ffe2d8}
+button:active {opacity:.8}
+.full {width:100%;margin-top:16px}
+.stats {display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.stat {background:var(--panel2);padding:13px 9px;border-radius:12px}
+.stat strong {display:block;font-size:22px;color:var(--gold)}
+.stat small {font-size:10px;color:var(--muted)}
+.shot {
+  padding:13px 0;border-bottom:1px solid var(--line);
+  display:flex;justify-content:space-between;gap:12px;
+}
+.shot:last-child {border:0}
+.shot strong {font-size:14px}
+.shot small {display:block;color:var(--muted);font-size:11px;margin-top:5px}
+.distance {font-size:19px;font-weight:750;color:var(--gold);white-space:nowrap}
+.pill {
+  display:inline-block;background:var(--panel2);color:var(--green);
+  border-radius:20px;padding:5px 9px;font-size:10px;margin:3px 3px 0 0;
+}
+.empty {text-align:center;color:var(--muted);padding:22px 5px;font-size:13px}
+nav {
+  position:fixed;bottom:0;left:0;right:0;background:#101e17;
+  border-top:1px solid var(--line);display:flex;justify-content:space-around;
+  padding:11px 5px calc(11px + env(safe-area-inset-bottom));
+}
+nav button {
+  background:transparent;color:var(--muted);padding:7px 12px;
+  font-size:11px;font-weight:600;
+}
+nav button.active {color:var(--gold)}
+.hidden {display:none}
+.note {font-size:11px;color:var(--muted);line-height:1.5}
+h2 {font-size:17px;margin:0 0 8px}
+@media(max-width:380px) {.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="logo">GolfMate <span>AI</span></div>
+    <div class="tag">TRACK. IMPROVE. PLAY BETTER.</div>
+  </div>
+  <div style="color:var(--gold);font-size:12px">● RANGE</div>
+</header>
+
+<main>
+<section id="practice">
+  <h1>Range Practice</h1>
+  <div class="sub">Build better habits, one shot at a time.</div>
+
+  <div class="card">
+    <div class="section-title">Practice Session</div>
+    <div class="grid">
+      <div>
+        <label for="practiceDate">Date</label>
+        <input type="date" id="practiceDate">
+      </div>
+      <div>
+        <label for="duration">Duration</label>
+        <select id="duration">
+          <option value="30">30 minutes</option>
+          <option value="45">45 minutes</option>
+          <option value="60" selected>60 minutes</option>
+          <option value="90">90 minutes</option>
+          <option value="120">120 minutes</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">Log Your Shot</div>
+    <label for="club">Club</label>
+    <select id="club">
+      <option>Driver</option><option>3 Wood</option><option>5 Wood</option>
+      <option>Hybrid</option><option>4 Iron</option><option>5 Iron</option>
+      <option>6 Iron</option><option>7 Iron</option><option>8 Iron</option>
+      <option>9 Iron</option><option>PW</option><option>GW</option>
+      <option>SW</option><option>LW</option>
+    </select>
+    <div class="grid">
+      <div>
+        <label for="carry">Carry (metres)</label>
+        <input type="number" id="carry" min="0" max="400" placeholder="e.g. 140">
+      </div>
+      <div>
+        <label for="contact">Contact quality</label>
+        <select id="contact">
+          <option>Excellent</option><option selected>Good</option>
+          <option>Fat</option><option>Thin</option>
+          <option>Topped</option><option>Other mishit</option>
+        </select>
+      </div>
+    </div>
+    <label for="direction">Direction / Shot Shape</label>
+    <select id="direction">
+      <option>Straight</option><option>Draw</option><option>Push-draw</option>
+      <option>Fade</option><option>Slice</option><option>Push</option>
+      <option>Pull</option><option>Hook</option><option>Pull-hook</option>
+    </select>
+    <label for="notes">Notes (optional)</label>
+    <textarea id="notes" placeholder="e.g. Good contact, slightly right..."></textarea>
+    <button class="full" onclick="addShot()">＋ Add Shot</button>
+  </div>
+
+  <div class="card">
+    <div class="section-title">Session Summary</div>
+    <div class="stats">
+      <div class="stat"><strong id="total">0</strong><small>SHOTS</small></div>
+      <div class="stat"><strong id="average">—</strong><small>AVG CARRY</small></div>
+      <div class="stat"><strong id="fat">0</strong><small>FAT SHOTS</small></div>
+    </div>
+    <div style="margin-top:15px">
+      <button class="secondary" onclick="saveSession()">Save Session</button>
+      <button class="secondary" onclick="exportCSV()">Export CSV</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">Current Shot History</div>
+    <div id="shots"><div class="empty">Your recorded shots will appear here.</div></div>
+  </div>
+</section>
+
+<section id="history" class="hidden">
+  <h1>Practice History</h1>
+  <div class="sub">Your saved range sessions.</div>
+  <div id="sessions"></div>
+</section>
+
+<section id="profile" class="hidden">
+  <h1>My GolfMate</h1>
+  <div class="sub">Your golfing journey starts here.</div>
+  <div class="card">
+    <h2>My Improvement Goal</h2>
+    <p style="color:var(--muted);font-size:13px">Current goal: Break 100</p>
+    <p style="color:var(--muted);font-size:13px">Track your practice and work towards more consistent golf.</p>
+  </div>
+  <div class="card">
+    <h2>About GolfMate AI</h2>
+    <p class="note">Track. Improve. Play Better.</p>
+    <p class="note">Your personal golf improvement companion.</p>
+    <p class="note">Prototype version 1.0</p>
+  </div>
+</section>
+</main>
+
+<nav>
+  <button class="active" onclick="showTab('practice',this)">Practice</button>
+  <button onclick="showTab('history',this)">History</button>
+  <button onclick="showTab('profile',this)">Profile</button>
+</nav>
+
+<script>
+const $ = id => document.getElementById(id);
+let shots = [];
+let sessions = JSON.parse(localStorage.getItem('gm_sessions') || '[]');
+
+$('practiceDate').value = new Date().toISOString().slice(0,10);
+
+function addShot() {
+  const carry = Number($('carry').value);
+  if (!carry || carry < 1 || carry > 400) {
+    alert('Please enter a valid carry distance in metres.');
+    return;
+  }
+  shots.unshift({
+    club:$('club').value,
+    carry,
+    contact:$('contact').value,
+    direction:$('direction').value,
+    notes:$('notes').value.trim(),
+    time:new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})
+  });
+  $('carry').value='';
+  $('notes').value='';
+  update();
+}
+
+function update() {
+  $('total').textContent=shots.length;
+  const distances=shots.map(s=>s.carry);
+  $('average').textContent=distances.length
+    ? Math.round(distances.reduce((a,b)=>a+b,0)/distances.length)+'m' : '—';
+  $('fat').textContent=shots.filter(s=>s.contact==='Fat').length;
+
+  $('shots').innerHTML=shots.length ? shots.map((s,i)=>`
+    <div class="shot">
+      <div>
+        <strong>${escapeHTML(s.club)}</strong>
+        <small>${escapeHTML(s.contact)} · ${escapeHTML(s.direction)} · ${s.time}</small>
+        ${s.notes?`<small>${escapeHTML(s.notes)}</small>`:''}
+      </div>
+      <div style="text-align:right">
+        <div class="distance">${s.carry}m</div>
+        <button class="danger" style="padding:5px 9px;margin-top:5px;font-size:10px" onclick="deleteShot(${i})">Remove</button>
+      </div>
+    </div>`).join('') : '<div class="empty">Your recorded shots will appear here.</div>';
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+
+function deleteShot(i) {
+  shots.splice(i,1);
+  update();
+}
+
+function saveSession() {
+  if (!shots.length) {
+    alert('Record at least one shot before saving.');
+    return;
+  }
+  const copy=shots.map(s=>({...s}));
+  const distances=copy.map(s=>s.carry);
+  const session={
+    date:$('practiceDate').value,
+    duration:$('duration').value,
+    count:copy.length,
+    average:Math.round(distances.reduce((a,b)=>a+b,0)/distances.length),
+    fat:copy.filter(s=>s.contact==='Fat').length,
+    shots:copy
+  };
+  sessions.unshift(session);
+  localStorage.setItem('gm_sessions',JSON.stringify(sessions));
+  shots=[];
+  update();
+  renderSessions();
+  alert('Practice session saved!');
+}
+
+function renderSessions() {
+  $('sessions').innerHTML=sessions.length ? sessions.map((s,i)=>`
+    <div class="card">
+      <h2>${escapeHTML(s.date)}</h2>
+      <div class="stats" style="margin-top:12px">
+        <div class="stat"><strong>${s.count}</strong><small>SHOTS</small></div>
+        <div class="stat"><strong>${s.average}m</strong><small>AVG CARRY</small></div>
+        <div class="stat"><strong>${s.fat}</strong><small>FAT SHOTS</small></div>
+      </div>
+      <p class="note">${s.duration} minutes · ${s.shots.length} recorded shots</p>
+      <button class="secondary" onclick="viewSession(${i})">View Shots</button>
+    </div>`).join('') : '<div class="card empty">No saved sessions yet.</div>';
+}
+
+function viewSession(i) {
+  const s=sessions[i];
+  alert(s.shots.map(x=>`${x.club}: ${x.carry}m — ${x.contact}, ${x.direction}`).join('\n'));
+}
+
+function exportCSV() {
+  if (!shots.length) {
+    alert('No current shots to export.');
+    return;
+  }
+  const rows=[['Club','Carry metres','Contact','Direction','Notes','Time']];
+  shots.forEach(s=>rows.push([s.club,s.carry,s.contact,s.direction,s.notes,s.time]));
+  const csv=rows.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download='golfmate-practice.csv';a.click();
+  URL.revokeObjectURL(url);
+}
+
+function showTab(tab,button) {
+  ['practice','history','profile'].forEach(id=>$(id).classList.toggle('hidden',id!==tab));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  button.classList.add('active');
+  if(tab==='history') renderSessions();
+}
+
+update();
+renderSessions();
+</script>
+</body>
+</html>
