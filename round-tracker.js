@@ -1,3 +1,4 @@
+
 /*
  * GolfMate AI — Multi-Course Round Tracker
  * Development branch only.
@@ -19,9 +20,6 @@
 
   const metres = "m";
 
-  // Hole format: [course hole, par, stroke index, distance]
-  // Where multiple tee distances are available:
-  // [course hole, par, stroke index, black, blue, white, red]
   const COURSES = {
     kgpa: {
       name: "Kelab Golf Perkhidmatan Awam (KGPA)",
@@ -65,7 +63,7 @@
         ]
       },
       tees: ["Club tee"],
-      teeIndex: { "Club tee":3 },
+      teeIndex: {"Club tee":3},
       nineChoice: true,
       provisional: true
     },
@@ -100,16 +98,15 @@
         ]
       },
       tees: ["Club tee"],
-      teeIndex: { "Club tee":3 },
+      teeIndex: {"Club tee":3},
       nineChoice: false,
       provisional: true
-    },
-
-    templ er: null
+    }
   };
 
-  // Templer Park distances converted from yards to metres.
-  function yd(value) { return Math.round(value * 0.9144); }
+  function yd(value) {
+    return Math.round(value * 0.9144);
+  }
 
   COURSES.templer = {
     name: "Templer Park Country Club",
@@ -130,8 +127,6 @@
     verified: "Official scorecard yardages converted to metres"
   };
 
-  // Saujana Bunga Raya published yardages converted to metres.
-  // Palm is marked provisional until its full scorecard is verified.
   const bungaYards = [
     [5,15,523],[4,7,398],[4,3,447],[4,1,417],[4,9,423],[3,17,172],
     [5,11,557],[4,13,383],[4,5,430],[5,6,606],[4,18,363],[3,16,190],
@@ -158,8 +153,6 @@
     verified: "Bunga Raya published yardages converted to metres; Palm provisional"
   };
 
-  // Tropicana's standard nine-hole rotations.
-  // Distances are provisional test values pending full tee-by-tee verification.
   const tropNines = {
     "East 1": [
       [1,4,null,360],[2,4,null,350],[3,5,null,480],
@@ -203,7 +196,10 @@
     try {
       localStorage.setItem(key, JSON.stringify(value));
       return true;
-    } catch (e) { console.warn("GolfMate storage error",e); return false; }
+    } catch (e) {
+      console.warn("GolfMate storage error",e);
+      return false;
+    }
   }
 
   function esc(v) {
@@ -261,16 +257,22 @@
     injectStyles();
     if(!$("roundTracker")){
       const section=document.createElement("section");
-      section.id="roundTracker";section.className="hidden";
+      section.id="roundTracker";
+      section.className="hidden";
       main.insertBefore(section,main.firstElementChild);
     }
     if(![...nav.querySelectorAll("button")].some(b=>b.textContent.trim()==="Round")){
       const b=document.createElement("button");
-      b.type="button";b.textContent="Round";b.addEventListener("click",showRound);
+      b.type="button";
+      b.textContent="Round";
+      b.addEventListener("click",showRound);
       nav.insertBefore(b,nav.lastElementChild);
       nav.addEventListener("click",e=>{
         const clicked=e.target.closest("button");
-        if(clicked&&clicked!==b){$("roundTracker").classList.add("hidden");b.classList.remove("active");}
+        if(clicked&&clicked!==b){
+          $("roundTracker").classList.add("hidden");
+          b.classList.remove("active");
+        }
       },true);
     }
     return true;
@@ -286,7 +288,10 @@
   }
 
   function renderSetup() {
-    round=null;currentHole=0;expandedPlayerId=null;agreementDraft=[];
+    round=null;
+    currentHole=0;
+    expandedPlayerId=null;
+    agreementDraft=[];
     $("roundTracker").innerHTML=`
       <h1>Round Tracker</h1><div class="sub">Set up your game, add players and keep score.</div>
       <div id="gmResume"></div>
@@ -334,14 +339,24 @@
     $("gmAddPlayer").addEventListener("click",addPlayerInput);
     $("gmPlayersSetup").addEventListener("click",e=>{
       const b=e.target.closest("[data-remove-player]");
-      if(b){const vals=playerSetupCards().filter(c=>c!==b.closest("[data-player-card]")).map(readPlayerCard);renderPlayerSetup(vals);renderAgreementSetup();}
+      if(b){
+        const vals=playerSetupCards().filter(c=>c!==b.closest("[data-player-card]")).map(readPlayerCard);
+        renderPlayerSetup(vals);
+        renderAgreementSetup();
+      }
     });
     $("gmAddAgreement").addEventListener("click",()=>{
-      captureAgreements();agreementDraft.push("");renderAgreementSetup();
+      captureAgreements();
+      agreementDraft.push("");
+      renderAgreementSetup();
     });
     $("gmAgreementsSetup").addEventListener("click",e=>{
       const b=e.target.closest("[data-remove-agreement]");
-      if(b){captureAgreements();agreementDraft.splice(Number(b.dataset.removeAgreement),1);renderAgreementSetup();}
+      if(b){
+        captureAgreements();
+        agreementDraft.splice(Number(b.dataset.removeAgreement),1);
+        renderAgreementSetup();
+      }
     });
     $("gmStart").addEventListener("click",startRound);
   }
@@ -380,10 +395,14 @@
       else names=Object.keys(c.nines);
       names.forEach(n=>first.add(new Option(n,n)));
       if(id==="subang"||id==="tropicana"){
-        first.value=names[0];first.disabled=true;
-        second.add(new Option(names[1],names[1]));second.value=names[1];second.disabled=true;
+        first.value=names[0];
+        first.disabled=true;
+        second.add(new Option(names[1],names[1]));
+        second.value=names[1];
+        second.disabled=true;
       } else {
-        first.disabled=false;second.disabled=true;
+        first.disabled=false;
+        second.disabled=true;
       }
     }
     c.tees.forEach(t=>$("gmTee").add(new Option(t,t)));
@@ -425,8 +444,12 @@
     }
     const ti=c.teeIndex[tee];
     return source.map((h,i)=>({
-      roundHole:i+1,courseHole:h[0],nine:getSelectedNines()?.[i<9?0:1]||layout,
-      par:h[1],strokeIndex:h[2]||null,distance:Number(h[ti])||0
+      roundHole:i+1,
+      courseHole:h[0],
+      nine:getSelectedNines()?.[i<9?0:1]||layout,
+      par:h[1],
+      strokeIndex:h[2]||null,
+      distance:Number(h[ti])||0
     }));
   }
 
@@ -454,7 +477,8 @@
   function addPlayerInput() {
     const vals=playerSetupCards().map(readPlayerCard);
     if(vals.length>=4)return;
-    vals.push({name:"",handicap:""});renderPlayerSetup(vals);
+    vals.push({name:"",handicap:""});
+    renderPlayerSetup(vals);
   }
 
   function readPlayers() {
@@ -473,12 +497,14 @@
   }
 
   function captureAgreements() {
-    const box=$("gmAgreementsSetup");if(!box)return;
+    const box=$("gmAgreementsSetup");
+    if(!box)return;
     agreementDraft=[...box.querySelectorAll("[data-agreement-text]")].map(x=>x.value);
   }
 
   function renderAgreementSetup() {
-    const box=$("gmAgreementsSetup");if(!box)return;
+    const box=$("gmAgreementsSetup");
+    if(!box)return;
     box.innerHTML=agreementDraft.map((v,i)=>`
       <div class="gm-agreement">
         <div class="gm-row"><strong>Written Agreement ${i+1}</strong><button type="button" class="secondary" data-remove-agreement="${i}">Delete</button></div>
@@ -494,14 +520,25 @@
       const id=$("gmClub").value,c=COURSES[id],layout=$("gmLayout").value;
       const n=getSelectedNines();
       round={
-        id:"round-"+Date.now(),course:c.name,courseId:id,layout,
-        firstNine:n?n[0]:layout,secondNine:n?n[1]:"",
-        tee:$("gmTee").value,unit:metres,date:$("gmDate").value||today(),
-        players,agreements:agreementDraft.map(x=>String(x||"").trim()).filter(Boolean).map(text=>({text})),
-        holes,scores:{},createdAt:new Date().toISOString(),
-        updatedAt:new Date().toISOString(),completed:false
+        id:"round-"+Date.now(),
+        course:c.name,
+        courseId:id,
+        layout,
+        firstNine:n?n[0]:layout,
+        secondNine:n?n[1]:"",
+        tee:$("gmTee").value,
+        unit:metres,
+        date:$("gmDate").value||today(),
+        players,
+        agreements:agreementDraft.map(x=>String(x||"").trim()).filter(Boolean).map(text=>({text})),
+        holes,
+        scores:{},
+        createdAt:new Date().toISOString(),
+        updatedAt:new Date().toISOString(),
+        completed:false
       };
-      currentHole=0;expandedPlayerId=players[0].id;
+      currentHole=0;
+      expandedPlayerId=players[0].id;
       if(!saveDraft())throw new Error("Could not save this round on your device.");
       renderScoring();
     } catch(e){$("gmSetupMessage").textContent=e.message;}
@@ -518,11 +555,16 @@
     if(!saved||!saved.round||saved.round.completed)return;
     $("gmResume").innerHTML=`<div class="gm-card"><strong>Unfinished round found</strong><div class="gm-muted">${esc(saved.round.course)} · ${esc(saved.round.date)}</div><button class="gm-action" id="gmResumeButton">Resume Round</button><button class="secondary gm-action" id="gmDiscardDraft">Discard Saved Round</button></div>`;
     $("gmResumeButton").addEventListener("click",()=>{
-      round=saved.round;currentHole=Math.max(0,Math.min(17,Number(saved.currentHole)||0));
-      expandedPlayerId=round.players[0]?.id||null;renderScoring();
+      round=saved.round;
+      currentHole=Math.max(0,Math.min(17,Number(saved.currentHole)||0));
+      expandedPlayerId=round.players[0]?.id||null;
+      renderScoring();
     });
     $("gmDiscardDraft").addEventListener("click",()=>{
-      if(confirm("Discard this unfinished round?")){localStorage.removeItem(DRAFT_KEY);$("gmResume").innerHTML="";}
+      if(confirm("Discard this unfinished round?")){
+        localStorage.removeItem(DRAFT_KEY);
+        $("gmResume").innerHTML="";
+      }
     });
   }
 
@@ -565,7 +607,9 @@
       <div class="gm-card"><div class="section-title">Live Leaderboard</div><div id="gmLeaderboard"></div></div>
       <div class="gm-card"><div class="section-title">Written Agreements</div><div id="gmMatchups"></div></div>
       <div class="gm-card"><div class="section-title">Round Controls</div><button class="secondary gm-action" id="gmBackSetup">Round Setup</button><button class="gm-action" id="gmFinish">Complete Round</button><div class="gm-muted">You can complete a round before all 18 holes are entered.</div></div>`;
-    renderPlayerScoring();renderLeaderboard();renderMatchups();
+    renderPlayerScoring();
+    renderLeaderboard();
+    renderMatchups();
     $("gmPrev").addEventListener("click",()=>changeHole(-1));
     $("gmNext").addEventListener("click",()=>changeHole(1));
     $("gmBackSetup").addEventListener("click",()=>{if(confirm("Return to setup? Your round will remain saved."))renderSetup();});
@@ -598,15 +642,20 @@
     }).join("");
 
     box.querySelectorAll("[data-toggle-player]").forEach(el=>el.addEventListener("click",()=>{
-      expandedPlayerId=expandedPlayerId===el.dataset.togglePlayer?null:el.dataset.togglePlayer;renderPlayerScoring();
+      expandedPlayerId=expandedPlayerId===el.dataset.togglePlayer?null:el.dataset.togglePlayer;
+      renderPlayerScoring();
     }));
     box.querySelectorAll("[data-stroke]").forEach(b=>b.addEventListener("click",()=>{
-      getHoleScore(currentHole,b.dataset.player).strokes=Number(b.dataset.stroke);saveDraft();refreshScoringPanels();
+      getHoleScore(currentHole,b.dataset.player).strokes=Number(b.dataset.stroke);
+      saveDraft();
+      refreshScoringPanels();
     }));
     box.querySelectorAll("[data-high-score]").forEach(input=>input.addEventListener("change",()=>{
       const v=input.value===""?null:Number(input.value);
       if(v!==null&&(!Number.isInteger(v)||v<11||v>30)){alert("Enter a whole-number score from 11 to 30.");return;}
-      getHoleScore(currentHole,input.dataset.highScore).strokes=v;saveDraft();refreshScoringPanels();
+      getHoleScore(currentHole,input.dataset.highScore).strokes=v;
+      saveDraft();
+      refreshScoringPanels();
     }));
     box.querySelectorAll("[data-metric]").forEach(input=>input.addEventListener("change",()=>{
       const s=getHoleScore(currentHole,input.dataset.player),k=input.dataset.metric;
@@ -616,23 +665,39 @@
         if(!Number.isInteger(v)||v<0||v>20){alert("Enter a whole number from 0 to 20.");return;}
         s[k]=input.value===""?"":v;
       } else s[k]=input.value;
-      saveDraft();renderLeaderboard();renderMatchups();
+      saveDraft();
+      renderLeaderboard();
+      renderMatchups();
     }));
   }
 
-  function refreshScoringPanels(){renderPlayerScoring();renderLeaderboard();renderMatchups();$("gmSaveStatus").textContent="Saved automatically";}
-  function changeHole(d){currentHole=Math.max(0,Math.min(17,currentHole+d));saveDraft();renderScoring();}
+  function refreshScoringPanels(){
+    renderPlayerScoring();
+    renderLeaderboard();
+    renderMatchups();
+    $("gmSaveStatus").textContent="Saved automatically";
+  }
+
+  function changeHole(d){
+    currentHole=Math.max(0,Math.min(17,currentHole+d));
+    saveDraft();
+    renderScoring();
+  }
 
   function renderLeaderboard() {
-    const box=$("gmLeaderboard");if(!box)return;
+    const box=$("gmLeaderboard");
+    if(!box)return;
     const list=round.players.map(p=>({p,t:playerTotals(p.id)})).sort((a,b)=>{
-      if(!a.t.holesPlayed)return 1;if(!b.t.holesPlayed)return -1;return a.t.relative-b.t.relative;
+      if(!a.t.holesPlayed)return 1;
+      if(!b.t.holesPlayed)return -1;
+      return a.t.relative-b.t.relative;
     });
     box.innerHTML=list.map((x,i)=>`<div class="gm-leader"><div><strong>${i+1}. ${esc(x.p.name)}</strong><div class="gm-small">${x.t.holesPlayed} holes played · ${x.t.putts} putts · ${x.t.penalties} penalties</div></div><div style="text-align:right"><strong>${x.t.holesPlayed?x.t.strokes:"—"}</strong><div class="gm-small">${x.t.holesPlayed?relative(x.t.relative):"Not started"}</div></div></div>`).join("");
   }
 
   function renderMatchups() {
-    const box=$("gmMatchups");if(!box)return;
+    const box=$("gmMatchups");
+    if(!box)return;
     box.innerHTML=round.agreements.length
       ?round.agreements.map(a=>`<div class="gm-agreement">${esc(a.text)}</div>`).join("")
       :'<div class="gm-muted">No written agreements for this round.</div>';
@@ -640,10 +705,18 @@
 
   function finishRound() {
     if(!round||!confirm("Complete and save this round?"))return;
-    round.completed=true;round.completedAt=new Date().toISOString();round.updatedAt=round.completedAt;
-    rounds=readStorage(STORAGE_KEY,[]);if(!Array.isArray(rounds))rounds=[];
+    round.completed=true;
+    round.completedAt=new Date().toISOString();
+    round.updatedAt=round.completedAt;
+    rounds=readStorage(STORAGE_KEY,[]);
+    if(!Array.isArray(rounds))rounds=[];
     rounds.unshift(round);
-    if(!writeStorage(STORAGE_KEY,rounds)){rounds.shift();round.completed=false;alert("Could not save the completed round.");return;}
+    if(!writeStorage(STORAGE_KEY,rounds)){
+      rounds.shift();
+      round.completed=false;
+      alert("Could not save the completed round.");
+      return;
+    }
     try{localStorage.removeItem(DRAFT_KEY);}catch(e){}
     renderRoundSummary();
   }
@@ -664,25 +737,35 @@
   }
 
   function renderPreviousRounds() {
-    const box=$("gmPrevious");if(!box)return;
-    rounds=readStorage(STORAGE_KEY,[]);if(!Array.isArray(rounds))rounds=[];
-    if(!rounds.length){box.innerHTML='<div class="gm-muted">No completed rounds saved yet.</div>';return;}
+    const box=$("gmPrevious");
+    if(!box)return;
+    rounds=readStorage(STORAGE_KEY,[]);
+    if(!Array.isArray(rounds))rounds=[];
+    if(!rounds.length){
+      box.innerHTML='<div class="gm-muted">No completed rounds saved yet.</div>';
+      return;
+    }
     box.innerHTML=rounds.slice(0,15).map((r,i)=>{
       const players=(r.players||[]).map(p=>{
         let strokes=0,holes=0;
-        (r.holes||[]).forEach((h,hi)=>{const s=r.scores?.[String(hi)]?.[p.id];if(s&&Number(s.strokes)>0){strokes+=Number(s.strokes);holes++;}});
+        (r.holes||[]).forEach((h,hi)=>{
+          const s=r.scores?.[String(hi)]?.[p.id];
+          if(s&&Number(s.strokes)>0){strokes+=Number(s.strokes);holes++;}
+        });
         return `${esc(p.name)}: ${holes?strokes:"—"}`;
       });
       return `<div class="gm-agreement"><strong>${esc(r.date)}</strong><div class="gm-muted">${esc(r.course||"")} · ${esc(r.layout||"")} · ${esc(r.tee)} Tee</div><div class="gm-small">${players.join(" · ")}</div><button class="secondary gm-action" data-view-round="${i}">View Summary</button></div>`;
     }).join("");
     box.querySelectorAll("[data-view-round]").forEach(b=>b.addEventListener("click",()=>{
-      round=rounds[Number(b.dataset.viewRound)];renderRoundSummary();
+      round=rounds[Number(b.dataset.viewRound)];
+      renderRoundSummary();
     }));
   }
 
   function initialize() {
     if(!injectScreen())return;
-    rounds=readStorage(STORAGE_KEY,[]);if(!Array.isArray(rounds))rounds=[];
+    rounds=readStorage(STORAGE_KEY,[]);
+    if(!Array.isArray(rounds))rounds=[];
     window.GolfMateRoundTracker={courses:COURSES,buildScorecard};
     renderSetup();
   }
