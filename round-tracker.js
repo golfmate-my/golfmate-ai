@@ -12,7 +12,7 @@
   "use strict";
 
   const KGPA_COURSE = {
-    name: "Kuala Lumpur Golf & Country Club (KGPA)",
+    name: "Kelab Golf Perkhidmatan Awam (KGPA)",
     id: "kgpa",
     unit: "metres",
 
