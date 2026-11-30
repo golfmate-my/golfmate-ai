@@ -1,4 +1,3 @@
-
 /*
  * GolfMate AI — Multi-Course Round Tracker
  * Development branch only.
@@ -23,7 +22,7 @@
   const COURSES = {
     kgpa: {
       name: "Kelab Golf Perkhidmatan Awam (KGPA)",
-      layouts: ["Hills / Lakes / Forest"],
+      layouts: ["18-hole course"],
       nines: {
         Hills: [
           [1,4,0,361,345,267],[2,5,0,464,450,426],[3,4,0,324,303,283],
@@ -47,9 +46,9 @@
       verified: "Existing KGPA scorecard data in the app"
     },
 
-    kgns: {
-      name: "Kelab Golf Negara Subang (KGNS)",
-      layouts: ["Menteri Besar / PKNS"],
+    seriselangor: {
+      name: "Kelab Golf Seri Selangor",
+      layouts: ["18-hole course"],
       nines: {
         "Menteri Besar": [
           [1,4,null,360],[2,5,null,438],[3,4,null,350],
@@ -65,16 +64,14 @@
       tees: ["Club tee"],
       teeIndex: {"Club tee":3},
       nineChoice: true,
+      allowedSecondNines: {"Menteri Besar":["PKNS"]},
       provisional: true
     },
 
-    subang: {
-      name: "Subang Golf Club",
-      layouts: ["Putra","Kelana"],
-      layoutNines: {
-        Putra: ["Agong","Tunku"],
-        Kelana: ["Sultan","Tun"]
-      },
+    kgns: {
+      name: "Kelab Golf Negara Subang (KGNS)",
+      layouts: ["18-hole course"],
+      allowedSecondNines: {"Agong":["Tunku"],"Sultan":["Tun"]},
       nines: {
         Agong: [
           [1,5,7,508],[2,4,1,405],[3,4,13,331],
@@ -134,13 +131,13 @@
   ];
 
   COURSES.saujana = {
-    name: "Saujana Golf & Country Club",
-    layouts: ["Palm","Bunga Raya"],
+    name: "Saujana Golf and Country Club",
+    layouts: ["Palm Course","Bunga Raya Course"],
     tees: ["Club tee"],
     teeIndex: {"Club tee":3},
     fullLayouts: {
-      "Bunga Raya": bungaYards.map((h,i)=>[i+1,h[0],h[1],yd(h[2])]),
-      "Palm": [
+      "Bunga Raya Course": bungaYards.map((h,i)=>[i+1,h[0],h[1],yd(h[2])]),
+      "Palm Course": [
         [1,4,null,360],[2,4,null,370],[3,5,null,490],
         [4,3,null,160],[5,4,null,375],[6,4,null,350],
         [7,5,null,500],[8,3,null,155],[9,4,null,365],
@@ -173,13 +170,13 @@
 
   COURSES.tropicana = {
     name: "Tropicana Golf & Country Resort",
-    layouts: ["East 1 → East 2","East 2 → West 3","West 3 → East 1"],
+    layouts: ["27-hole course"],
     tees: ["Club tee"],
     teeIndex: {"Club tee":3},
-    rotations: {
-      "East 1 → East 2": ["East 1","East 2"],
-      "East 2 → West 3": ["East 2","West 3"],
-      "West 3 → East 1": ["West 3","East 1"]
+    allowedSecondNines: {
+      "East 1":["East 2"],
+      "East 2":["West 3"],
+      "West 3":["East 1"]
     },
     nines: tropNines,
     provisional: true
@@ -299,9 +296,12 @@
         <div class="section-title">1. Course Setup</div>
         <label>Golf Club</label>
         <select id="gmClub"><option value="">Choose golf club</option>
-          <option value="kgpa">KGPA</option><option value="kgns">KGNS</option>
-          <option value="subang">Subang Golf Club</option><option value="templer">Templer Park Country Club</option>
-          <option value="saujana">Saujana Golf & Country Club</option><option value="tropicana">Tropicana Golf & Country Resort</option>
+          <option value="kgpa">Kelab Golf Perkhidmatan Awam (KGPA)</option>
+          <option value="seriselangor">Kelab Golf Seri Selangor</option>
+          <option value="kgns">Kelab Golf Negara Subang (KGNS)</option>
+          <option value="templer">Templer Park Country Club</option>
+          <option value="saujana">Saujana Golf and Country Club</option>
+          <option value="tropicana">Tropicana Golf & Country Resort</option>
         </select>
         <label>Course / Layout</label><select id="gmLayout" disabled><option value="">Select golf club first</option></select>
         <div id="gmNineFields" class="gm-grid" hidden>
@@ -384,26 +384,15 @@
     $("gmTee").disabled=true;
     if(!layout)return;
 
-    if(c.nineChoice || c.layoutNines || c.rotations){
+    if(c.nineChoice || c.allowedSecondNines){
       fields.hidden=false;
       const first=$("gmFirst"),second=$("gmSecond");
       first.innerHTML='<option value="">Choose first nine</option>';
       second.innerHTML='<option value="">Choose second nine</option>';
-      let names;
-      if(id==="subang") names=c.layoutNines[layout];
-      else if(id==="tropicana") names=c.rotations[layout];
-      else names=Object.keys(c.nines);
-      names.forEach(n=>first.add(new Option(n,n)));
-      if(id==="subang"||id==="tropicana"){
-        first.value=names[0];
-        first.disabled=true;
-        second.add(new Option(names[1],names[1]));
-        second.value=names[1];
-        second.disabled=true;
-      } else {
-        first.disabled=false;
-        second.disabled=true;
-      }
+      const firstChoices=c.allowedSecondNines?Object.keys(c.allowedSecondNines):Object.keys(c.nines);
+      firstChoices.forEach(n=>first.add(new Option(n,n)));
+      first.disabled=false;
+      second.disabled=true;
     }
     c.tees.forEach(t=>$("gmTee").add(new Option(t,t)));
     $("gmTee").disabled=false;
@@ -417,16 +406,15 @@
     const id=$("gmClub").value,c=COURSES[id],first=$("gmFirst").value,second=$("gmSecond");
     second.innerHTML='<option value="">Choose second nine</option>';
     if(!first){second.disabled=true;updateCoursePreview();return;}
-    Object.keys(c.nines).filter(n=>n!==first).forEach(n=>second.add(new Option(n,n)));
-    second.disabled=false;
+    const permitted=c.allowedSecondNines?(c.allowedSecondNines[first]||[]):Object.keys(c.nines).filter(n=>n!==first);
+    permitted.forEach(n=>second.add(new Option(n,n)));
+    second.disabled=permitted.length===0;
     updateCoursePreview();
   }
 
   function getSelectedNines() {
-    const id=$("gmClub").value,c=COURSES[id],layout=$("gmLayout").value;
-    if(id==="subang")return c.layoutNines[layout];
-    if(id==="tropicana")return c.rotations[layout];
-    if(c.nineChoice)return [$("gmFirst").value,$("gmSecond").value];
+    const id=$("gmClub").value,c=COURSES[id];
+    if(c.nineChoice || c.allowedSecondNines)return [$("gmFirst").value,$("gmSecond").value];
     return null;
   }
 
@@ -446,7 +434,7 @@
     return source.map((h,i)=>({
       roundHole:i+1,
       courseHole:h[0],
-      nine:getSelectedNines()?.[i<9?0:1]||layout,
+      nine:id==="templer"?(i<9?"Front 9":"Back 9"):(getSelectedNines()?.[i<9?0:1]||layout),
       par:h[1],
       strokeIndex:h[2]||null,
       distance:Number(h[ti])||0
