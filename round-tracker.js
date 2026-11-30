@@ -1,100 +1,230 @@
 /*
- * GolfMate AI — Round Tracker
- * Consolidated KGPA-first round tracker.
- * Preserves Practice/History storage; uses only gm_round_tracker_* keys.
+ * GolfMate AI — Multi-Course Round Tracker
+ * Development branch only.
+ * Uses gm_round_tracker_* storage keys.
+ * Does not modify Practice / History storage.
  */
 (function () {
   "use strict";
 
   const STORAGE_KEY = "gm_round_tracker_sessions_v1";
   const DRAFT_KEY = "gm_round_tracker_draft_v1";
-  const COURSE = {
-    name: "Kelab Golf Perkhidmatan Awam (KGPA)",
-    id: "kgpa",
-    unit: "metres",
-    tees: ["Blue", "White", "Red"],
-    nines: {
-      Hills: [
-        [1,4,361,345,267],[2,5,464,450,426],[3,4,324,303,283],
-        [4,3,133,130,115],[5,4,367,347,333],[6,5,536,494,446],
-        [7,3,175,155,125],[8,3,180,162,151],[9,5,435,415,390]
-      ],
-      Lakes: [
-        [10,4,355,340,330],[11,3,177,164,153],[12,5,520,499,406],
-        [13,4,323,300,258],[14,4,404,383,356],[15,3,168,143,127],
-        [16,4,363,341,321],[17,5,461,421,365],[18,4,363,342,326]
-      ],
-      Forest: [
-        [19,4,344,318,297],[20,4,274,256,243],[21,5,497,462,441],
-        [22,3,158,132,115],[23,4,362,331,278],[24,4,281,260,204],
-        [25,5,448,420,381],[26,3,146,135,121],[27,4,317,302,278]
-      ]
-    }
-  };
-
   const $ = id => document.getElementById(id);
-  let rounds = [];
+
   let round = null;
+  let rounds = [];
   let currentHole = 0;
   let expandedPlayerId = null;
-  let setupAgreementDraft = [];
+  let agreementDraft = [];
+
+  const metres = "m";
+
+  // Hole format: [course hole, par, stroke index, distance]
+  // Where multiple tee distances are available:
+  // [course hole, par, stroke index, black, blue, white, red]
+  const COURSES = {
+    kgpa: {
+      name: "Kelab Golf Perkhidmatan Awam (KGPA)",
+      layouts: ["Hills / Lakes / Forest"],
+      nines: {
+        Hills: [
+          [1,4,0,361,345,267],[2,5,0,464,450,426],[3,4,0,324,303,283],
+          [4,3,0,133,130,115],[5,4,0,367,347,333],[6,5,0,536,494,446],
+          [7,3,0,175,155,125],[8,3,0,180,162,151],[9,5,0,435,415,390]
+        ],
+        Lakes: [
+          [10,4,0,355,340,330],[11,3,0,177,164,153],[12,5,0,520,499,406],
+          [13,4,0,323,300,258],[14,4,0,404,383,356],[15,3,0,168,143,127],
+          [16,4,0,363,341,321],[17,5,0,461,421,365],[18,4,0,363,342,326]
+        ],
+        Forest: [
+          [19,4,0,344,318,297],[20,4,0,274,256,243],[21,5,0,497,462,441],
+          [22,3,0,158,132,115],[23,4,0,362,331,278],[24,4,0,281,260,204],
+          [25,5,0,448,420,381],[26,3,0,146,135,121],[27,4,0,317,302,278]
+        ]
+      },
+      tees: ["Blue","White","Red"],
+      teeIndex: {Blue:3,White:4,Red:5},
+      nineChoice: true,
+      verified: "Existing KGPA scorecard data in the app"
+    },
+
+    kgns: {
+      name: "Kelab Golf Negara Subang (KGNS)",
+      layouts: ["Menteri Besar / PKNS"],
+      nines: {
+        "Menteri Besar": [
+          [1,4,null,360],[2,5,null,438],[3,4,null,350],
+          [4,3,null,155],[5,4,null,355],[6,4,null,340],
+          [7,3,null,145],[8,5,null,470],[9,4,null,350]
+        ],
+        "PKNS": [
+          [10,4,null,350],[11,4,null,293],[12,5,null,470],
+          [13,3,null,155],[14,3,null,167],[15,4,null,350],
+          [16,5,null,475],[17,4,null,350],[18,4,null,355]
+        ]
+      },
+      tees: ["Club tee"],
+      teeIndex: { "Club tee":3 },
+      nineChoice: true,
+      provisional: true
+    },
+
+    subang: {
+      name: "Subang Golf Club",
+      layouts: ["Putra","Kelana"],
+      layoutNines: {
+        Putra: ["Agong","Tunku"],
+        Kelana: ["Sultan","Tun"]
+      },
+      nines: {
+        Agong: [
+          [1,5,7,508],[2,4,1,405],[3,4,13,331],
+          [4,3,15,184],[5,4,3,396],[6,5,9,445],
+          [7,3,11,170],[8,4,17,363],[9,4,5,394]
+        ],
+        Tunku: [
+          [10,4,10,384],[11,5,14,515],[12,4,4,335],
+          [13,3,18,166],[14,4,2,386],[15,4,null,380],
+          [16,5,null,480],[17,3,null,165],[18,4,null,370]
+        ],
+        Sultan: [
+          [1,4,5,394],[2,4,13,317],[3,4,1,382],
+          [4,3,15,188],[5,5,null,505],[6,4,11,340],
+          [7,4,9,304],[8,3,17,138],[9,4,7,364]
+        ],
+        Tun: [
+          [10,4,14,318],[11,3,18,154],[12,5,4,461],
+          [13,3,null,142],[14,4,null,293],[15,4,null,408],
+          [16,5,null,465],[17,3,null,194],[18,4,null,365]
+        ]
+      },
+      tees: ["Club tee"],
+      teeIndex: { "Club tee":3 },
+      nineChoice: false,
+      provisional: true
+    },
+
+    templ er: null
+  };
+
+  // Templer Park distances converted from yards to metres.
+  function yd(value) { return Math.round(value * 0.9144); }
+
+  COURSES.templer = {
+    name: "Templer Park Country Club",
+    layouts: ["18-hole course"],
+    tees: ["Black","Blue","White","Red"],
+    teeIndex: {Black:3,Blue:4,White:5,Red:6},
+    fullCourse: [
+      [5,11,544,535,505,440],[3,15,190,160,145,120],
+      [4,1,430,400,370,350],[4,7,395,365,340,315],
+      [4,5,430,410,385,335],[4,17,396,382,363,290],
+      [5,13,567,554,542,440],[3,9,196,169,143,125],
+      [4,3,420,395,370,320],[4,16,405,370,355,290],
+      [3,12,200,180,155,120],[5,6,560,530,520,445],
+      [4,10,420,385,360,340],[4,14,400,385,370,315],
+      [5,2,575,540,535,445],[3,18,160,145,125,100],
+      [4,4,440,425,380,340],[4,8,415,395,380,350]
+    ].map((h,i)=>[i+1,h[0],h[1],...h.slice(2).map(yd)]),
+    verified: "Official scorecard yardages converted to metres"
+  };
+
+  // Saujana Bunga Raya published yardages converted to metres.
+  // Palm is marked provisional until its full scorecard is verified.
+  const bungaYards = [
+    [5,15,523],[4,7,398],[4,3,447],[4,1,417],[4,9,423],[3,17,172],
+    [5,11,557],[4,13,383],[4,5,430],[5,6,606],[4,18,363],[3,16,190],
+    [4,2,387],[5,14,553],[3,8,227],[4,10,323],[3,12,180],[4,4,455]
+  ];
+
+  COURSES.saujana = {
+    name: "Saujana Golf & Country Club",
+    layouts: ["Palm","Bunga Raya"],
+    tees: ["Club tee"],
+    teeIndex: {"Club tee":3},
+    fullLayouts: {
+      "Bunga Raya": bungaYards.map((h,i)=>[i+1,h[0],h[1],yd(h[2])]),
+      "Palm": [
+        [1,4,null,360],[2,4,null,370],[3,5,null,490],
+        [4,3,null,160],[5,4,null,375],[6,4,null,350],
+        [7,5,null,500],[8,3,null,155],[9,4,null,365],
+        [10,4,null,370],[11,5,null,490],[12,3,null,160],
+        [13,4,null,380],[14,4,null,360],[15,5,null,500],
+        [16,3,null,165],[17,4,null,370],[18,4,null,380]
+      ]
+    },
+    provisionalLayouts: ["Palm"],
+    verified: "Bunga Raya published yardages converted to metres; Palm provisional"
+  };
+
+  // Tropicana's standard nine-hole rotations.
+  // Distances are provisional test values pending full tee-by-tee verification.
+  const tropNines = {
+    "East 1": [
+      [1,4,null,360],[2,4,null,350],[3,5,null,480],
+      [4,3,null,155],[5,4,null,370],[6,4,null,340],
+      [7,5,null,490],[8,3,null,160],[9,4,null,365]
+    ],
+    "East 2": [
+      [10,4,null,360],[11,5,null,480],[12,4,null,350],
+      [13,3,null,155],[14,4,null,370],[15,4,null,345],
+      [16,5,null,490],[17,3,null,160],[18,4,null,365]
+    ],
+    "West 3": [
+      [19,4,null,355],[20,4,null,360],[21,5,null,485],
+      [22,3,null,155],[23,4,null,370],[24,4,null,350],
+      [25,5,null,495],[26,3,null,160],[27,4,null,365]
+    ]
+  };
+
+  COURSES.tropicana = {
+    name: "Tropicana Golf & Country Resort",
+    layouts: ["East 1 → East 2","East 2 → West 3","West 3 → East 1"],
+    tees: ["Club tee"],
+    teeIndex: {"Club tee":3},
+    rotations: {
+      "East 1 → East 2": ["East 1","East 2"],
+      "East 2 → West 3": ["East 2","West 3"],
+      "West 3 → East 1": ["West 3","East 1"]
+    },
+    nines: tropNines,
+    provisional: true
+  };
 
   function readStorage(key, fallback) {
     try {
-      const value = JSON.parse(localStorage.getItem(key) || "null");
-      return value == null ? fallback : value;
-    } catch (error) {
-      console.warn("GolfMate storage read failed:", error);
-      return fallback;
-    }
+      const v = JSON.parse(localStorage.getItem(key) || "null");
+      return v == null ? fallback : v;
+    } catch (e) { return fallback; }
   }
 
   function writeStorage(key, value) {
     try {
       localStorage.setItem(key, JSON.stringify(value));
       return true;
-    } catch (error) {
-      console.warn("GolfMate storage write failed:", error);
-      return false;
-    }
+    } catch (e) { console.warn("GolfMate storage error",e); return false; }
   }
 
-  function escapeHTML(value) {
-    return String(value == null ? "" : value).replace(/[&<>"']/g, c => ({
+  function esc(v) {
+    return String(v == null ? "" : v).replace(/[&<>"']/g,c=>({
       "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
     }[c]));
   }
 
   function today() {
-    const d = new Date();
-    return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0,10);
-  }
-
-  function getAvailableSecondNines(first) {
-    if (!COURSE.nines[first]) return [];
-    return Object.keys(COURSE.nines).filter(name => name !== first);
-  }
-
-  function buildScorecard(first, second, tee) {
-    if (!COURSE.nines[first] || !COURSE.nines[second] || first === second) {
-      throw new Error("Choose two different KGPA nines.");
-    }
-    if (!COURSE.tees.includes(tee)) throw new Error("Choose a valid tee.");
-    return [...COURSE.nines[first], ...COURSE.nines[second]].map((h, i) => ({
-      roundHole:i+1, courseHole:h[0], nine:i<9?first:second,
-      par:h[1], distance:h[tee==="Blue"?2:tee==="White"?3:4]
-    }));
+    const d=new Date();
+    return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
   }
 
   function injectStyles() {
     if ($("gmRoundStyles")) return;
-    const style = document.createElement("style");
-    style.id = "gmRoundStyles";
-    style.textContent = `
+    const s=document.createElement("style");
+    s.id="gmRoundStyles";
+    s.textContent=`
       #roundTracker .gm-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;margin:0 0 13px}
       #roundTracker .gm-muted{color:var(--muted);font-size:12px;line-height:1.5}
       #roundTracker .gm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-      #roundTracker .gm-grid>div{min-width:0}
       #roundTracker .gm-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
       #roundTracker .gm-player{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:13px;margin:10px 0}
       #roundTracker .gm-player.open{border-color:var(--gold);background:var(--panel)}
@@ -114,278 +244,279 @@
       #roundTracker .gm-action{width:100%;margin-top:10px}
       #roundTracker .gm-small{font-size:11px;color:var(--muted)}
       #roundTracker .gm-leader{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:13px}
-      #roundTracker .gm-leader:last-child{border:0}
       #roundTracker .gm-agreement{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;background:var(--panel2)}
       #roundTracker .gm-stats{border-top:1px solid var(--line);margin-top:12px;padding-top:8px}
-      #roundTracker .gm-warning{font-size:11px;color:#d9a96c;line-height:1.5;margin-top:8px}
       #roundTracker label{display:block;margin:10px 0 5px}
-      #roundTracker input,#roundTracker select,#roundTracker textarea{max-width:100%;box-sizing:border-box}
+      #roundTracker input,#roundTracker select,#roundTracker textarea{max-width:100%;width:100%;box-sizing:border-box}
       #roundTracker .gm-stats summary{cursor:pointer;font-weight:700;padding:5px 0}
+      #roundTracker .gm-provisional{border-left:3px solid #d9a96c;padding:7px 10px;margin-top:10px}
       @media(max-width:420px){#roundTracker .gm-grid{grid-template-columns:1fr}#roundTracker .gm-hole-stats{gap:16px}}
     `;
-    document.head.appendChild(style);
+    document.head.appendChild(s);
   }
 
   function injectScreen() {
-    const main = document.querySelector("main");
-    const nav = document.querySelector("nav");
-    if (!main || !nav) return false;
+    const main=document.querySelector("main"),nav=document.querySelector("nav");
+    if(!main||!nav)return false;
     injectStyles();
-    if (!$("roundTracker")) {
-      const section = document.createElement("section");
-      section.id = "roundTracker";
-      section.className = "hidden";
-      main.insertBefore(section, main.firstElementChild);
+    if(!$("roundTracker")){
+      const section=document.createElement("section");
+      section.id="roundTracker";section.className="hidden";
+      main.insertBefore(section,main.firstElementChild);
     }
-    if (![...nav.querySelectorAll("button")].some(b => b.textContent.trim() === "Round")) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.textContent = "Round";
-      button.addEventListener("click", showRound);
-      nav.insertBefore(button, nav.lastElementChild);
-      nav.addEventListener("click", event => {
-        const clicked = event.target.closest("button");
-        if (clicked && clicked !== button) {
-          $("roundTracker").classList.add("hidden");
-          button.classList.remove("active");
-        }
-      }, true);
+    if(![...nav.querySelectorAll("button")].some(b=>b.textContent.trim()==="Round")){
+      const b=document.createElement("button");
+      b.type="button";b.textContent="Round";b.addEventListener("click",showRound);
+      nav.insertBefore(b,nav.lastElementChild);
+      nav.addEventListener("click",e=>{
+        const clicked=e.target.closest("button");
+        if(clicked&&clicked!==b){$("roundTracker").classList.add("hidden");b.classList.remove("active");}
+      },true);
     }
     return true;
   }
 
   function showRound() {
-    const section = $("roundTracker");
-    const main = document.querySelector("main");
-    const nav = document.querySelector("nav");
-    main.querySelectorAll(":scope > section").forEach(s => s.classList.add("hidden"));
-    nav.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+    const section=$("roundTracker"),main=document.querySelector("main"),nav=document.querySelector("nav");
+    main.querySelectorAll(":scope > section").forEach(s=>s.classList.add("hidden"));
+    nav.querySelectorAll("button").forEach(b=>b.classList.remove("active"));
     section.classList.remove("hidden");
-    [...nav.querySelectorAll("button")].find(b => b.textContent.trim()==="Round")?.classList.add("active");
+    [...nav.querySelectorAll("button")].find(b=>b.textContent.trim()==="Round")?.classList.add("active");
     window.scrollTo(0,0);
   }
 
   function renderSetup() {
-    round = null;
-    currentHole = 0;
-    expandedPlayerId = null;
-    setupAgreementDraft = [];
-    const section = $("roundTracker");
-    section.innerHTML = `
+    round=null;currentHole=0;expandedPlayerId=null;agreementDraft=[];
+    $("roundTracker").innerHTML=`
       <h1>Round Tracker</h1><div class="sub">Set up your game, add players and keep score.</div>
       <div id="gmResume"></div>
       <div class="gm-card">
         <div class="section-title">1. Course Setup</div>
-        <label>Golf Course</label><select disabled><option>Kelab Golf Perkhidmatan Awam (KGPA)</option></select>
-        <div class="gm-muted">More courses can be added later.</div>
-        <label for="gmDate">Round Date</label><input type="date" id="gmDate" value="${today()}">
-        <div class="gm-grid">
-          <div><label for="gmFirst">First Nine</label><select id="gmFirst"><option value="">Choose first nine</option><option>Hills</option><option>Lakes</option><option>Forest</option></select></div>
-          <div><label for="gmSecond">Second Nine</label><select id="gmSecond" disabled><option value="">Choose first nine first</option></select></div>
+        <label>Golf Club</label>
+        <select id="gmClub"><option value="">Choose golf club</option>
+          <option value="kgpa">KGPA</option><option value="kgns">KGNS</option>
+          <option value="subang">Subang Golf Club</option><option value="templer">Templer Park Country Club</option>
+          <option value="saujana">Saujana Golf & Country Club</option><option value="tropicana">Tropicana Golf & Country Resort</option>
+        </select>
+        <label>Course / Layout</label><select id="gmLayout" disabled><option value="">Select golf club first</option></select>
+        <div id="gmNineFields" class="gm-grid" hidden>
+          <div><label>First Nine</label><select id="gmFirst"><option value="">Choose first nine</option></select></div>
+          <div><label>Second Nine</label><select id="gmSecond" disabled><option value="">Choose second nine</option></select></div>
         </div>
-        <label for="gmTee">Tee Box</label><select id="gmTee" disabled><option value="">Select tee</option><option>Blue</option><option>White</option><option>Red</option></select>
+        <label>Tee Box</label><select id="gmTee" disabled><option value="">Select tee</option></select>
+        <label>Round Date</label><input type="date" id="gmDate" value="${today()}">
         <div id="gmCoursePreview" class="gm-muted"></div>
+        <div id="gmCourseNotice" class="gm-muted"></div>
       </div>
       <div class="gm-card">
         <div class="section-title">2. Players</div>
-        <div class="gm-muted">Add 1–4 players. Enter a name to include that player. Names appear throughout scoring, leaderboard and summary.</div>
+        <div class="gm-muted">Add 1–4 players. Enter a name to include that player. Handicap is optional.</div>
         <div id="gmPlayersSetup"></div>
         <button type="button" class="secondary gm-action" id="gmAddPlayer">+ Add Player</button>
       </div>
       <div class="gm-card">
         <div class="section-title">3. Custom Stroke Agreements (Optional)</div>
-        <div class="gm-muted">Add multiple written agreements. Set structured rules when you want GolfMate to calculate the agreed strokes. Written wording is saved for reference; it is not automatically interpreted.</div>
+        <div class="gm-muted">Write down any agreement for reference. GolfMate will not calculate or apply strokes from these notes.</div>
         <div id="gmAgreementsSetup"></div>
-        <button type="button" class="secondary gm-action" id="gmAddAgreement">+ Add Custom Agreement</button>
-        <div class="gm-warning">For automatic matchup calculations, choose giver, receiver and either strokes per hole by par or a total-round allowance. Unstructured text is saved but never silently applied.</div>
+        <button type="button" class="secondary gm-action" id="gmAddAgreement">+ Add Written Agreement</button>
       </div>
       <button class="gm-action" id="gmStart">Start Round</button><div id="gmSetupMessage" class="gm-muted"></div>
       <div class="gm-card" style="margin-top:18px"><div class="section-title">Previous Rounds</div><div id="gmPrevious"></div></div>
     `;
     renderPlayerSetup();
-    renderAgreementSetup();
     renderPreviousRounds();
     renderResumeOption();
-    $("gmFirst").addEventListener("change", updateSecondNines);
-    $("gmSecond").addEventListener("change", updateCoursePreview);
-    $("gmTee").addEventListener("change", updateCoursePreview);
-    $("gmAddPlayer").addEventListener("click", addPlayerInput);
-    $("gmPlayersSetup").addEventListener("click", event => {
-      const btn = event.target.closest("[data-remove-player]");
-      if (btn) { btn.closest(".gm-agreement").remove(); renumberPlayers(); renderAgreementSetup(); }
+    $("gmClub").addEventListener("change",updateLayouts);
+    $("gmLayout").addEventListener("change",updateLayoutFields);
+    $("gmFirst").addEventListener("change",updateSecondNines);
+    $("gmSecond").addEventListener("change",updateCoursePreview);
+    $("gmTee").addEventListener("change",updateCoursePreview);
+    $("gmAddPlayer").addEventListener("click",addPlayerInput);
+    $("gmPlayersSetup").addEventListener("click",e=>{
+      const b=e.target.closest("[data-remove-player]");
+      if(b){const vals=playerSetupCards().filter(c=>c!==b.closest("[data-player-card]")).map(readPlayerCard);renderPlayerSetup(vals);renderAgreementSetup();}
     });
-    $("gmAddAgreement").addEventListener("click", () => {
-      captureAgreementSetup();
-      setupAgreementDraft.push(newAgreementDraft());
-      renderAgreementSetup();
+    $("gmAddAgreement").addEventListener("click",()=>{
+      captureAgreements();agreementDraft.push("");renderAgreementSetup();
     });
-    $("gmAgreementsSetup").addEventListener("click", event => {
-      const btn = event.target.closest("[data-remove-agreement]");
-      if (btn) { captureAgreementSetup(); setupAgreementDraft.splice(Number(btn.dataset.removeAgreement),1); renderAgreementSetup(); }
+    $("gmAgreementsSetup").addEventListener("click",e=>{
+      const b=e.target.closest("[data-remove-agreement]");
+      if(b){captureAgreements();agreementDraft.splice(Number(b.dataset.removeAgreement),1);renderAgreementSetup();}
     });
-    $("gmStart").addEventListener("click", startRound);
+    $("gmStart").addEventListener("click",startRound);
   }
 
-  function playerSetupCards() {
-    return [...$("gmPlayersSetup").querySelectorAll("[data-player-card]")];
+  function updateLayouts() {
+    const id=$("gmClub").value,layout=$("gmLayout");
+    layout.innerHTML='<option value="">Choose course / layout</option>';
+    $("gmNineFields").hidden=true;
+    $("gmTee").innerHTML='<option value="">Select tee</option>';
+    $("gmTee").disabled=true;
+    $("gmCoursePreview").textContent="";
+    $("gmCourseNotice").textContent="";
+    if(!id){layout.disabled=true;return;}
+    COURSES[id].layouts.forEach(x=>layout.add(new Option(x,x)));
+    layout.disabled=false;
   }
+
+  function updateLayoutFields() {
+    const id=$("gmClub").value,c=COURSES[id],layout=$("gmLayout").value;
+    const fields=$("gmNineFields");
+    fields.hidden=true;
+    $("gmCoursePreview").textContent="";
+    $("gmCourseNotice").textContent="";
+    $("gmTee").innerHTML='<option value="">Select tee</option>';
+    $("gmTee").disabled=true;
+    if(!layout)return;
+
+    if(c.nineChoice || c.layoutNines || c.rotations){
+      fields.hidden=false;
+      const first=$("gmFirst"),second=$("gmSecond");
+      first.innerHTML='<option value="">Choose first nine</option>';
+      second.innerHTML='<option value="">Choose second nine</option>';
+      let names;
+      if(id==="subang") names=c.layoutNines[layout];
+      else if(id==="tropicana") names=c.rotations[layout];
+      else names=Object.keys(c.nines);
+      names.forEach(n=>first.add(new Option(n,n)));
+      if(id==="subang"||id==="tropicana"){
+        first.value=names[0];first.disabled=true;
+        second.add(new Option(names[1],names[1]));second.value=names[1];second.disabled=true;
+      } else {
+        first.disabled=false;second.disabled=true;
+      }
+    }
+    c.tees.forEach(t=>$("gmTee").add(new Option(t,t)));
+    $("gmTee").disabled=false;
+    $("gmCourseNotice").innerHTML=c.provisional
+      ?'<div class="gm-provisional">Testing scorecard: some hole distances or stroke indexes are provisional and need verification.</div>'
+      :`<div class="gm-muted">${esc(c.verified||"Course scorecard loaded.")}</div>`;
+    updateCoursePreview();
+  }
+
+  function updateSecondNines() {
+    const id=$("gmClub").value,c=COURSES[id],first=$("gmFirst").value,second=$("gmSecond");
+    second.innerHTML='<option value="">Choose second nine</option>';
+    if(!first){second.disabled=true;updateCoursePreview();return;}
+    Object.keys(c.nines).filter(n=>n!==first).forEach(n=>second.add(new Option(n,n)));
+    second.disabled=false;
+    updateCoursePreview();
+  }
+
+  function getSelectedNines() {
+    const id=$("gmClub").value,c=COURSES[id],layout=$("gmLayout").value;
+    if(id==="subang")return c.layoutNines[layout];
+    if(id==="tropicana")return c.rotations[layout];
+    if(c.nineChoice)return [$("gmFirst").value,$("gmSecond").value];
+    return null;
+  }
+
+  function buildScorecard() {
+    const id=$("gmClub").value,c=COURSES[id],layout=$("gmLayout").value,tee=$("gmTee").value;
+    if(!id||!layout||!tee)throw new Error("Please select a golf club, course/layout and tee.");
+    let source=[];
+    if(c.fullCourse) source=c.fullCourse;
+    else if(c.fullLayouts) source=c.fullLayouts[layout];
+    else {
+      const n=getSelectedNines();
+      if(!n||!n[0]||!n[1])throw new Error("Please select both nines.");
+      if(n[0]===n[1])throw new Error("Please choose two different nines.");
+      source=[...c.nines[n[0]],...c.nines[n[1]]];
+    }
+    const ti=c.teeIndex[tee];
+    return source.map((h,i)=>({
+      roundHole:i+1,courseHole:h[0],nine:getSelectedNines()?.[i<9?0:1]||layout,
+      par:h[1],strokeIndex:h[2]||null,distance:Number(h[ti])||0
+    }));
+  }
+
+  function updateCoursePreview() {
+    try {
+      if(!$("gmClub").value||!$("gmLayout").value||!$("gmTee").value)return;
+      const holes=buildScorecard();
+      $("gmCoursePreview").textContent=`${holes.length} holes · Par ${holes.reduce((s,h)=>s+h.par,0)} · ${$("gmTee").value} Tee · All distances in metres`;
+    } catch(e){$("gmCoursePreview").textContent=e.message;}
+  }
+
+  function playerSetupCards(){return [...$("gmPlayersSetup").querySelectorAll("[data-player-card]")];}
+  function readPlayerCard(c){return {name:c.querySelector("[data-player-name]").value,handicap:c.querySelector("[data-player-handicap]").value};}
 
   function renderPlayerSetup(values) {
-    const list = values || [{name:"",handicap:""}];
-    $("gmPlayersSetup").innerHTML = list.map((p,i)=>`
+    const list=values||[{name:"",handicap:""}];
+    $("gmPlayersSetup").innerHTML=list.slice(0,4).map((p,i)=>`
       <div class="gm-agreement" data-player-card>
-        <div class="gm-row"><strong>Player ${i+1}</strong>${i>0?`<button type="button" class="secondary" data-remove-player>Remove</button>`:""}</div>
-        <label>Name ${i===0?"(required)":""}</label><input data-player-name maxlength="30" placeholder="${i===0?"Your name":"Player name"}" value="${escapeHTML(p.name||"")}">
-        <label>Handicap (optional)</label><input data-player-handicap type="number" min="0" max="54" step="0.1" placeholder="e.g. 28" value="${escapeHTML(p.handicap??"")}">
+        <div class="gm-row"><strong>Player ${i+1}</strong>${i>0?'<button type="button" class="secondary" data-remove-player>Remove</button>':""}</div>
+        <label>Name ${i===0?"(required)":""}</label><input data-player-name maxlength="30" placeholder="${i===0?"Your name":"Player name"}" value="${esc(p.name||"")}">
+        <label>Handicap (optional)</label><input data-player-handicap type="number" min="0" max="54" step="0.1" placeholder="e.g. 28" value="${esc(p.handicap??"")}">
       </div>`).join("");
   }
 
   function addPlayerInput() {
-    const cards = playerSetupCards();
-    if (cards.length >= 4) return;
-    const values = cards.map(c=>({name:c.querySelector("[data-player-name]").value,handicap:c.querySelector("[data-player-handicap]").value}));
-    values.push({name:"",handicap:""});
-    renderPlayerSetup(values);
-    renderAgreementSetup();
-  }
-
-  function renumberPlayers() {
-    const values = playerSetupCards().map(c=>({name:c.querySelector("[data-player-name]").value,handicap:c.querySelector("[data-player-handicap]").value}));
-    renderPlayerSetup(values);
+    const vals=playerSetupCards().map(readPlayerCard);
+    if(vals.length>=4)return;
+    vals.push({name:"",handicap:""});renderPlayerSetup(vals);
   }
 
   function readPlayers() {
     const players=[];
     playerSetupCards().forEach((card,i)=>{
       const name=card.querySelector("[data-player-name]").value.trim();
-      const h=card.querySelector("[data-player-handicap]").value;
-      if(!name) return;
-      const handicap=h===""?null:Number(h);
-      if(handicap!==null&&(!Number.isFinite(handicap)||handicap<0||handicap>54)) throw new Error("Handicap must be between 0 and 54.");
+      const raw=card.querySelector("[data-player-handicap]").value;
+      if(!name)return;
+      const handicap=raw===""?null:Number(raw);
+      if(handicap!==null&&(!Number.isFinite(handicap)||handicap<0||handicap>54))throw new Error("Handicap must be between 0 and 54.");
       players.push({id:"player-"+(i+1),name,handicap});
     });
-    if(!players.length) throw new Error("Please enter at least one player name.");
-    if(new Set(players.map(p=>p.name.toLowerCase())).size!==players.length) throw new Error("Please use different names for each player.");
+    if(!players.length)throw new Error("Please enter at least one player name.");
+    if(new Set(players.map(p=>p.name.toLowerCase())).size!==players.length)throw new Error("Please use different names for each player.");
     return players;
   }
 
-  function newAgreementDraft() {
-    return {text:"",giver:"",receiver:"",mode:"perPar",par3:0,par4:1,par5:1,total:0};
-  }
-
-  function captureAgreementSetup() {
-    const container=$("gmAgreementsSetup");
-    if(!container) return;
-    setupAgreementDraft=[...container.querySelectorAll("[data-agreement-card]")].map(card=>({
-      text:card.querySelector("[data-agreement-text]").value,
-      giver:card.querySelector("[data-giver]").value,
-      receiver:card.querySelector("[data-receiver]").value,
-      mode:card.querySelector("[data-mode]").value,
-      par3:Number(card.querySelector("[data-par3]").value)||0,
-      par4:Number(card.querySelector("[data-par4]").value)||0,
-      par5:Number(card.querySelector("[data-par5]").value)||0,
-      total:Number(card.querySelector("[data-total]").value)||0
-    }));
+  function captureAgreements() {
+    const box=$("gmAgreementsSetup");if(!box)return;
+    agreementDraft=[...box.querySelectorAll("[data-agreement-text]")].map(x=>x.value);
   }
 
   function renderAgreementSetup() {
-    const container=$("gmAgreementsSetup");
-    if(!container) return;
-    const players=playerSetupCards().map((c,i)=>({id:"player-"+(i+1),name:c.querySelector("[data-player-name]").value.trim()})).filter(p=>p.name);
-    if(players.length<2) {
-      container.innerHTML='<div class="gm-muted">Add at least two named players to create agreements.</div>';
-      return;
-    }
-    container.innerHTML=setupAgreementDraft.map((a,i)=>{
-      const opts=players.map(p=>`<option value="${p.id}">${escapeHTML(p.name)}</option>`).join("");
-      return `<div class="gm-agreement" data-agreement-card>
-        <div class="gm-row"><strong>Agreement ${i+1}</strong><button type="button" class="secondary" data-remove-agreement="${i}">Delete</button></div>
-        <label>Written agreement / notes</label><textarea rows="2" data-agreement-text placeholder="e.g. Joe gives Michael one stroke on every par 4 and par 5.">${escapeHTML(a.text)}</textarea>
-        <div class="gm-grid">
-          <div><label>Giver</label><select data-giver><option value="">Select player</option>${opts}</select></div>
-          <div><label>Receiver</label><select data-receiver><option value="">Select player</option>${opts}</select></div>
-        </div>
-        <label>Calculation type</label><select data-mode><option value="perPar">Strokes on every hole by par</option><option value="total">Total strokes for the round</option></select>
-        <div class="gm-grid" data-par-fields>
-          <div><label>Par 3 strokes</label><input data-par3 type="number" min="0" max="5" step="1" value="${a.par3}"></div>
-          <div><label>Par 4 strokes</label><input data-par4 type="number" min="0" max="5" step="1" value="${a.par4}"></div>
-          <div><label>Par 5 strokes</label><input data-par5 type="number" min="0" max="5" step="1" value="${a.par5}"></div>
-        </div>
-        <div data-total-field><label>Total strokes for the round</label><input data-total type="number" min="0" max="36" step="1" value="${a.total}"></div>
-        <div class="gm-muted">Automatic calculation is only used when giver, receiver and calculation settings are complete.</div>
-      </div>`;
-    }).join("");
-    [...container.querySelectorAll("[data-agreement-card]")].forEach((card,i)=>{
-      const a=setupAgreementDraft[i];
-      card.querySelector("[data-giver]").value=a.giver||"";
-      card.querySelector("[data-receiver]").value=a.receiver||"";
-      card.querySelector("[data-mode]").value=a.mode||"perPar";
-      const sync=()=>{card.querySelector("[data-par-fields]").hidden=card.querySelector("[data-mode]").value!=="perPar";card.querySelector("[data-total-field]").hidden=card.querySelector("[data-mode]").value!=="total";};
-      card.querySelector("[data-mode]").addEventListener("change",sync);sync();
-    });
-  }
-
-  function updateSecondNines() {
-    const first=$("gmFirst").value, second=$("gmSecond"), tee=$("gmTee");
-    second.innerHTML='<option value="">Select second nine</option>';
-    tee.value="";tee.disabled=true;$("gmCoursePreview").textContent="";
-    if(!first){second.disabled=true;return;}
-    getAvailableSecondNines(first).forEach(n=>second.add(new Option(n,n)));
-    second.disabled=false;
-  }
-
-  function updateCoursePreview() {
-    const first=$("gmFirst").value,second=$("gmSecond").value,tee=$("gmTee");
-    if(first&&second){tee.disabled=false;}else{tee.disabled=true;tee.value="";}
-    if(!first||!second||!tee.value){$("gmCoursePreview").textContent="";return;}
-    const holes=buildScorecard(first,second,tee.value);
-    $("gmCoursePreview").textContent=`${first} → ${second} · 18 holes · Par ${holes.reduce((s,h)=>s+h.par,0)} · ${tee.value} Tee`;
-  }
-
-  function readAgreements(players) {
-    captureAgreementSetup();
-    return setupAgreementDraft.map(a=>{
-      const valid=players.some(p=>p.id===a.giver)&&players.some(p=>p.id===a.receiver)&&a.giver!==a.receiver;
-      const common={id:"agreement-"+Math.random().toString(36).slice(2),text:String(a.text||"").trim(),giver:a.giver,receiver:a.receiver,mode:a.mode};
-      if(!valid) return {...common,calculationEnabled:false};
-      if(a.mode==="total") {
-        if(!Number.isInteger(a.total)||a.total<0||a.total>36) throw new Error("Total-round strokes must be a whole number from 0 to 36.");
-        return {...common,total:a.total,calculationEnabled:true};
-      }
-      for(const n of [a.par3,a.par4,a.par5]) if(!Number.isInteger(n)||n<0||n>5) throw new Error("Per-par strokes must be whole numbers from 0 to 5.");
-      return {...common,par3:a.par3,par4:a.par4,par5:a.par5,calculationEnabled:true};
-    }).filter(a=>a.text||a.calculationEnabled);
+    const box=$("gmAgreementsSetup");if(!box)return;
+    box.innerHTML=agreementDraft.map((v,i)=>`
+      <div class="gm-agreement">
+        <div class="gm-row"><strong>Written Agreement ${i+1}</strong><button type="button" class="secondary" data-remove-agreement="${i}">Delete</button></div>
+        <label>Agreement / Notes</label>
+        <textarea rows="3" data-agreement-text placeholder="">${esc(v)}</textarea>
+      </div>`).join("");
   }
 
   function startRound() {
-    const message=$("gmSetupMessage");
     try {
-      const players=readPlayers();
-      const first=$("gmFirst").value,second=$("gmSecond").value,tee=$("gmTee").value;
-      if(!first||!second||!tee) throw new Error("Please select the first nine, second nine and tee.");
-      const agreements=readAgreements(players);
+      const players=readPlayers(),holes=buildScorecard();
+      captureAgreements();
+      const id=$("gmClub").value,c=COURSES[id],layout=$("gmLayout").value;
+      const n=getSelectedNines();
       round={
-        id:"round-"+Date.now(),course:COURSE.name,courseId:COURSE.id,date:$("gmDate").value||today(),
-        firstNine:first,secondNine:second,tee,players,agreements,
-        holes:buildScorecard(first,second,tee),scores:{},createdAt:new Date().toISOString(),
+        id:"round-"+Date.now(),course:c.name,courseId:id,layout,
+        firstNine:n?n[0]:layout,secondNine:n?n[1]:"",
+        tee:$("gmTee").value,unit:metres,date:$("gmDate").value||today(),
+        players,agreements:agreementDraft.map(x=>String(x||"").trim()).filter(Boolean).map(text=>({text})),
+        holes,scores:{},createdAt:new Date().toISOString(),
         updatedAt:new Date().toISOString(),completed:false
       };
       currentHole=0;expandedPlayerId=players[0].id;
-      if(!saveDraft()) throw new Error("Could not save this round on your device. Check browser storage.");
+      if(!saveDraft())throw new Error("Could not save this round on your device.");
       renderScoring();
-    } catch(error) { message.textContent=error.message; }
+    } catch(e){$("gmSetupMessage").textContent=e.message;}
   }
 
   function saveDraft() {
-    if(!round) return false;
+    if(!round)return false;
     round.updatedAt=new Date().toISOString();
     return writeStorage(DRAFT_KEY,{round,currentHole});
   }
 
   function renderResumeOption() {
     const saved=readStorage(DRAFT_KEY,null);
-    if(!saved||!saved.round||saved.round.completed) return;
-    $("gmResume").innerHTML=`<div class="gm-card"><strong>Unfinished round found</strong><div class="gm-muted">${escapeHTML(saved.round.date)} · ${escapeHTML(saved.round.firstNine)} / ${escapeHTML(saved.round.secondNine)}</div><button class="gm-action" id="gmResumeButton">Resume Round</button><button class="secondary gm-action" id="gmDiscardDraft">Discard Saved Round</button></div>`;
+    if(!saved||!saved.round||saved.round.completed)return;
+    $("gmResume").innerHTML=`<div class="gm-card"><strong>Unfinished round found</strong><div class="gm-muted">${esc(saved.round.course)} · ${esc(saved.round.date)}</div><button class="gm-action" id="gmResumeButton">Resume Round</button><button class="secondary gm-action" id="gmDiscardDraft">Discard Saved Round</button></div>`;
     $("gmResumeButton").addEventListener("click",()=>{
       round=saved.round;currentHole=Math.max(0,Math.min(17,Number(saved.currentHole)||0));
       expandedPlayerId=round.players[0]?.id||null;renderScoring();
@@ -395,45 +526,45 @@
     });
   }
 
-  function getHoleScore(index,playerId) {
+  function getHoleScore(index,pid) {
     const key=String(index);
-    if(!round.scores[key]) round.scores[key]={};
-    if(!round.scores[key][playerId]) round.scores[key][playerId]={strokes:null,putts:"",penalties:0,fairway:"N/A",gir:false};
-    return round.scores[key][playerId];
+    if(!round.scores[key])round.scores[key]={};
+    if(!round.scores[key][pid])round.scores[key][pid]={strokes:null,putts:"",penalties:0,fairway:"N/A",gir:false};
+    return round.scores[key][pid];
   }
 
-  function holeIsComplete(index) {
-    return round.players.every(p=>Number(getHoleScore(index,p.id).strokes)>0);
-  }
-
-  function playerTotals(playerId) {
+  function playerTotals(pid) {
     let strokes=0,par=0,holesPlayed=0,putts=0,penalties=0;
-    round.holes.forEach((hole,i)=>{
-      const s=getHoleScore(i,playerId);
-      if(Number(s.strokes)>0){strokes+=Number(s.strokes);par+=hole.par;holesPlayed++;}
+    round.holes.forEach((h,i)=>{
+      const s=getHoleScore(i,pid);
+      if(Number(s.strokes)>0){strokes+=Number(s.strokes);par+=h.par;holesPlayed++;}
       if(s.putts!==""&&Number.isFinite(Number(s.putts)))putts+=Number(s.putts);
       penalties+=Number(s.penalties)||0;
     });
     return {strokes,par,holesPlayed,relative:strokes-par,putts,penalties};
   }
 
-  function relative(value) { return value===0?"E":value>0?"+"+value:String(value); }
+  function relative(v){return v===0?"E":v>0?"+"+v:String(v);}
 
   function renderScoring() {
     if(!round)return;
-    const hole=round.holes[currentHole];
+    const h=round.holes[currentHole];
     $("roundTracker").innerHTML=`
-      <h1>Round in Progress</h1><div class="sub">${escapeHTML(round.date)} · ${escapeHTML(round.firstNine)} / ${escapeHTML(round.secondNine)} · ${escapeHTML(round.tee)} Tee</div>
+      <h1>Round in Progress</h1><div class="sub">${esc(round.course)} · ${esc(round.date)} · ${esc(round.tee)} Tee</div>
       <div class="gm-hole-hero">
-        <div class="gm-row"><div><div class="gm-muted">${escapeHTML(hole.nine)} NINE</div><div class="gm-hole-title">Hole ${hole.courseHole}</div></div><span class="gm-now">NOW PLAYING</span></div>
-        <div class="gm-hole-stats"><div><strong>${hole.par}</strong><span class="gm-muted">PAR</span></div><div><strong>${hole.distance}m</strong><span class="gm-muted">TEE DISTANCE</span></div><div><strong>${currentHole+1}/18</strong><span class="gm-muted">ROUND HOLE</span></div></div>
+        <div class="gm-row"><div><div class="gm-muted">${esc(h.nine||round.layout)}</div><div class="gm-hole-title">Hole ${h.courseHole}</div></div><span class="gm-now">NOW PLAYING</span></div>
+        <div class="gm-hole-stats">
+          <div><strong>${h.par}</strong><span class="gm-muted">PAR</span></div>
+          <div><strong>${h.distance}${metres}</strong><span class="gm-muted">TEE DISTANCE</span></div>
+          <div><strong>${h.strokeIndex||"—"}</strong><span class="gm-muted">STROKE INDEX</span></div>
+          <div><strong>${currentHole+1}/18</strong><span class="gm-muted">ROUND HOLE</span></div>
+        </div>
         <div class="gm-hole-nav"><button class="secondary" id="gmPrev" ${currentHole===0?"disabled":""}>← Previous</button><button id="gmNext" ${currentHole===17?"disabled":""}>Next →</button></div>
       </div>
       <div class="gm-card"><div class="section-title">Player Scores</div><div class="gm-muted">Tap a player to enter or edit their score. Scores save automatically.</div><div id="gmScoreCards"></div><div id="gmSaveStatus" class="gm-muted">Saved on this device</div></div>
       <div class="gm-card"><div class="section-title">Live Leaderboard</div><div id="gmLeaderboard"></div></div>
-      <div class="gm-card"><div class="section-title">Custom Matchups</div><div id="gmMatchups"></div></div>
-      <div class="gm-card"><div class="section-title">Round Controls</div><button class="secondary gm-action" id="gmBackSetup">Round Setup</button><button class="gm-action" id="gmFinish">Complete Round</button><div class="gm-muted">You can complete a round before all 18 holes are entered. Unplayed holes remain blank.</div></div>
-    `;
+      <div class="gm-card"><div class="section-title">Written Agreements</div><div id="gmMatchups"></div></div>
+      <div class="gm-card"><div class="section-title">Round Controls</div><button class="secondary gm-action" id="gmBackSetup">Round Setup</button><button class="gm-action" id="gmFinish">Complete Round</button><div class="gm-muted">You can complete a round before all 18 holes are entered.</div></div>`;
     renderPlayerScoring();renderLeaderboard();renderMatchups();
     $("gmPrev").addEventListener("click",()=>changeHole(-1));
     $("gmNext").addEventListener("click",()=>changeHole(1));
@@ -442,134 +573,93 @@
   }
 
   function renderPlayerScoring() {
-    const container=$("gmScoreCards");
-    container.innerHTML=round.players.map(player=>{
-      const s=getHoleScore(currentHole,player.id),t=playerTotals(player.id),open=expandedPlayerId===player.id;
-      const score=Number(s.strokes)||0;
-      return `<div class="gm-player ${open?"open":""}" data-player-card="${player.id}">
-        <div class="gm-player-head" data-toggle-player="${player.id}">
-          <div><h3>${escapeHTML(player.name)}</h3><div class="gm-muted">${player.handicap==null?"Handicap not set":"Handicap "+escapeHTML(player.handicap)}</div></div>
-          <div class="gm-row"><div class="gm-player-total">${score||"—"}<div class="gm-small">${t.holesPlayed} holes · ${t.holesPlayed?relative(t.relative):"—"}</div></div><span>${open?"⌃":"⌄"}</span></div>
+    const box=$("gmScoreCards");
+    box.innerHTML=round.players.map(p=>{
+      const s=getHoleScore(currentHole,p.id),t=playerTotals(p.id),open=expandedPlayerId===p.id,score=Number(s.strokes)||0;
+      return `<div class="gm-player ${open?"open":""}">
+        <div class="gm-player-head" data-toggle-player="${p.id}">
+          <div><h3>${esc(p.name)}</h3><div class="gm-muted">${p.handicap==null?"Handicap not set":"Handicap "+esc(p.handicap)}</div></div>
+          <div class="gm-player-total">${score||"—"}<div class="gm-small">${t.holesPlayed} holes · ${t.holesPlayed?relative(t.relative):"—"}</div></div>
         </div>
-        ${open?`<div class="gm-player-body">
+        ${open?`<div>
           <div class="gm-muted">Total round: ${t.holesPlayed?t.strokes+" strokes · "+relative(t.relative):"No scores yet"}</div>
-          <div class="gm-score-grid">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button type="button" class="${score===n?"selected":""}" data-stroke="${n}" data-player="${player.id}">${n}</button>`).join("")}</div>
-          <label>11+ · Higher score</label><input type="number" min="11" max="30" step="1" placeholder="Enter 11 or higher" data-high-score="${player.id}" value="${score>=11?score:""}">
+          <div class="gm-score-grid">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button type="button" class="${score===n?"selected":""}" data-stroke="${n}" data-player="${p.id}">${n}</button>`).join("")}</div>
+          <label>11+ · Higher score</label><input type="number" min="11" max="30" step="1" placeholder="Enter 11 or higher" data-high-score="${p.id}" value="${score>=11?score:""}">
           <details class="gm-stats"><summary>More Stats (optional)</summary>
-            <div class="gm-grid"><div><label>Putts</label><input type="number" min="0" max="20" data-metric="putts" data-player="${player.id}" value="${escapeHTML(s.putts)}" placeholder="—"></div>
-            <div><label>Penalties</label><input type="number" min="0" max="20" data-metric="penalties" data-player="${player.id}" value="${escapeHTML(s.penalties)}"></div>
-            <div><label>Fairway</label><select data-metric="fairway" data-player="${player.id}">${["N/A","Hit","Miss"].map(v=>`<option ${s.fairway===v?"selected":""}>${v}</option>`).join("")}</select></div>
-            <div><label>Green in Regulation</label><select data-metric="gir" data-player="${player.id}"><option value="false" ${!s.gir?"selected":""}>No / Not recorded</option><option value="true" ${s.gir?"selected":""}>Yes</option></select></div></div>
+            <div class="gm-grid">
+              <div><label>Putts</label><input type="number" min="0" max="20" data-metric="putts" data-player="${p.id}" value="${esc(s.putts)}"></div>
+              <div><label>Penalties</label><input type="number" min="0" max="20" data-metric="penalties" data-player="${p.id}" value="${esc(s.penalties)}"></div>
+              <div><label>Fairway</label><select data-metric="fairway" data-player="${p.id}">${["N/A","Hit","Miss"].map(v=>`<option ${s.fairway===v?"selected":""}>${v}</option>`).join("")}</select></div>
+              <div><label>Green in Regulation</label><select data-metric="gir" data-player="${p.id}"><option value="false" ${!s.gir?"selected":""}>No / Not recorded</option><option value="true" ${s.gir?"selected":""}>Yes</option></select></div>
+            </div>
           </details>
         </div>`:""}
       </div>`;
     }).join("");
 
-    container.querySelectorAll("[data-toggle-player]").forEach(el=>el.addEventListener("click",()=>{
-      expandedPlayerId=expandedPlayerId===el.dataset.togglePlayer?null:el.dataset.togglePlayer;
-      renderPlayerScoring();
+    box.querySelectorAll("[data-toggle-player]").forEach(el=>el.addEventListener("click",()=>{
+      expandedPlayerId=expandedPlayerId===el.dataset.togglePlayer?null:el.dataset.togglePlayer;renderPlayerScoring();
     }));
-    container.querySelectorAll("[data-stroke]").forEach(btn=>btn.addEventListener("click",()=>{
-      getHoleScore(currentHole,btn.dataset.player).strokes=Number(btn.dataset.stroke);
-      saveDraft();refreshScoringPanels();
+    box.querySelectorAll("[data-stroke]").forEach(b=>b.addEventListener("click",()=>{
+      getHoleScore(currentHole,b.dataset.player).strokes=Number(b.dataset.stroke);saveDraft();refreshScoringPanels();
     }));
-    container.querySelectorAll("[data-high-score]").forEach(input=>input.addEventListener("change",()=>{
+    box.querySelectorAll("[data-high-score]").forEach(input=>input.addEventListener("change",()=>{
       const v=input.value===""?null:Number(input.value);
       if(v!==null&&(!Number.isInteger(v)||v<11||v>30)){alert("Enter a whole-number score from 11 to 30.");return;}
-      getHoleScore(currentHole,input.dataset.highScore).strokes=v;
-      saveDraft();refreshScoringPanels();
+      getHoleScore(currentHole,input.dataset.highScore).strokes=v;saveDraft();refreshScoringPanels();
     }));
-    container.querySelectorAll("[data-metric]").forEach(input=>input.addEventListener("change",()=>{
-      const s=getHoleScore(currentHole,input.dataset.player),key=input.dataset.metric;
-      if(key==="gir")s.gir=input.value==="true";
-      else if(key==="putts"||key==="penalties"){
+    box.querySelectorAll("[data-metric]").forEach(input=>input.addEventListener("change",()=>{
+      const s=getHoleScore(currentHole,input.dataset.player),k=input.dataset.metric;
+      if(k==="gir")s.gir=input.value==="true";
+      else if(k==="putts"||k==="penalties"){
         const v=input.value===""?0:Number(input.value);
         if(!Number.isInteger(v)||v<0||v>20){alert("Enter a whole number from 0 to 20.");return;}
-        s[key]=input.value===""?"":v;
-      } else s[key]=input.value;
+        s[k]=input.value===""?"":v;
+      } else s[k]=input.value;
       saveDraft();renderLeaderboard();renderMatchups();
     }));
   }
 
-  function refreshScoringPanels() {
-    renderPlayerScoring();renderLeaderboard();renderMatchups();
-    $("gmSaveStatus").textContent="Saved automatically";
-  }
-
-  function changeHole(delta) {
-    currentHole=Math.max(0,Math.min(17,currentHole+delta));
-    saveDraft();renderScoring();
-  }
+  function refreshScoringPanels(){renderPlayerScoring();renderLeaderboard();renderMatchups();$("gmSaveStatus").textContent="Saved automatically";}
+  function changeHole(d){currentHole=Math.max(0,Math.min(17,currentHole+d));saveDraft();renderScoring();}
 
   function renderLeaderboard() {
     const box=$("gmLeaderboard");if(!box)return;
-    const standings=round.players.map(player=>({player,t:playerTotals(player.id)})).sort((a,b)=>{
+    const list=round.players.map(p=>({p,t:playerTotals(p.id)})).sort((a,b)=>{
       if(!a.t.holesPlayed)return 1;if(!b.t.holesPlayed)return -1;return a.t.relative-b.t.relative;
     });
-    box.innerHTML=standings.map((x,i)=>`<div class="gm-leader"><div><strong>${i+1}. ${escapeHTML(x.player.name)}</strong><div class="gm-small">${x.t.holesPlayed} holes played · ${x.t.putts} putts · ${x.t.penalties} penalties</div></div><div style="text-align:right"><strong>${x.t.holesPlayed?x.t.strokes:"—"}</strong><div class="gm-small">${x.t.holesPlayed?relative(x.t.relative):"Not started"}</div></div></div>`).join("");
-  }
-
-  function agreementAllowance(a,hole) {
-    if(!a.calculationEnabled || a.mode==="total") return 0;
-    return Number(a["par"+hole.par])||0;
-  }
-
-  function matchupTotals(giver,receiver) {
-    let gross=0,net=0,holes=0,strokesGiven=0;
-    const agreements=round.agreements.filter(a=>a.giver===giver.id&&a.receiver===receiver.id&&a.calculationEnabled);
-    round.holes.forEach((h,i)=>{
-      const scores=round.scores[String(i)]||{};
-      const g=scores[giver.id],r=scores[receiver.id];
-      if(!g||!r||!(Number(g.strokes)>0)||!(Number(r.strokes)>0))return;
-      const allowance=agreements.reduce((sum,a)=>sum+agreementAllowance(a,h),0);
-      gross+=Number(receiver.strokes)-Number(g.strokes);
-      net+=(Number(receiver.strokes)-allowance)-Number(g.strokes);
-      strokesGiven+=allowance;holes++;
-    });
-    // A total-round allowance is deducted from the receiver's aggregate only
-    // once the full 18-hole comparison is available; it is never spread
-    // arbitrarily across individual holes.
-    if(holes===18) {
-      const totalAllowance=agreements.filter(a=>a.mode==="total").reduce((sum,a)=>sum+(Number(a.total)||0),0);
-      net-=totalAllowance;
-      strokesGiven+=totalAllowance;
-    }
-    return {gross,net,holes,strokesGiven};
+    box.innerHTML=list.map((x,i)=>`<div class="gm-leader"><div><strong>${i+1}. ${esc(x.p.name)}</strong><div class="gm-small">${x.t.holesPlayed} holes played · ${x.t.putts} putts · ${x.t.penalties} penalties</div></div><div style="text-align:right"><strong>${x.t.holesPlayed?x.t.strokes:"—"}</strong><div class="gm-small">${x.t.holesPlayed?relative(x.t.relative):"Not started"}</div></div></div>`).join("");
   }
 
   function renderMatchups() {
     const box=$("gmMatchups");if(!box)return;
-    const rows=[];
-    round.agreements.filter(a=>a.calculationEnabled).forEach(a=>{
-      const giver=round.players.find(p=>p.id===a.giver),receiver=round.players.find(p=>p.id===a.receiver);
-      if(!giver||!receiver)return;
-      const result=matchupTotals(giver,receiver);
-      rows.push(`<div class="gm-agreement"><strong>${escapeHTML(giver.name)} gives ${escapeHTML(receiver.name)}</strong><div class="gm-muted">${result.holes} holes compared · ${result.strokesGiven} strokes allocated</div><div>${escapeHTML(receiver.name)} net comparison: ${result.holes?result.net:"—"}</div></div>`);
-    });
-    const notes=round.agreements.filter(a=>a.text).map(a=>`<div class="gm-agreement"><strong>Written agreement</strong><div class="gm-muted">${escapeHTML(a.text)}</div></div>`);
-    box.innerHTML=rows.concat(notes).join("")||'<div class="gm-muted">No custom agreements for this round.</div>';
+    box.innerHTML=round.agreements.length
+      ?round.agreements.map(a=>`<div class="gm-agreement">${esc(a.text)}</div>`).join("")
+      :'<div class="gm-muted">No written agreements for this round.</div>';
   }
 
   function finishRound() {
-    if(!round||!confirm("Complete and save this round? You can still review its summary."))return;
+    if(!round||!confirm("Complete and save this round?"))return;
     round.completed=true;round.completedAt=new Date().toISOString();round.updatedAt=round.completedAt;
     rounds=readStorage(STORAGE_KEY,[]);if(!Array.isArray(rounds))rounds=[];
     rounds.unshift(round);
     if(!writeStorage(STORAGE_KEY,rounds)){rounds.shift();round.completed=false;alert("Could not save the completed round.");return;}
-    try{localStorage.removeItem(DRAFT_KEY);}catch(e){console.warn(e);}
+    try{localStorage.removeItem(DRAFT_KEY);}catch(e){}
     renderRoundSummary();
   }
 
   function renderRoundSummary() {
-    const section=$("roundTracker");
-    const standings=round.players.map(player=>({player,t:playerTotals(player.id)})).sort((a,b)=>a.t.relative-b.t.relative);
-    section.innerHTML=`
-      <h1>Round Summary</h1><div class="sub">${escapeHTML(round.date)} · ${escapeHTML(round.firstNine)} / ${escapeHTML(round.secondNine)}</div>
-      <div class="gm-card"><div class="section-title">Final Gross Scores</div>${standings.map((x,i)=>`<div class="gm-leader"><div><strong>${i+1}. ${escapeHTML(x.player.name)}</strong><div class="gm-small">${x.t.holesPlayed} holes played</div></div><div style="text-align:right"><strong>${x.t.holesPlayed?x.t.strokes:"—"}</strong><div class="gm-small">${x.t.holesPlayed?relative(x.t.relative):"No score"}</div></div></div>`).join("")}</div>
-      <div class="gm-card"><div class="section-title">Round Details</div><div class="gm-muted">Course: ${escapeHTML(round.course)}<br>Course order: ${escapeHTML(round.firstNine)} / ${escapeHTML(round.secondNine)}<br>Tee: ${escapeHTML(round.tee)}<br>Holes completed: ${round.holes.filter((h,i)=>holeIsComplete(i)).length} / 18</div></div>
-      <div class="gm-card"><div class="section-title">Custom Agreements</div>${round.agreements.map(a=>`<div class="gm-agreement">${a.text?`<div>${escapeHTML(a.text)}</div>`:""}${a.calculationEnabled?`<div class="gm-muted">${escapeHTML(round.players.find(p=>p.id===a.giver)?.name||"")} → ${escapeHTML(round.players.find(p=>p.id===a.receiver)?.name||"")} · ${a.mode==="total"?a.total+" total strokes":`Par 3: ${a.par3}, Par 4: ${a.par4}, Par 5: ${a.par5}`}</div>`:""}</div>`).join("")||'<div class="gm-muted">None</div>'}</div>
+    const standings=round.players.map(p=>({p,t:playerTotals(p.id)})).sort((a,b)=>a.t.relative-b.t.relative);
+    $("roundTracker").innerHTML=`
+      <h1>Round Summary</h1><div class="sub">${esc(round.course)} · ${esc(round.date)}</div>
+      <div class="gm-card"><div class="section-title">Final Gross Scores</div>
+        ${standings.map((x,i)=>`<div class="gm-leader"><div><strong>${i+1}. ${esc(x.p.name)}</strong><div class="gm-small">${x.t.holesPlayed} holes played</div></div><div style="text-align:right"><strong>${x.t.holesPlayed?x.t.strokes:"—"}</strong><div class="gm-small">${x.t.holesPlayed?relative(x.t.relative):"No score"}</div></div></div>`).join("")}
+      </div>
+      <div class="gm-card"><div class="section-title">Round Details</div><div class="gm-muted">Course: ${esc(round.course)}<br>Layout: ${esc(round.layout)}<br>Course order: ${esc(round.firstNine)}${round.secondNine?" / "+esc(round.secondNine):""}<br>Tee: ${esc(round.tee)}<br>Unit: metres<br>Holes completed: ${round.holes.filter((h,i)=>round.players.every(p=>Number(getHoleScore(i,p.id).strokes)>0)).length} / 18</div></div>
+      <div class="gm-card"><div class="section-title">Written Agreements</div>${round.agreements.map(a=>`<div class="gm-agreement">${esc(a.text)}</div>`).join("")||'<div class="gm-muted">None</div>'}</div>
       <button class="gm-action" id="gmNewRound">Start Another Round</button><button class="secondary gm-action" id="gmSetupAgain">Back to Round Setup</button>`;
-    $("gmNewRound").addEventListener("click",renderSetup);$("gmSetupAgain").addEventListener("click",renderSetup);
+    $("gmNewRound").addEventListener("click",renderSetup);
+    $("gmSetupAgain").addEventListener("click",renderSetup);
     window.scrollTo(0,0);
   }
 
@@ -581,19 +671,19 @@
       const players=(r.players||[]).map(p=>{
         let strokes=0,holes=0;
         (r.holes||[]).forEach((h,hi)=>{const s=r.scores?.[String(hi)]?.[p.id];if(s&&Number(s.strokes)>0){strokes+=Number(s.strokes);holes++;}});
-        return `${escapeHTML(p.name)}: ${holes?strokes:"—"}`;
+        return `${esc(p.name)}: ${holes?strokes:"—"}`;
       });
-      return `<div class="gm-agreement"><strong>${escapeHTML(r.date)}</strong><div class="gm-muted">${escapeHTML(r.firstNine)} / ${escapeHTML(r.secondNine)} · ${escapeHTML(r.tee)} Tee</div><div class="gm-small">${players.join(" · ")}</div><button class="secondary gm-action" data-view-round="${i}">View Summary</button></div>`;
+      return `<div class="gm-agreement"><strong>${esc(r.date)}</strong><div class="gm-muted">${esc(r.course||"")} · ${esc(r.layout||"")} · ${esc(r.tee)} Tee</div><div class="gm-small">${players.join(" · ")}</div><button class="secondary gm-action" data-view-round="${i}">View Summary</button></div>`;
     }).join("");
-    box.querySelectorAll("[data-view-round]").forEach(btn=>btn.addEventListener("click",()=>{
-      round=rounds[Number(btn.dataset.viewRound)];renderRoundSummary();
+    box.querySelectorAll("[data-view-round]").forEach(b=>b.addEventListener("click",()=>{
+      round=rounds[Number(b.dataset.viewRound)];renderRoundSummary();
     }));
   }
 
   function initialize() {
     if(!injectScreen())return;
     rounds=readStorage(STORAGE_KEY,[]);if(!Array.isArray(rounds))rounds=[];
-    window.GolfMateRoundTracker={course:COURSE,getAvailableSecondNines,buildScorecard};
+    window.GolfMateRoundTracker={courses:COURSES,buildScorecard};
     renderSetup();
   }
 
