@@ -1,3 +1,4 @@
+
 /*
  * GolfMate AI — Multi-Course Round Tracker
  * Development branch only.
@@ -22,7 +23,7 @@
   const COURSES = {
     kgpa: {
       name: "Kelab Golf Perkhidmatan Awam (KGPA)",
-      layouts: ["18-hole course"],
+      layouts: ["27-hole course"],
       nines: {
         Hills: [
           [1,4,0,361,345,267],[2,5,0,464,450,426],[3,4,0,324,303,283],
@@ -42,7 +43,6 @@
       },
       tees: ["Blue","White","Red"],
       teeIndex: {Blue:3,White:4,Red:5},
-      nineChoice: true,
       verified: "Existing KGPA scorecard data in the app"
     },
 
@@ -63,40 +63,45 @@
       },
       tees: ["Club tee"],
       teeIndex: {"Club tee":3},
-      nineChoice: true,
       allowedSecondNines: {"Menteri Besar":["PKNS"]},
       provisional: true
     },
 
     kgns: {
       name: "Kelab Golf Negara Subang (KGNS)",
-      layouts: ["18-hole course"],
-      allowedSecondNines: {"Agong":["Tunku"],"Sultan":["Tun"]},
-      nines: {
-        Agong: [
-          [1,5,7,508],[2,4,1,405],[3,4,13,331],
-          [4,3,15,184],[5,4,3,396],[6,5,9,445],
-          [7,3,11,170],[8,4,17,363],[9,4,5,394]
-        ],
-        Tunku: [
-          [10,4,10,384],[11,5,14,515],[12,4,4,335],
-          [13,3,18,166],[14,4,2,386],[15,4,null,380],
-          [16,5,null,480],[17,3,null,165],[18,4,null,370]
-        ],
-        Sultan: [
-          [1,4,5,394],[2,4,13,317],[3,4,1,382],
-          [4,3,15,188],[5,5,null,505],[6,4,11,340],
-          [7,4,9,304],[8,3,17,138],[9,4,7,364]
-        ],
-        Tun: [
-          [10,4,14,318],[11,3,18,154],[12,5,4,461],
-          [13,3,null,142],[14,4,null,293],[15,4,null,408],
-          [16,5,null,465],[17,3,null,194],[18,4,null,365]
-        ]
+      layouts: ["Agong Course","Sultan Course"],
+      ninesByLayout: {
+        "Agong Course": {
+          Agong: [
+            [1,5,7,508],[2,4,1,405],[3,4,13,331],
+            [4,3,15,184],[5,4,3,396],[6,5,9,445],
+            [7,3,11,170],[8,4,17,363],[9,4,5,394]
+          ],
+          Tunku: [
+            [10,4,10,384],[11,5,14,515],[12,4,4,335],
+            [13,3,18,166],[14,4,2,386],[15,4,null,380],
+            [16,5,null,480],[17,3,null,165],[18,4,null,370]
+          ]
+        },
+        "Sultan Course": {
+          Sultan: [
+            [1,4,5,394],[2,4,13,317],[3,4,1,382],
+            [4,3,15,188],[5,5,null,505],[6,4,11,340],
+            [7,4,9,304],[8,3,17,138],[9,4,7,364]
+          ],
+          Tun: [
+            [10,4,14,318],[11,3,18,154],[12,5,4,461],
+            [13,3,null,142],[14,4,null,293],[15,4,null,408],
+            [16,5,null,465],[17,3,null,194],[18,4,null,365]
+          ]
+        }
+      },
+      allowedSecondNinesByLayout: {
+        "Agong Course": {"Agong":["Tunku"]},
+        "Sultan Course": {"Sultan":["Tun"]}
       },
       tees: ["Club tee"],
       teeIndex: {"Club tee":3},
-      nineChoice: false,
       provisional: true
     }
   };
@@ -374,6 +379,30 @@
     layout.disabled=false;
   }
 
+  function getNinesForSelection(c, layout) {
+    if (c.ninesByLayout && c.ninesByLayout[layout]) return c.ninesByLayout[layout];
+    if (c.nines) return c.nines;
+    if (c.fullCourse) {
+      return {
+        "Front 9": c.fullCourse.slice(0,9),
+        "Back 9": c.fullCourse.slice(9,18)
+      };
+    }
+    if (c.fullLayouts && c.fullLayouts[layout]) {
+      const rows = c.fullLayouts[layout];
+      return {
+        "Front 9": rows.slice(0,9),
+        "Back 9": rows.slice(9,18)
+      };
+    }
+    return {};
+  }
+
+  function getAllowedMap(c, layout) {
+    if (c.allowedSecondNinesByLayout) return c.allowedSecondNinesByLayout[layout] || {};
+    return c.allowedSecondNines || null;
+  }
+
   function updateLayoutFields() {
     const id=$("gmClub").value,c=COURSES[id],layout=$("gmLayout").value;
     const fields=$("gmNineFields");
@@ -384,57 +413,63 @@
     $("gmTee").disabled=true;
     if(!layout)return;
 
-    if(c.nineChoice || c.allowedSecondNines){
-      fields.hidden=false;
-      const first=$("gmFirst"),second=$("gmSecond");
-      first.innerHTML='<option value="">Choose first nine</option>';
-      second.innerHTML='<option value="">Choose second nine</option>';
-      const firstChoices=c.allowedSecondNines?Object.keys(c.allowedSecondNines):Object.keys(c.nines);
-      firstChoices.forEach(n=>first.add(new Option(n,n)));
-      first.disabled=false;
-      second.disabled=true;
-    }
+    const nines=getNinesForSelection(c,layout);
+    fields.hidden=false;
+    const first=$("gmFirst"),second=$("gmSecond");
+    first.innerHTML='<option value="">Choose first nine</option>';
+    second.innerHTML='<option value="">Choose second nine</option>';
+    const allowed=getAllowedMap(c,layout);
+    const firstChoices=allowed ? Object.keys(allowed) : Object.keys(nines);
+    firstChoices.forEach(n=>first.add(new Option(n,n)));
+    first.disabled=false;
+    second.disabled=true;
+
     c.tees.forEach(t=>$("gmTee").add(new Option(t,t)));
     $("gmTee").disabled=false;
     $("gmCourseNotice").innerHTML=c.provisional
       ?'<div class="gm-provisional">Testing scorecard: some hole distances or stroke indexes are provisional and need verification.</div>'
-      :`<div class="gm-muted">${esc(c.verified||"Course scorecard loaded.")}</div>`;
+      :'<div class="gm-muted">'+esc(c.verified||"Course scorecard loaded.")+'</div>';
     updateCoursePreview();
   }
 
   function updateSecondNines() {
-    const id=$("gmClub").value,c=COURSES[id],first=$("gmFirst").value,second=$("gmSecond");
+    const id=$("gmClub").value,c=COURSES[id],layout=$("gmLayout").value;
+    const first=$("gmFirst").value,second=$("gmSecond");
     second.innerHTML='<option value="">Choose second nine</option>';
     if(!first){second.disabled=true;updateCoursePreview();return;}
-    const permitted=c.allowedSecondNines?(c.allowedSecondNines[first]||[]):Object.keys(c.nines).filter(n=>n!==first);
+    const nines=getNinesForSelection(c,layout);
+    const allowed=getAllowedMap(c,layout);
+    const permitted=allowed ? (allowed[first]||[]) : Object.keys(nines).filter(n=>n!==first);
     permitted.forEach(n=>second.add(new Option(n,n)));
     second.disabled=permitted.length===0;
     updateCoursePreview();
   }
 
   function getSelectedNines() {
-    const id=$("gmClub").value,c=COURSES[id];
-    if(c.nineChoice || c.allowedSecondNines)return [$("gmFirst").value,$("gmSecond").value];
-    return null;
+    return [$("gmFirst").value,$("gmSecond").value];
   }
 
   function buildScorecard() {
     const id=$("gmClub").value,c=COURSES[id],layout=$("gmLayout").value,tee=$("gmTee").value;
     if(!id||!layout||!tee)throw new Error("Please select a golf club, course/layout and tee.");
-    let source=[];
-    if(c.fullCourse) source=c.fullCourse;
-    else if(c.fullLayouts) source=c.fullLayouts[layout];
-    else {
-      const n=getSelectedNines();
-      if(!n||!n[0]||!n[1])throw new Error("Please select both nines.");
-      if(n[0]===n[1])throw new Error("Please choose two different nines.");
-      source=[...c.nines[n[0]],...c.nines[n[1]]];
+    const selected=getSelectedNines();
+    const first=selected[0],second=selected[1];
+    if(!first||!second)throw new Error("Please select both nines.");
+    if(first===second)throw new Error("Please choose two different nines.");
+
+    const nines=getNinesForSelection(c,layout);
+    const allowed=getAllowedMap(c,layout);
+    if(allowed && !(allowed[first]||[]).includes(second)) {
+      throw new Error("Please choose a valid second nine for this course.");
     }
+    if(!nines[first]||!nines[second])throw new Error("The selected nine-hole scorecard is unavailable.");
+
+    const source=[...nines[first],...nines[second]];
     const ti=c.teeIndex[tee];
     return source.map((h,i)=>({
       roundHole:i+1,
       courseHole:h[0],
-      nine:id==="templer"?(i<9?"Front 9":"Back 9"):(getSelectedNines()?.[i<9?0:1]||layout),
+      nine:i<9?first:second,
       par:h[1],
       strokeIndex:h[2]||null,
       distance:Number(h[ti])||0
@@ -512,7 +547,7 @@
         course:c.name,
         courseId:id,
         layout,
-        firstNine:n?n[0]:layout,
+        firstNine:n?n[0]:"",
         secondNine:n?n[1]:"",
         tee:$("gmTee").value,
         unit:metres,
