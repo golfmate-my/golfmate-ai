@@ -1,11 +1,7 @@
 
 /*
- * GolfMate AI — Round Tracker
- * KGPA course data module
- *
- * Distances are stored in metres.
- * Stroke indexes are kept separate because they depend
- * on the selected nine-hole combination.
+ * GolfMate AI — KGPA Round Tracker
+ * Course data and Round Setup screen
  */
 
 (function () {
@@ -55,23 +51,14 @@
     },
 
     tees: ["Blue", "White", "Red"],
-
-    /*
-     * SI allocations will be added only after the relevant
-     * combination and playing order have been verified.
-     */
     strokeIndexes: {}
   };
 
   function getAvailableSecondNines(firstNine) {
-    if (!KGPA_COURSE.nines[firstNine]) {
-      return [];
-    }
+    if (!KGPA_COURSE.nines[firstNine]) return [];
 
     return Object.keys(KGPA_COURSE.nines)
-      .filter(function (nine) {
-        return nine !== firstNine;
-      });
+      .filter(nine => nine !== firstNine);
   }
 
   function buildScorecard(firstNine, secondNine, tee) {
@@ -91,27 +78,217 @@
       throw new Error("Invalid tee selected.");
     }
 
-    const selectedHoles = [
+    return [
       ...KGPA_COURSE.nines[firstNine],
       ...KGPA_COURSE.nines[secondNine]
-    ];
-
-    return selectedHoles.map(function (hole, index) {
-      return {
-        roundHole: index + 1,
-        courseHole: hole.hole,
-        nine: index < 9 ? firstNine : secondNine,
-        par: hole.par,
-        distance: hole[tee.toLowerCase()],
-        strokeIndex: null
-      };
-    });
+    ].map((hole, index) => ({
+      roundHole: index + 1,
+      courseHole: hole.hole,
+      nine: index < 9 ? firstNine : secondNine,
+      par: hole.par,
+      distance: hole[tee.toLowerCase()],
+      strokeIndex: null
+    }));
   }
 
   window.GolfMateRoundTracker = {
     course: KGPA_COURSE,
-    getAvailableSecondNines: getAvailableSecondNines,
-    buildScorecard: buildScorecard
+    getAvailableSecondNines,
+    buildScorecard
   };
+
+  // Build the Round Tracker screen inside the existing app.
+  const main = document.querySelector("main");
+  const nav = document.querySelector("nav");
+
+  if (!main || !nav) return;
+
+  const roundSection = document.createElement("section");
+  roundSection.id = "roundTracker";
+  roundSection.className = "hidden";
+
+  roundSection.innerHTML = `
+    <h1>Round Tracker</h1>
+    <div class="sub">Set up your round before teeing off.</div>
+
+    <div class="card">
+      <div class="section-title">Course Selection</div>
+      <label>Golf Course</label>
+      <select disabled>
+        <option>Kelab Golf Perkhidmatan Awam (KGPA)</option>
+      </select>
+      <div class="note">More golf courses can be added in future versions.</div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Choose Your First Nine</div>
+      <label for="roundFirstNine">Starting Nine</label>
+      <select id="roundFirstNine">
+        <option value="">Select first nine</option>
+        <option value="Hills">Hills</option>
+        <option value="Lakes">Lakes</option>
+        <option value="Forest">Forest</option>
+      </select>
+
+      <label for="roundSecondNine">Second Nine</label>
+      <select id="roundSecondNine" disabled>
+        <option value="">Choose first nine first</option>
+      </select>
+      <div class="note">Choose any two different nines in either order.</div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Select Tee</div>
+      <label for="roundTee">Tee Box</label>
+      <select id="roundTee" disabled>
+        <option value="">Select tee</option>
+        <option value="Blue">Blue</option>
+        <option value="White">White</option>
+        <option value="Red">Red</option>
+      </select>
+    </div>
+
+    <div id="roundPreview" class="hidden">
+      <div class="card">
+        <div class="section-title">Your 18-Hole Course</div>
+        <div id="roundSummary" class="note"></div>
+        <div id="roundScorecard"></div>
+        <div class="note" style="margin-top:14px">
+          Stroke indexes are not yet verified for every nine-hole
+          combination. Handicap calculations will remain disabled
+          until the correct allocations are confirmed.
+        </div>
+      </div>
+    </div>
+  `;
+
+  main.insertBefore(roundSection, main.firstElementChild);
+
+  const roundButton = document.createElement("button");
+  roundButton.type = "button";
+  roundButton.textContent = "Round";
+  roundButton.onclick = showRoundTracker;
+  nav.insertBefore(roundButton, nav.lastElementChild);
+
+  function showRoundTracker() {
+    main.querySelectorAll(":scope > section").forEach(section => {
+      section.classList.add("hidden");
+    });
+
+    nav.querySelectorAll("button").forEach(button => {
+      button.classList.remove("active");
+    });
+
+    roundSection.classList.remove("hidden");
+    roundButton.classList.add("active");
+    window.scrollTo(0, 0);
+  }
+
+  // Hide the Round screen when another existing tab is selected.
+  nav.addEventListener("click", event => {
+    if (event.target !== roundButton &&
+        event.target.closest("button") &&
+        !roundSection.classList.contains("hidden")) {
+      roundSection.classList.add("hidden");
+      roundButton.classList.remove("active");
+    }
+  }, true);
+
+  const firstSelect = roundSection.querySelector("#roundFirstNine");
+  const secondSelect = roundSection.querySelector("#roundSecondNine");
+  const teeSelect = roundSection.querySelector("#roundTee");
+  const preview = roundSection.querySelector("#roundPreview");
+
+  firstSelect.addEventListener("change", () => {
+    secondSelect.innerHTML =
+      '<option value="">Select second nine</option>';
+
+    teeSelect.value = "";
+    teeSelect.disabled = true;
+    preview.classList.add("hidden");
+
+    if (!firstSelect.value) {
+      secondSelect.disabled = true;
+      return;
+    }
+
+    getAvailableSecondNines(firstSelect.value).forEach(nine => {
+      const option = document.createElement("option");
+      option.value = nine;
+      option.textContent = nine;
+      secondSelect.appendChild(option);
+    });
+
+    secondSelect.disabled = false;
+  });
+
+  secondSelect.addEventListener("change", () => {
+    teeSelect.value = "";
+    teeSelect.disabled =
+      !firstSelect.value || !secondSelect.value;
+    preview.classList.add("hidden");
+  });
+
+  teeSelect.addEventListener("change", () => {
+    preview.classList.add("hidden");
+
+    if (!firstSelect.value ||
+        !secondSelect.value ||
+        !teeSelect.value) return;
+
+    const holes = buildScorecard(
+      firstSelect.value,
+      secondSelect.value,
+      teeSelect.value
+    );
+
+    const totalPar = holes.reduce(
+      (sum, hole) => sum + hole.par, 0
+    );
+
+    const totalDistance = holes.reduce(
+      (sum, hole) => sum + hole.distance, 0
+    );
+
+    roundSection.querySelector("#roundSummary").textContent =
+      firstSelect.value + " / " + secondSelect.value +
+      " · " + teeSelect.value + " Tee · Par " +
+      totalPar + " · " + totalDistance + " metres";
+
+    roundSection.querySelector("#roundScorecard").innerHTML = `
+      <div style="overflow-x:auto;margin-top:15px">
+        <table style="width:100%;border-collapse:collapse;
+          font-size:12px;text-align:center">
+          <thead>
+            <tr style="color:var(--muted);
+              border-bottom:1px solid var(--line)">
+              <th style="padding:10px 5px">Hole</th>
+              <th style="padding:10px 5px">Nine</th>
+              <th style="padding:10px 5px">Par</th>
+              <th style="padding:10px 5px">Distance</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${holes.map(hole => `
+              <tr style="border-bottom:1px solid var(--line)">
+                <td style="padding:10px 5px">${hole.roundHole}</td>
+                <td style="padding:10px 5px">${hole.nine}</td>
+                <td style="padding:10px 5px">${hole.par}</td>
+                <td style="padding:10px 5px">${hole.distance}m</td>
+              </tr>
+            `).join("")}
+            <tr style="font-weight:750;color:var(--gold)">
+              <td style="padding:12px 5px">Total</td>
+              <td>18 holes</td>
+              <td>${totalPar}</td>
+              <td>${totalDistance}m</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    `;
+
+    preview.classList.remove("hidden");
+  });
 
 })();
