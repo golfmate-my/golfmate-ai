@@ -63,7 +63,7 @@
       },
       tees: ["Club tee"],
       teeIndex: {"Club tee":3},
-      allowedSecondNines: {"Menteri Besar":["PKNS"]},
+      allowedSecondNines: {"Menteri Besar":["PKNS"],"PKNS":["Menteri Besar"]},
       provisional: true
     },
 
@@ -97,8 +97,8 @@
         }
       },
       allowedSecondNinesByLayout: {
-        "Agong Course": {"Agong":["Tunku"]},
-        "Sultan Course": {"Sultan":["Tun"]}
+        "Agong Course": {"Agong":["Tunku"],"Tunku":["Agong"]},
+        "Sultan Course": {"Sultan":["Tun"],"Tun":["Sultan"]}
       },
       tees: ["Club tee"],
       teeIndex: {"Club tee":3},
@@ -244,11 +244,17 @@
       #roundTracker .gm-leader{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:13px}
       #roundTracker .gm-agreement{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;background:var(--panel2)}
       #roundTracker .gm-stats{border-top:1px solid var(--line);margin-top:12px;padding-top:8px}
-      #roundTracker label{display:block;margin:10px 0 5px}
-      #roundTracker input,#roundTracker select,#roundTracker textarea{max-width:100%;width:100%;box-sizing:border-box}
+      #roundTracker .gm-card label{display:block;margin:14px 0 6px;font-size:13px;font-weight:650;line-height:1.3}
+      #roundTracker input,#roundTracker select,#roundTracker textarea{display:block;max-width:100%;min-width:0;width:100%;box-sizing:border-box;margin:0;border-radius:11px;font:inherit;font-size:16px;line-height:normal}
+      #roundTracker input:not([type="checkbox"]),#roundTracker select{min-height:48px;height:48px;padding:11px 12px}
+      #roundTracker input[type="date"]{display:block;-webkit-appearance:none;appearance:none;width:100%;min-width:0;max-width:100%;height:48px;min-height:48px;padding:10px 12px;text-align:left;font-size:16px;line-height:normal}
+      #roundTracker textarea{min-height:84px;padding:11px 12px}
+      #roundTracker .gm-grid{align-items:start;row-gap:12px}
+      #roundTracker .gm-grid>div{min-width:0}
+      #roundTracker .gm-grid[hidden],#roundTracker [hidden]{display:none!important}
       #roundTracker .gm-stats summary{cursor:pointer;font-weight:700;padding:5px 0}
       #roundTracker .gm-provisional{border-left:3px solid #d9a96c;padding:7px 10px;margin-top:10px}
-      @media(max-width:420px){#roundTracker .gm-grid{grid-template-columns:1fr}#roundTracker .gm-hole-stats{gap:16px}}
+      @media(max-width:420px){#roundTracker .gm-grid{grid-template-columns:1fr}#roundTracker .gm-hole-stats{gap:16px}#roundTracker .gm-card{padding:13px;border-radius:14px}}
     `;
     document.head.appendChild(s);
   }
