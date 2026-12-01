@@ -682,6 +682,116 @@ main>section:not(#dashboard) textarea:focus{
 }
 nav button.active{color:var(--good)}
 
+
+/* Home-benchmarked design system: typography, surfaces, borders and controls */
+:root{
+  --home-outline:color-mix(in srgb,var(--blue) 42%,var(--line));
+  --home-surface:linear-gradient(130deg,var(--panel2),var(--panel) 72%);
+  --home-inner:color-mix(in srgb,var(--panel2) 88%,var(--bg));
+  --home-accent:var(--gold);
+  --home-font:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+body,button,input,select,textarea{
+  font-family:var(--home-font);
+}
+#practice,#history,#sessionDetail,#profile,#roundTracker{
+  font-family:var(--home-font);
+  color:var(--text);
+}
+#practice .card,#history .card,#sessionDetail .card,#profile .card,#roundTracker .card,
+#practice .history-date,#history .history-date,
+#practice .club-card,#history .club-card,#sessionDetail .club-card,
+#practice .last-shot,#history .last-shot,#sessionDetail .last-shot,
+#practice .session-card,#history .session-card,
+#practice .daily-breakdown,#history .daily-breakdown{
+  border:1px solid var(--home-outline);
+  border-radius:18px;
+  background:var(--home-surface);
+  color:var(--text);
+  box-shadow:0 8px 22px rgba(0,0,0,.10);
+}
+#practice .club-card,#history .club-card,#sessionDetail .club-card,
+#practice .daily-breakdown,#history .daily-breakdown{
+  background:var(--home-inner);
+}
+#practice .stat,#history .stat,#sessionDetail .stat,
+#profile .stat,#roundTracker .stat{
+  background:var(--home-inner);
+  border:1px solid color-mix(in srgb,var(--home-outline) 72%,transparent);
+  border-radius:13px;
+}
+#practice input,#practice select,#practice textarea,
+#history input,#history select,#history textarea,
+#sessionDetail input,#sessionDetail select,#sessionDetail textarea,
+#profile input,#profile select,#profile textarea,
+#roundTracker input,#roundTracker select,#roundTracker textarea{
+  font-family:var(--home-font);
+  color:var(--text);
+  background:var(--input);
+  border:1px solid var(--home-outline);
+  border-radius:11px;
+}
+#practice input:focus,#practice select:focus,#practice textarea:focus,
+#history input:focus,#history select:focus,#history textarea:focus,
+#sessionDetail input:focus,#sessionDetail select:focus,#sessionDetail textarea:focus,
+#profile input:focus,#profile select:focus,#profile textarea:focus,
+#roundTracker input:focus,#roundTracker select:focus,#roundTracker textarea:focus{
+  border-color:var(--good);
+  box-shadow:0 0 0 2px color-mix(in srgb,var(--good) 18%,transparent);
+}
+#practice button:not(.danger),#history button:not(.danger),
+#sessionDetail button:not(.danger),#profile button:not(.danger),
+#roundTracker button:not(.danger){
+  font-family:var(--home-font);
+  border-radius:12px;
+  font-weight:750;
+}
+#practice button.secondary,#history button.secondary,
+#sessionDetail button.secondary,#profile button.secondary,
+#roundTracker button.secondary{
+  background:var(--home-inner);
+  color:var(--text);
+  border:1px solid var(--home-outline);
+}
+#practice .section-title,#history .section-title,
+#sessionDetail .section-title,#profile .section-title,
+#roundTracker .section-title{
+  color:var(--text);
+  font-family:var(--home-font);
+  font-weight:800;
+}
+#practice .club-name,#history .club-name,
+#sessionDetail .club-name,
+#practice .history-date-heading,#history .history-date-heading,
+#practice .session-card-title,#history .session-card-title{
+  color:var(--text);
+  font-family:var(--home-font);
+}
+#practice .club-total,#history .club-total,
+#sessionDetail .club-total,
+#practice .history-date-count,#history .history-date-count{
+  color:var(--muted);
+}
+#practice .club-rate,#history .club-rate,
+#sessionDetail .club-rate,
+#practice .session-card-rate,#history .session-card-rate{
+  color:var(--good);
+}
+#practice .progress-track,#history .progress-track,
+#sessionDetail .progress-track{
+  background:var(--bg);
+  border:1px solid color-mix(in srgb,var(--home-outline) 65%,transparent);
+}
+#practice .progress-fill,#history .progress-fill,
+#sessionDetail .progress-fill{
+  background:linear-gradient(90deg,var(--good),color-mix(in srgb,var(--good) 68%,white));
+}
+#practice .distance,#practice .club-shot-distance,
+#history .distance,#history .club-shot-distance,
+#sessionDetail .distance,#sessionDetail .club-shot-distance{
+  color:var(--good);
+}
+
 </style>
 </head>
 <body>
