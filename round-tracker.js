@@ -269,6 +269,50 @@
       #roundTracker .gm-small{font-size:11px;color:var(--muted)}
       #roundTracker .gm-leader{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:13px}
       #roundTracker .gm-agreement{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;background:var(--panel2)}
+
+      /* Player and written-agreement sub-boxes use the same green treatment */
+      #roundTracker.gm-active-view .gm-agreement{
+        border:1px solid #8d8655!important;
+        border-radius:14px;
+        background:radial-gradient(ellipse at 100% 0%,rgba(93,151,79,.24),transparent 58%),linear-gradient(120deg,#173a36,#09251f 78%)!important;
+        color:#edf3f0!important;
+      }
+      #roundTracker.gm-active-view .gm-agreement strong{color:#f1ca76}
+      #roundTracker.gm-active-view .gm-agreement label{color:#d6e4dc}
+      #roundTracker.gm-active-view .gm-agreement input,
+      #roundTracker.gm-active-view .gm-agreement textarea{
+        background:#0b211b!important;
+        color:#edf3f0!important;
+        border:1px solid #557b68!important;
+      }
+      :root[data-theme="light"] #roundTracker.gm-active-view .gm-agreement{
+        background:linear-gradient(125deg,#e2ede5,#d6e5da 85%)!important;
+        border-color:#a5bdaa!important;
+        color:#20382c!important;
+      }
+      :root[data-theme="light"] #roundTracker.gm-active-view .gm-agreement strong,
+      :root[data-theme="light"] #roundTracker.gm-active-view .gm-agreement label{
+        color:#365b43!important;
+      }
+      :root[data-theme="light"] #roundTracker.gm-active-view .gm-agreement input,
+      :root[data-theme="light"] #roundTracker.gm-active-view .gm-agreement textarea{
+        background:#f0f4f1!important;
+        color:#20352b!important;
+        border-color:#a5bdaa!important;
+      }
+      @media(prefers-color-scheme:light){
+        :root[data-theme="system"] #roundTracker.gm-active-view .gm-agreement{
+          background:linear-gradient(125deg,#e2ede5,#d6e5da 85%)!important;
+          border-color:#a5bdaa!important;
+          color:#20382c!important;
+        }
+        :root[data-theme="system"] #roundTracker.gm-active-view .gm-agreement strong,
+        :root[data-theme="system"] #roundTracker.gm-active-view .gm-agreement label{color:#365b43!important}
+        :root[data-theme="system"] #roundTracker.gm-active-view .gm-agreement input,
+        :root[data-theme="system"] #roundTracker.gm-active-view .gm-agreement textarea{
+          background:#f0f4f1!important;color:#20352b!important;border-color:#a5bdaa!important;
+        }
+      }
       #roundTracker .gm-stats{border-top:1px solid var(--line);margin-top:12px;padding-top:8px}
       #roundTracker .gm-card label{display:block;margin:14px 0 6px;font-size:13px;font-weight:650;line-height:1.3}
       #roundTracker input,#roundTracker select,#roundTracker textarea{display:block;max-width:100%;min-width:0;width:100%;box-sizing:border-box;margin:0;border-radius:11px;font:inherit;font-size:16px;line-height:normal}
