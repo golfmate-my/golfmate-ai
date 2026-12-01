@@ -1220,6 +1220,78 @@ nav button.active{
   :root[data-theme="system"] main>section.gm-active-view button.secondary{background:#17283a!important;border-color:#496176!important;color:#edf2f6!important}
   :root[data-theme="system"] nav button.active{color:#f1f5f2!important;background:linear-gradient(120deg,#214b40,#09251f 88%)!important;border-color:#8d8655!important}
 }
+
+/* FINAL contrast override — Light appearance green cards always use light typography */
+:root[data-theme="light"] main>section.gm-active-view .card *,
+:root[data-theme="light"] main>section.gm-active-view .club-card *,
+:root[data-theme="light"] main>section.gm-active-view .session-card *,
+:root[data-theme="light"] main>section.gm-active-view .dashboard-approved-performance *,
+:root[data-theme="light"] main>section.gm-active-view .dashboard-approved-goal *,
+:root[data-theme="light"] main>section.gm-active-view .dashboard-approved-coach *{
+  color:#f1f5f2!important;
+}
+:root[data-theme="light"] main>section.gm-active-view .card h1,
+:root[data-theme="light"] main>section.gm-active-view .card h2,
+:root[data-theme="light"] main>section.gm-active-view .card h3,
+:root[data-theme="light"] main>section.gm-active-view .club-card h1,
+:root[data-theme="light"] main>section.gm-active-view .club-card h2,
+:root[data-theme="light"] main>section.gm-active-view .club-card h3,
+:root[data-theme="light"] main>section.gm-active-view .session-card h1,
+:root[data-theme="light"] main>section.gm-active-view .session-card h2,
+:root[data-theme="light"] main>section.gm-active-view .session-card h3,
+:root[data-theme="light"] main>section.gm-active-view .dashboard-approved-section-title,
+:root[data-theme="light"] main>section.gm-active-view .dashboard-goal-heading,
+:root[data-theme="light"] main>section.gm-active-view .dashboard-coach-heading,
+:root[data-theme="light"] main>section.gm-active-view .stat strong{color:#f1ca76!important}
+:root[data-theme="light"] main>section.gm-active-view .card .muted,
+:root[data-theme="light"] main>section.gm-active-view .card .gm-muted,
+:root[data-theme="light"] main>section.gm-active-view .card small,
+:root[data-theme="light"] main>section.gm-active-view .dashboard-coach-copy,
+:root[data-theme="light"] main>section.gm-active-view .dashboard-approved-note,
+:root[data-theme="light"] main>section.gm-active-view .dashboard-goal-gap small,
+:root[data-theme="light"] main>section.gm-active-view .dashboard-goal-controls label{color:#d4e3da!important}
+:root[data-theme="light"] main>section.gm-active-view .card input,
+:root[data-theme="light"] main>section.gm-active-view .card select,
+:root[data-theme="light"] main>section.gm-active-view .card textarea,
+:root[data-theme="light"] main>section.gm-active-view .dashboard-approved-goal input,
+:root[data-theme="light"] main>section.gm-active-view .dashboard-approved-goal select{
+  color:#263b30!important;background:#f1f4f0!important;border-color:#9db9a5!important;
+}
+:root[data-theme="light"] main>section.gm-active-view .card input::placeholder,
+:root[data-theme="light"] main>section.gm-active-view .card textarea::placeholder{color:#66796d!important;opacity:1}
+@media(prefers-color-scheme:light){
+  :root[data-theme="system"] main>section.gm-active-view .card *,
+  :root[data-theme="system"] main>section.gm-active-view .club-card *,
+  :root[data-theme="system"] main>section.gm-active-view .session-card *,
+  :root[data-theme="system"] main>section.gm-active-view .dashboard-approved-performance *,
+  :root[data-theme="system"] main>section.gm-active-view .dashboard-approved-goal *,
+  :root[data-theme="system"] main>section.gm-active-view .dashboard-approved-coach *{color:#f1f5f2!important}
+  :root[data-theme="system"] main>section.gm-active-view .card h1,
+  :root[data-theme="system"] main>section.gm-active-view .card h2,
+  :root[data-theme="system"] main>section.gm-active-view .card h3,
+  :root[data-theme="system"] main>section.gm-active-view .club-card h1,
+  :root[data-theme="system"] main>section.gm-active-view .club-card h2,
+  :root[data-theme="system"] main>section.gm-active-view .club-card h3,
+  :root[data-theme="system"] main>section.gm-active-view .session-card h1,
+  :root[data-theme="system"] main>section.gm-active-view .session-card h2,
+  :root[data-theme="system"] main>section.gm-active-view .session-card h3,
+  :root[data-theme="system"] main>section.gm-active-view .dashboard-approved-section-title,
+  :root[data-theme="system"] main>section.gm-active-view .dashboard-goal-heading,
+  :root[data-theme="system"] main>section.gm-active-view .dashboard-coach-heading,
+  :root[data-theme="system"] main>section.gm-active-view .stat strong{color:#f1ca76!important}
+  :root[data-theme="system"] main>section.gm-active-view .card .muted,
+  :root[data-theme="system"] main>section.gm-active-view .card .gm-muted,
+  :root[data-theme="system"] main>section.gm-active-view .card small,
+  :root[data-theme="system"] main>section.gm-active-view .dashboard-coach-copy,
+  :root[data-theme="system"] main>section.gm-active-view .dashboard-approved-note,
+  :root[data-theme="system"] main>section.gm-active-view .dashboard-goal-gap small,
+  :root[data-theme="system"] main>section.gm-active-view .dashboard-goal-controls label{color:#d4e3da!important}
+  :root[data-theme="system"] main>section.gm-active-view .card input,
+  :root[data-theme="system"] main>section.gm-active-view .card select,
+  :root[data-theme="system"] main>section.gm-active-view .card textarea,
+  :root[data-theme="system"] main>section.gm-active-view .dashboard-approved-goal input,
+  :root[data-theme="system"] main>section.gm-active-view .dashboard-approved-goal select{color:#263b30!important;background:#f1f4f0!important;border-color:#9db9a5!important}
+}
 </style>
 </head>
 <body>
