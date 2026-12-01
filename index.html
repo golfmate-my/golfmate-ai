@@ -564,17 +564,51 @@ nav{backdrop-filter:blur(14px);background:color-mix(in srgb,var(--panel) 94%,tra
   margin:0!important;
 }
 
+
+/* iPhone Practice Session date field alignment */
+@media(max-width:600px){
+  #practice .grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+  #practice .grid>div{width:100%!important;min-width:0!important;max-width:100%!important}
+  #practice .grid #practiceDate{
+    -webkit-appearance:none!important;
+    appearance:none!important;
+    display:flex!important;
+    align-items:center!important;
+    justify-content:flex-start!important;
+    box-sizing:border-box!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    height:46px!important;
+    padding:0 12px!important;
+    margin:0!important;
+    text-align:left!important;
+    overflow:hidden!important;
+  }
+  #practice .grid #practiceDate::-webkit-date-and-time-value{
+    display:block!important;
+    width:100%!important;
+    min-width:0!important;
+    text-align:left!important;
+    margin:0!important;
+    padding:0!important;
+  }
+  #practice .grid #practiceDate::-webkit-calendar-picker-indicator{
+    flex:0 0 auto!important;
+    margin:0 0 0 8px!important;
+    padding:0!important;
+  }
+  #practice .grid #duration{
+    box-sizing:border-box!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+  }
+}
+
 </style>
 </head>
 <body>
-<header>
-  <div>
-    <div class="logo">GolfMate <span>AI</span></div>
-    <div class="tag">TRACK. IMPROVE. PLAY BETTER.</div>
-  </div>
-  <div class="range-label">● RANGE</div>
-</header>
-
 <main>
 <section id="dashboard" class="dashboard-approved">
   <div class="dashboard-welcome">
