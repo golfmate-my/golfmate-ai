@@ -237,6 +237,15 @@
       #roundTracker.gm-active-view label{color:#d6e4dc}
       #roundTracker.gm-active-view .gm-player-total{color:#f1ca76}
 
+      /* Primary Round Setup actions use the same fairway green */
+      #roundTracker.gm-active-view #gmAddPlayer,
+      #roundTracker.gm-active-view #gmAddAgreement{
+        background:var(--good)!important;
+        border:1px solid var(--good)!important;
+        color:#071A12!important;
+        font-weight:850;
+      }
+
       #roundTracker .gm-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;margin:0 0 13px}
       #roundTracker .gm-muted{color:var(--muted);font-size:12px;line-height:1.5}
       #roundTracker .gm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
