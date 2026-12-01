@@ -606,6 +606,82 @@ nav{backdrop-filter:blur(14px);background:color-mix(in srgb,var(--panel) 94%,tra
   }
 }
 
+
+/* Shared GolfMate colour system across every non-dashboard tab */
+:root{
+  --brand-navy-deep:#091A29;
+  --brand-navy-mid:#122638;
+  --brand-slate:#829AB6;
+  --brand-fairway:#79B894;
+  --brand-fairway-strong:#36845A;
+  --brand-champagne:#D8B978;
+}
+main>section:not(#dashboard) .card,
+main>section:not(#dashboard) .history-date,
+main>section:not(#dashboard) .club-card,
+main>section:not(#dashboard) .last-shot,
+main>section:not(#dashboard) .daily-breakdown,
+main>section:not(#dashboard) .session-card{
+  border-color:var(--line);
+}
+main>section:not(#dashboard) .card,
+main>section:not(#dashboard) .history-date{
+  background:var(--panel);
+}
+main>section:not(#dashboard) .club-card,
+main>section:not(#dashboard) .last-shot,
+main>section:not(#dashboard) .daily-breakdown,
+main>section:not(#dashboard) .session-card,
+main>section:not(#dashboard) .stat{
+  background:var(--panel2);
+}
+main>section:not(#dashboard) .section-title,
+main>section:not(#dashboard) h1,
+main>section:not(#dashboard) h2{
+  color:var(--text);
+}
+main>section:not(#dashboard) .stat strong,
+main>section:not(#dashboard) .distance,
+main>section:not(#dashboard) .club-shot-distance,
+main>section:not(#dashboard) .club-rate,
+main>section:not(#dashboard) .good-rate,
+main>section:not(#dashboard) .session-card-rate{
+  color:var(--good)!important;
+}
+main>section:not(#dashboard) .progress-track{
+  background:var(--bg);
+}
+main>section:not(#dashboard) .progress-excellent,
+main>section:not(#dashboard) .progress-fill{
+  background:var(--good);
+}
+main>section:not(#dashboard) button:not(.secondary):not(.danger){
+  background:var(--good);
+  color:#071A12;
+}
+main>section:not(#dashboard) button.secondary,
+main>section:not(#dashboard) .session-card{
+  background:var(--panel2);
+  color:var(--text);
+  border-color:var(--line);
+}
+main>section:not(#dashboard) button.secondary{
+  border:1px solid var(--line);
+}
+main>section:not(#dashboard) input,
+main>section:not(#dashboard) select,
+main>section:not(#dashboard) textarea{
+  background:var(--input);
+  color:var(--text);
+  border-color:var(--line);
+}
+main>section:not(#dashboard) input:focus,
+main>section:not(#dashboard) select:focus,
+main>section:not(#dashboard) textarea:focus{
+  border-color:var(--good);
+}
+nav button.active{color:var(--good)}
+
 </style>
 </head>
 <body>
