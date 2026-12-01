@@ -367,6 +367,63 @@
         :root[data-theme="system"] #roundTracker.gm-active-view select,
         :root[data-theme="system"] #roundTracker.gm-active-view textarea{background:#f1f4f0!important;color:#263b30!important;border-color:#9db9a5!important}
       }
+      /* Unified Dark appearance for every Round Tracker surface */
+      :root[data-theme="dark"] #roundTracker.gm-active-view .gm-card,
+      :root[data-theme="dark"] #roundTracker.gm-active-view .gm-player,
+      :root[data-theme="dark"] #roundTracker.gm-active-view .gm-agreement,
+      :root[data-theme="dark"] #roundTracker.gm-active-view .gm-hole-hero{
+        background:radial-gradient(ellipse at 100% 0%,rgba(93,151,79,.22),transparent 58%),linear-gradient(120deg,#173a36,#09251f 82%)!important;
+        border:1px solid #8d8655!important;color:#edf3f0!important;
+      }
+      :root[data-theme="dark"] #roundTracker.gm-active-view .gm-card *,
+      :root[data-theme="dark"] #roundTracker.gm-active-view .gm-player *,
+      :root[data-theme="dark"] #roundTracker.gm-active-view .gm-agreement *,
+      :root[data-theme="dark"] #roundTracker.gm-active-view .gm-hole-hero *{color:#edf3f0}
+      :root[data-theme="dark"] #roundTracker.gm-active-view h1,
+      :root[data-theme="dark"] #roundTracker.gm-active-view h2,
+      :root[data-theme="dark"] #roundTracker.gm-active-view h3,
+      :root[data-theme="dark"] #roundTracker.gm-active-view .gm-player-total,
+      :root[data-theme="dark"] #roundTracker.gm-active-view .gm-agreement strong{color:#f1ca76!important}
+      :root[data-theme="dark"] #roundTracker.gm-active-view .gm-muted,
+      :root[data-theme="dark"] #roundTracker.gm-active-view .gm-small,
+      :root[data-theme="dark"] #roundTracker.gm-active-view label{color:#c7d8ce!important}
+      :root[data-theme="dark"] #roundTracker.gm-active-view input,
+      :root[data-theme="dark"] #roundTracker.gm-active-view select,
+      :root[data-theme="dark"] #roundTracker.gm-active-view textarea{
+        background:#0b211b!important;color:#edf3f0!important;border:1px solid #557b68!important;
+      }
+      :root[data-theme="dark"] #roundTracker.gm-active-view input::placeholder,
+      :root[data-theme="dark"] #roundTracker.gm-active-view textarea::placeholder{color:#a9c0b2!important;opacity:1}
+      :root[data-theme="dark"] #roundTracker.gm-active-view button.secondary{
+        background:#17283a!important;border-color:#496176!important;color:#edf2f6!important;
+      }
+      @media(prefers-color-scheme:dark){
+        :root[data-theme="system"] #roundTracker.gm-active-view .gm-card,
+        :root[data-theme="system"] #roundTracker.gm-active-view .gm-player,
+        :root[data-theme="system"] #roundTracker.gm-active-view .gm-agreement,
+        :root[data-theme="system"] #roundTracker.gm-active-view .gm-hole-hero{
+          background:radial-gradient(ellipse at 100% 0%,rgba(93,151,79,.22),transparent 58%),linear-gradient(120deg,#173a36,#09251f 82%)!important;
+          border:1px solid #8d8655!important;color:#edf3f0!important;
+        }
+        :root[data-theme="system"] #roundTracker.gm-active-view .gm-card *,
+        :root[data-theme="system"] #roundTracker.gm-active-view .gm-player *,
+        :root[data-theme="system"] #roundTracker.gm-active-view .gm-agreement *,
+        :root[data-theme="system"] #roundTracker.gm-active-view .gm-hole-hero *{color:#edf3f0}
+        :root[data-theme="system"] #roundTracker.gm-active-view h1,
+        :root[data-theme="system"] #roundTracker.gm-active-view h2,
+        :root[data-theme="system"] #roundTracker.gm-active-view h3,
+        :root[data-theme="system"] #roundTracker.gm-active-view .gm-player-total,
+        :root[data-theme="system"] #roundTracker.gm-active-view .gm-agreement strong{color:#f1ca76!important}
+        :root[data-theme="system"] #roundTracker.gm-active-view .gm-muted,
+        :root[data-theme="system"] #roundTracker.gm-active-view .gm-small,
+        :root[data-theme="system"] #roundTracker.gm-active-view label{color:#c7d8ce!important}
+        :root[data-theme="system"] #roundTracker.gm-active-view input,
+        :root[data-theme="system"] #roundTracker.gm-active-view select,
+        :root[data-theme="system"] #roundTracker.gm-active-view textarea{background:#0b211b!important;color:#edf3f0!important;border:1px solid #557b68!important}
+        :root[data-theme="system"] #roundTracker.gm-active-view input::placeholder,
+        :root[data-theme="system"] #roundTracker.gm-active-view textarea::placeholder{color:#a9c0b2!important;opacity:1}
+        :root[data-theme="system"] #roundTracker.gm-active-view button.secondary{background:#17283a!important;border-color:#496176!important;color:#edf2f6!important}
+      }
       #roundTracker .gm-stats{border-top:1px solid var(--line);margin-top:12px;padding-top:8px}
       #roundTracker .gm-card label{display:block;margin:14px 0 6px;font-size:13px;font-weight:650;line-height:1.3}
       #roundTracker input,#roundTracker select,#roundTracker textarea{display:block;max-width:100%;min-width:0;width:100%;box-sizing:border-box;margin:0;border-radius:11px;font:inherit;font-size:16px;line-height:normal}
