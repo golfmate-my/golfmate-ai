@@ -326,14 +326,6 @@ nav button.active{color:var(--good)}
 .confirmation{color:var(--good);font-size:13px;font-weight:700;margin-top:12px}
 .saved-actions{display:flex;gap:10px;flex-wrap:wrap}
 .saved-actions button{flex:1;min-width:150px;margin-top:16px}
-.appearance-row{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:15px;
-}
-.appearance-row label{margin:0}
-.appearance-row select{max-width:155px}
 @media(max-width:600px){
   #practice .grid{grid-template-columns:1fr}
   .stats{gap:7px}
@@ -1477,20 +1469,6 @@ nav button.active{
   <div class="sub">Your golfing journey starts here.</div>
 
   <div class="card">
-    <h2>Appearance</h2>
-    <p class="note">Choose how GolfMate AI looks on your device.</p>
-    <div class="appearance-row">
-      <label for="appearance">App appearance</label>
-      <select id="appearance" onchange="setAppearance(this.value)">
-        <option value="system">System</option>
-        <option value="light">Light</option>
-        <option value="dark">Dark</option>
-      </select>
-    </div>
-    <p class="note" style="margin-top:12px">System follows your device appearance setting.</p>
-  </div>
-
-  <div class="card">
     <h2>About GolfMate AI</h2>
     <p class="note">Track. Improve. Play Better.</p>
     <p class="note">Your personal golf improvement companion.</p>
@@ -1510,42 +1488,12 @@ nav button.active{
 <script>
 const $=id=>document.getElementById(id);
 const DRAFT_KEY='gm_practice_draft';
-const APPEARANCE_KEY='gm_appearance';
-const TARGET_KEY='gm_personal_score_target_v1';
-let shots=[];
-let sessions=[];
-let saved=false;
-
-try{
-  const stored=JSON.parse(localStorage.getItem('gm_sessions')||'[]');
-  sessions=Array.isArray(stored)?stored:[];
-}catch(e){
-  sessions=[];
+// GolfMate AI uses a fixed Dark appearance.
+function applyAppearance(){
+  document.documentElement.dataset.theme='dark';
+  document.querySelector('meta[name="theme-color"]').setAttribute('content','#081321');
 }
-
-function applyAppearance(value){
-  const allowed=['system','light','dark'];
-  const appearance=allowed.includes(value)?value:'system';
-  document.documentElement.dataset.theme=appearance;
-  $('appearance').value=appearance;
-  const themeColor=appearance==='light'?'#F3F6F8':'#081321';
-  document.querySelector('meta[name="theme-color"]').setAttribute('content',themeColor);
-}
-
-function setAppearance(value){
-  applyAppearance(value);
-  try{
-    localStorage.setItem(APPEARANCE_KEY,value);
-  }catch(e){
-    console.warn('Could not save appearance preference',e);
-  }
-}
-
-let savedAppearance='system';
-try{
-  savedAppearance=localStorage.getItem(APPEARANCE_KEY)||'system';
-}catch(e){}
-applyAppearance(savedAppearance);
+applyAppearance();
 
 const contactCategories=[
   {name:'Excellent',key:'excellent'},
