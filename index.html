@@ -393,6 +393,66 @@ nav{backdrop-filter:blur(14px);background:color-mix(in srgb,var(--panel) 94%,tra
 .dashboard-muted{font-size:12px;color:var(--muted);line-height:1.5}
 @media(max-width:360px){.dashboard-target-row{flex-wrap:wrap}.dashboard-target-row select{flex:1 1 100%}}
 
+
+/* Cleaner Dashboard: fewer cards, clearer hierarchy */
+.dashboard-clean .dashboard-performance{
+  padding:4px 0 19px;
+  border-bottom:1px solid var(--line);
+}
+.dashboard-clean .dashboard-score{margin:7px 0 2px}
+.dashboard-clean .dashboard-target{
+  margin-top:17px;
+  padding-top:14px;
+  border-top:1px solid var(--line);
+}
+.dashboard-target-heading{
+  display:flex;align-items:center;gap:9px;
+  font-size:13px;font-weight:750;margin-bottom:6px;
+}
+.dashboard-target-heading span{
+  color:var(--muted);font-size:9px;letter-spacing:1px;font-weight:700;
+}
+.dashboard-clean .dashboard-section{
+  padding:18px 0;
+  border-bottom:1px solid var(--line);
+}
+.dashboard-section-heading{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:10px;margin-bottom:12px;
+  font-size:11px;letter-spacing:1px;font-weight:800;color:var(--muted);
+}
+.dashboard-gold-dot{color:var(--gold);font-size:17px}
+.dashboard-clean .dashboard-insight{
+  border-left:2px solid var(--gold);
+  padding:2px 0 2px 12px;
+  font-size:13px;line-height:1.6;
+}
+.dashboard-primary-actions{
+  display:grid;grid-template-columns:1fr 1fr;gap:10px;
+}
+.dashboard-clean .dashboard-action{
+  min-height:70px;border-radius:12px;
+  text-align:left;padding:13px;
+}
+.dashboard-clean .dashboard-action-primary{
+  background:var(--good);color:#081321;border:1px solid var(--good);
+}
+.dashboard-clean .dashboard-action-primary small{color:#173B2B}
+.dashboard-text-links{
+  display:flex;gap:20px;flex-wrap:wrap;margin-top:11px;
+}
+.dashboard-text-links button{
+  background:transparent;box-shadow:none!important;
+  color:var(--muted);padding:7px 0;font-size:12px;font-weight:650;
+}
+.dashboard-text-links button span{color:var(--good);font-size:17px;margin-left:4px}
+.dashboard-clean .dashboard-activity{padding:10px 0}
+.dashboard-clean .dashboard-recent{border-bottom:0}
+@media(max-width:360px){
+  .dashboard-primary-actions{grid-template-columns:1fr}
+  .dashboard-clean .dashboard-action{min-height:60px}
+}
+
 </style>
 </head>
 <body>
@@ -405,48 +465,54 @@ nav{backdrop-filter:blur(14px);background:color-mix(in srgb,var(--panel) 94%,tra
 </header>
 
 <main>
-<section id="dashboard">
+<section id="dashboard" class="dashboard-clean">
   <h1>Good to see you</h1>
   <div class="sub">Your game, your progress. One step at a time.</div>
-  <div class="dashboard-hero">
-    <div class="dashboard-eyebrow">YOUR PERSONAL AVERAGE · 18-HOLE ROUNDS</div>
+
+  <div class="dashboard-performance">
+    <div class="dashboard-eyebrow">YOUR PERFORMANCE · 18-HOLE ROUNDS</div>
     <div class="dashboard-score" id="dashboardAverage">—<small> strokes</small></div>
     <div class="dashboard-muted" id="dashboardRoundCount">Complete a full 18-hole round to start your scoring trend.</div>
     <div class="dashboard-progress hidden" id="dashboardProgressWrap">
       <div class="club-meta"><span id="dashboardProgressLabel">Progress to target</span><span class="club-rate" id="dashboardProgressValue"></span></div>
       <div class="progress-track"><div class="progress-fill progress-excellent" id="dashboardProgressBar" style="width:0%"></div></div>
     </div>
-  </div>
-  <div class="card">
-    <div class="section-title">Personal Scoring Target</div>
-    <div class="dashboard-muted">Optional. Choose a target to track your own progress. This does not affect group scores.</div>
-    <div class="dashboard-target-row">
-      <select id="personalTarget" aria-label="Personal scoring target">
-        <option value="">No target selected</option>
-        <option value="120">Break 120</option><option value="110">Break 110</option>
-        <option value="100">Break 100</option><option value="90">Break 90</option>
-        <option value="80">Break 80</option><option value="custom">Custom target</option>
-      </select>
-      <input id="customTarget" type="number" min="50" max="150" step="1" placeholder="50–150" class="hidden" aria-label="Custom score target">
-      <button type="button" id="saveTargetButton">Save</button>
+    <div class="dashboard-target">
+      <div class="dashboard-target-heading">Your scoring target <span>OPTIONAL</span></div>
+      <div class="dashboard-muted">Choose a target to track your progress. This does not affect group scores.</div>
+      <div class="dashboard-target-row">
+        <select id="personalTarget" aria-label="Personal scoring target">
+          <option value="">No target selected</option>
+          <option value="120">Break 120</option><option value="110">Break 110</option>
+          <option value="100">Break 100</option><option value="90">Break 90</option>
+          <option value="80">Break 80</option><option value="custom">Custom target</option>
+        </select>
+        <input id="customTarget" type="number" min="50" max="150" step="1" placeholder="50–150" class="hidden" aria-label="Custom score target">
+        <button type="button" id="saveTargetButton">Save</button>
+      </div>
+      <div id="targetMessage" class="dashboard-muted" style="margin-top:8px" aria-live="polite"></div>
     </div>
-    <div id="targetMessage" class="dashboard-muted" style="margin-top:8px" aria-live="polite"></div>
   </div>
-  <div class="card">
-    <div class="section-title">AI Performance Insight</div>
+
+  <div class="dashboard-section">
+    <div class="dashboard-section-heading"><span>AI PERFORMANCE INSIGHT</span><span class="dashboard-gold-dot">✦</span></div>
     <div class="dashboard-insight" id="dashboardInsight">Your insight will appear here as you record completed rounds and practice sessions.</div>
   </div>
-  <div class="card">
-    <div class="section-title">Quick Access</div>
-    <div class="dashboard-grid">
-      <button class="dashboard-action" type="button" id="dashboardStartRound"><strong>Start a Round</strong><small>Track a game with up to 4 players</small></button>
+
+  <div class="dashboard-section">
+    <div class="dashboard-section-heading">QUICK ACTIONS</div>
+    <div class="dashboard-primary-actions">
+      <button class="dashboard-action dashboard-action-primary" type="button" id="dashboardStartRound"><strong>Start a Round</strong><small>Track a game with up to 4 players</small></button>
       <button class="dashboard-action" type="button" id="dashboardPractice"><strong>Record Practice</strong><small>Log shots and contact quality</small></button>
-      <button class="dashboard-action" type="button" id="dashboardHistory"><strong>Practice History</strong><small>Review saved range sessions</small></button>
-      <button class="dashboard-action" type="button" id="dashboardProfile"><strong>My Profile</strong><small>Appearance and app settings</small></button>
+    </div>
+    <div class="dashboard-text-links">
+      <button type="button" id="dashboardHistory">Practice History <span>›</span></button>
+      <button type="button" id="dashboardProfile">My Profile <span>›</span></button>
     </div>
   </div>
-  <div class="card">
-    <div class="section-title">Recent Activity</div>
+
+  <div class="dashboard-section dashboard-recent">
+    <div class="dashboard-section-heading">RECENT ACTIVITY</div>
     <div id="dashboardActivity" class="dashboard-muted">Your saved rounds and practice sessions will appear here.</div>
   </div>
 </section>
