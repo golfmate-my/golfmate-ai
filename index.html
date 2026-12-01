@@ -349,6 +349,28 @@ nav button.active{color:var(--blue)}
 @media(max-width:360px){
   .grid{grid-template-columns:1fr}
 }
+
+.dashboard-hero{background:linear-gradient(135deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px;padding:19px;margin-bottom:15px}
+.dashboard-eyebrow{font-size:11px;letter-spacing:1.2px;color:var(--muted);font-weight:750}
+.dashboard-score{font-size:42px;font-weight:850;letter-spacing:-1.5px;margin:8px 0 2px}
+.dashboard-score small{font-size:13px;color:var(--muted);letter-spacing:0;font-weight:600}
+.dashboard-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dashboard-action{min-height:76px;text-align:left;background:var(--panel2);color:var(--text);border:1px solid var(--line);padding:14px}
+.dashboard-action strong{display:block;font-size:14px;margin-bottom:5px}
+.dashboard-action small{color:var(--muted);font-size:11px;font-weight:500}
+.dashboard-target-row{display:flex;gap:9px;align-items:center;margin-top:12px}
+.dashboard-target-row select,.dashboard-target-row input{min-width:0}
+.dashboard-target-row button{white-space:nowrap;padding:12px}
+.dashboard-insight{border-left:3px solid var(--gold);padding:4px 0 4px 12px;font-size:13px;line-height:1.55}
+.dashboard-activity{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px}
+.dashboard-activity:last-child{border-bottom:0}
+.dashboard-activity small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+.dashboard-activity strong{white-space:nowrap}
+.dashboard-progress{margin-top:12px}
+.dashboard-progress .progress-track{height:9px}
+.dashboard-muted{font-size:12px;color:var(--muted);line-height:1.5}
+@media(max-width:360px){.dashboard-target-row{flex-wrap:wrap}.dashboard-target-row select{flex:1 1 100%}}
+
 </style>
 </head>
 <body>
@@ -361,7 +383,52 @@ nav button.active{color:var(--blue)}
 </header>
 
 <main>
-<section id="practice">
+<section id="dashboard">
+  <h1>Good to see you</h1>
+  <div class="sub">Your game, your progress. One step at a time.</div>
+  <div class="dashboard-hero">
+    <div class="dashboard-eyebrow">YOUR PERSONAL AVERAGE · 18-HOLE ROUNDS</div>
+    <div class="dashboard-score" id="dashboardAverage">—<small> strokes</small></div>
+    <div class="dashboard-muted" id="dashboardRoundCount">Complete a full 18-hole round to start your scoring trend.</div>
+    <div class="dashboard-progress hidden" id="dashboardProgressWrap">
+      <div class="club-meta"><span id="dashboardProgressLabel">Progress to target</span><span class="club-rate" id="dashboardProgressValue"></span></div>
+      <div class="progress-track"><div class="progress-fill progress-excellent" id="dashboardProgressBar" style="width:0%"></div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="section-title">Personal Scoring Target</div>
+    <div class="dashboard-muted">Optional. Choose a target to track your own progress. This does not affect group scores.</div>
+    <div class="dashboard-target-row">
+      <select id="personalTarget" aria-label="Personal scoring target">
+        <option value="">No target selected</option>
+        <option value="120">Break 120</option><option value="110">Break 110</option>
+        <option value="100">Break 100</option><option value="90">Break 90</option>
+        <option value="80">Break 80</option><option value="custom">Custom target</option>
+      </select>
+      <input id="customTarget" type="number" min="50" max="150" step="1" placeholder="50–150" class="hidden" aria-label="Custom score target">
+      <button type="button" id="saveTargetButton">Save</button>
+    </div>
+    <div id="targetMessage" class="dashboard-muted" style="margin-top:8px" aria-live="polite"></div>
+  </div>
+  <div class="card">
+    <div class="section-title">AI Performance Insight</div>
+    <div class="dashboard-insight" id="dashboardInsight">Your insight will appear here as you record completed rounds and practice sessions.</div>
+  </div>
+  <div class="card">
+    <div class="section-title">Quick Access</div>
+    <div class="dashboard-grid">
+      <button class="dashboard-action" type="button" id="dashboardStartRound"><strong>Start a Round</strong><small>Track a game with up to 4 players</small></button>
+      <button class="dashboard-action" type="button" id="dashboardPractice"><strong>Record Practice</strong><small>Log shots and contact quality</small></button>
+      <button class="dashboard-action" type="button" id="dashboardHistory"><strong>Practice History</strong><small>Review saved range sessions</small></button>
+      <button class="dashboard-action" type="button" id="dashboardProfile"><strong>My Profile</strong><small>Appearance and app settings</small></button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="section-title">Recent Activity</div>
+    <div id="dashboardActivity" class="dashboard-muted">Your saved rounds and practice sessions will appear here.</div>
+  </div>
+</section>
+<section id="practice" class="hidden">
   <h1>Range Practice</h1>
   <div class="sub">Build better habits, one shot at a time.</div>
 
@@ -494,12 +561,6 @@ nav button.active{color:var(--blue)}
   </div>
 
   <div class="card">
-    <h2>My Improvement Goal</h2>
-    <p style="color:var(--muted);font-size:13px">Current goal: Break 100</p>
-    <p style="color:var(--muted);font-size:13px">Track your practice and work towards more consistent golf.</p>
-  </div>
-
-  <div class="card">
     <h2>About GolfMate AI</h2>
     <p class="note">Track. Improve. Play Better.</p>
     <p class="note">Your personal golf improvement companion.</p>
@@ -509,7 +570,8 @@ nav button.active{color:var(--blue)}
 </main>
 
 <nav>
-  <button class="active" onclick="showTab('practice',this)">Practice</button>
+  <button class="active" onclick="showTab('dashboard',this)">Home</button>
+  <button onclick="showTab('practice',this)">Practice</button>
   <button onclick="showTab('history',this)">History</button>
   <button onclick="showTab('profile',this)">Profile</button>
 </nav>
@@ -519,6 +581,7 @@ nav button.active{color:var(--blue)}
 const $=id=>document.getElementById(id);
 const DRAFT_KEY='gm_practice_draft';
 const APPEARANCE_KEY='gm_appearance';
+const TARGET_KEY='gm_personal_score_target_v1';
 let shots=[];
 let sessions=[];
 let saved=false;
@@ -987,13 +1050,109 @@ function exportCSV(){
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 
+
+function readPersonalRounds(){
+  try{
+    const stored=JSON.parse(localStorage.getItem('gm_round_tracker_sessions_v1')||'[]');
+    return Array.isArray(stored)?stored:[];
+  }catch(e){return [];}
+}
+function getPersonalCompletedRounds(){
+  return readPersonalRounds().filter(r=>{
+    if(!r||r.completed!==true||!Array.isArray(r.holes)||r.holes.length!==18)return false;
+    const me=(r.players||[]).find(p=>p.id==='player-1');
+    if(!me)return false;
+    return r.holes.every((hole,i)=>{
+      const score=r.scores&&r.scores[String(i)]&&r.scores[String(i)][me.id];
+      return score&&Number.isInteger(Number(score.strokes))&&Number(score.strokes)>0;
+    });
+  }).map(r=>{
+    const me=r.players.find(p=>p.id==='player-1');
+    const total=r.holes.reduce((sum,h,i)=>sum+Number(r.scores[String(i)][me.id].strokes),0);
+    return {date:r.date||'',course:r.course||'Golf round',score:total,completedAt:r.completedAt||r.date||''};
+  });
+}
+function renderDashboard(){
+  const rounds=getPersonalCompletedRounds();
+  const avg=rounds.length?Math.round(rounds.reduce((sum,r)=>sum+r.score,0)/rounds.length):null;
+  $('dashboardAverage').innerHTML=avg===null?'—<small> strokes</small>':avg+'<small> strokes</small>';
+  $('dashboardRoundCount').textContent=rounds.length
+    ?rounds.length+' completed personal '+(rounds.length===1?'round':'rounds')+' counted. Other players are excluded.'
+    :'Complete your own full 18-hole round to start your personal scoring trend.';
+  let target='';
+  try{target=localStorage.getItem(TARGET_KEY)||'';}catch(e){}
+  const targetSelect=$('personalTarget');
+  const custom=$('customTarget');
+  if(target==='custom'){targetSelect.value='custom';custom.classList.remove('hidden');}
+  else if(['80','90','100','110','120'].includes(target)){targetSelect.value=target;custom.classList.add('hidden');}
+  else{target='';targetSelect.value='';custom.classList.add('hidden');}
+  if(target==='custom'){
+    try{custom.value=localStorage.getItem(TARGET_KEY+'_custom')||'';}catch(e){}
+  }
+  const wrap=$('dashboardProgressWrap');
+  if(target&&avg!==null){
+    const n=Number(target==='custom'?custom.value:target);
+    if(Number.isFinite(n)&&n>=50&&n<=150){
+      const progress=Math.max(0,Math.min(100,Math.round((150-avg)/(150-n)*100)));
+      $('dashboardProgressLabel').textContent='Average score vs Break '+n;
+      $('dashboardProgressValue').textContent=avg<=n?'Target reached':(n-avg)+' strokes to target';
+      $('dashboardProgressBar').style.width=progress+'%';
+      wrap.classList.remove('hidden');
+    }else wrap.classList.add('hidden');
+  }else wrap.classList.add('hidden');
+  if(rounds.length){
+    const latest=rounds[0];
+    if(target){
+      const n=Number(target==='custom'?custom.value:target);
+      $('dashboardInsight').textContent=Number.isFinite(n)&&avg<=n
+        ?'You are currently averaging '+avg+' strokes, which meets your target of '+n+'. Keep building consistency across your rounds.'
+        :'Your personal average is '+avg+' strokes. Focus on course management and reducing avoidable big numbers to move towards your selected target.';
+    }else{
+      $('dashboardInsight').textContent='Your personal average is '+avg+' strokes across '+rounds.length+' completed rounds. Set an optional target when you are ready; for now, focus on steady scoring and avoiding penalty strokes.';
+    }
+  }else{
+    $('dashboardInsight').textContent='Your personal scoring insight will become more useful after your first completed 18-hole round. Group members’ scores will never be included in your average.';
+  }
+  const practice=sessions.map(s=>({type:'Practice',date:s.date||'',label:'Range practice',detail:(Number(s.count)||0)+' shots recorded',sort:s.date||''}));
+  const roundItems=rounds.map(r=>({type:'Round',date:r.date,label:r.course,detail:'Your score: '+r.score,sort:r.completedAt||r.date||''}));
+  const activity=[...roundItems,...practice].sort((a,b)=>String(b.sort).localeCompare(String(a.sort))).slice(0,5);
+  $('dashboardActivity').innerHTML=activity.length?activity.map(a=>'<div class="dashboard-activity"><div><strong>'+escapeHTML(a.type)+' · '+escapeHTML(a.label)+'</strong><small>'+escapeHTML(a.date)+' · '+escapeHTML(a.detail)+'</small></div></div>').join(''):'No activity yet. Record a practice session or complete a round to see it here.';
+}
+function savePersonalTarget(){
+  const choice=$('personalTarget').value;
+  let value=choice;
+  if(choice==='custom'){
+    const n=Number($('customTarget').value);
+    if(!Number.isInteger(n)||n<50||n>150){$('targetMessage').textContent='Enter a whole-number target from 50 to 150.';return;}
+    try{localStorage.setItem(TARGET_KEY,'custom');localStorage.setItem(TARGET_KEY+'_custom',String(n));}catch(e){}
+  }else{
+    try{if(value)localStorage.setItem(TARGET_KEY,value);else{localStorage.removeItem(TARGET_KEY);localStorage.removeItem(TARGET_KEY+'_custom');}}catch(e){}
+  }
+  $('targetMessage').textContent=value?'Personal target saved.':'Personal target cleared.';
+  renderDashboard();
+}
+$('personalTarget').addEventListener('change',()=>{
+  $('customTarget').classList.toggle('hidden',$('personalTarget').value!=='custom');
+});
+$('saveTargetButton').addEventListener('click',savePersonalTarget);
+$('dashboardStartRound').addEventListener('click',()=>{
+  const b=[...document.querySelectorAll('nav button')].find(x=>x.textContent.trim()==='Round');
+  if(b)b.click();
+});
+$('dashboardPractice').addEventListener('click',()=>showTab('practice'));
+$('dashboardHistory').addEventListener('click',()=>showTab('history'));
+$('dashboardProfile').addEventListener('click',()=>showTab('profile'));
+
 function showTab(tab,button){
-  ['practice','history','sessionDetail','profile'].forEach(id=>{
-    $(id).classList.toggle('hidden',id!==tab);
+  ['dashboard','practice','history','sessionDetail','profile','roundTracker'].forEach(id=>{
+    const section=$(id);
+    if(section)section.classList.toggle('hidden',id!==tab);
   });
   document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
-  button.classList.add('active');
+  const active=button||[...document.querySelectorAll('nav button')].find(b=>b.textContent.trim()===(tab==='dashboard'?'Home':tab==='practice'?'Practice':tab==='history'?'History':'Profile'));
+  if(active)active.classList.add('active');
   if(tab==='history')renderSessions();
+  if(tab==='dashboard')renderDashboard();
   window.scrollTo(0,0);
 }
 
@@ -1003,6 +1162,7 @@ $('duration').addEventListener('change',persistDraft);
 restoreDraft();
 update();
 renderSessions();
+renderDashboard();
 </script>
 </body>
 </html>
