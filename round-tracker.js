@@ -1,4 +1,3 @@
-
 /*
  * GolfMate AI — Multi-Course Round Tracker
  * Development branch only.
@@ -63,7 +62,10 @@
       },
       tees: ["Club tee"],
       teeIndex: {"Club tee":3},
-      allowedSecondNines: {"Menteri Besar":["PKNS"]},
+      allowedSecondNines: {
+        "Menteri Besar":["PKNS"],
+        "PKNS":["Menteri Besar"]
+      },
       provisional: true
     },
 
@@ -97,8 +99,14 @@
         }
       },
       allowedSecondNinesByLayout: {
-        "Agong Course": {"Agong":["Tunku"]},
-        "Sultan Course": {"Sultan":["Tun"]}
+        "Agong Course": {
+          "Agong":["Tunku"],
+          "Tunku":["Agong"]
+        },
+        "Sultan Course": {
+          "Sultan":["Tun"],
+          "Tun":["Sultan"]
+        }
       },
       tees: ["Club tee"],
       teeIndex: {"Club tee":3},
