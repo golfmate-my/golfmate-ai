@@ -430,6 +430,19 @@ nav{backdrop-filter:blur(14px);background:color-mix(in srgb,var(--panel) 94%,tra
 .dashboard-clean .dashboard-activity{padding:10px 0}
 .dashboard-clean .dashboard-recent{border-bottom:0}
 
+/* Minimal Dashboard */
+.dashboard-minimal h1{margin:8px 0 22px;font-size:25px}
+.dashboard-minimal-performance{padding:4px 0 22px;border-bottom:1px solid var(--line)}
+.dashboard-minimal .dashboard-score{font-size:48px;margin:7px 0 0}
+.dashboard-minimal .dashboard-muted{font-size:11px}
+.dashboard-minimal-target{display:flex;align-items:center;gap:12px;margin-top:18px}
+.dashboard-minimal-target span{font-size:12px;color:var(--muted);white-space:nowrap}
+.dashboard-minimal-target select{width:auto;min-width:130px;max-width:175px;padding:9px 11px;font-size:13px}
+.dashboard-minimal-target input{width:85px;padding:9px 10px;font-size:13px}
+.dashboard-minimal-insight{padding:20px 0}
+.dashboard-minimal-insight .dashboard-section-heading{margin-bottom:8px}
+.dashboard-minimal .dashboard-insight{font-size:13px;line-height:1.5}
+
 </style>
 </head>
 <body>
@@ -442,43 +455,29 @@ nav{backdrop-filter:blur(14px);background:color-mix(in srgb,var(--panel) 94%,tra
 </header>
 
 <main>
-<section id="dashboard" class="dashboard-clean">
-  <h1>Good to see you</h1>
-  <div class="sub">Your game, your progress. One step at a time.</div>
-
-  <div class="dashboard-performance">
-    <div class="dashboard-eyebrow">YOUR PERFORMANCE · 18-HOLE ROUNDS</div>
+<section id="dashboard" class="dashboard-minimal">
+  <h1>Your game.</h1>
+  <div class="dashboard-minimal-performance">
+    <div class="dashboard-eyebrow">AVERAGE SCORE</div>
     <div class="dashboard-score" id="dashboardAverage">—<small> strokes</small></div>
-    <div class="dashboard-muted" id="dashboardRoundCount">Complete a full 18-hole round to start your scoring trend.</div>
-    <div class="dashboard-progress hidden" id="dashboardProgressWrap">
-      <div class="club-meta"><span id="dashboardProgressLabel">Progress to target</span><span class="club-rate" id="dashboardProgressValue"></span></div>
-      <div class="progress-track"><div class="progress-fill progress-excellent" id="dashboardProgressBar" style="width:0%"></div></div>
-    </div>
-    <div class="dashboard-target">
-      <div class="dashboard-target-heading">Your scoring target <span>OPTIONAL</span></div>
-      <div class="dashboard-muted">Choose a target to track your progress. This does not affect group scores.</div>
-      <div class="dashboard-target-row">
-        <select id="personalTarget" aria-label="Personal scoring target">
-          <option value="">No target selected</option>
-          <option value="120">Break 120</option><option value="110">Break 110</option>
-          <option value="100">Break 100</option><option value="90">Break 90</option>
-          <option value="80">Break 80</option><option value="custom">Custom target</option>
-        </select>
-        <input id="customTarget" type="number" min="50" max="150" step="1" placeholder="50–150" class="hidden" aria-label="Custom score target">
-        <button type="button" id="saveTargetButton">Save</button>
-      </div>
-      <div id="targetMessage" class="dashboard-muted" style="margin-top:8px" aria-live="polite"></div>
+    <div class="dashboard-muted" id="dashboardRoundCount">Based on your completed 18-hole rounds.</div>
+    <div class="dashboard-minimal-target">
+      <span>Scoring target</span>
+      <select id="personalTarget" aria-label="Personal scoring target">
+        <option value="">Set a target</option>
+        <option value="120">Break 120</option>
+        <option value="110">Break 110</option>
+        <option value="100">Break 100</option>
+        <option value="90">Break 90</option>
+        <option value="80">Break 80</option>
+        <option value="custom">Custom</option>
+      </select>
+      <input id="customTarget" type="number" min="50" max="150" step="1" placeholder="Score" class="hidden" aria-label="Custom score target">
     </div>
   </div>
-
-  <div class="dashboard-section">
-    <div class="dashboard-section-heading"><span>AI PERFORMANCE INSIGHT</span><span class="dashboard-gold-dot">✦</span></div>
-    <div class="dashboard-insight" id="dashboardInsight">Your insight will appear here as you record completed rounds and practice sessions.</div>
-  </div>
-
-  <div class="dashboard-section dashboard-recent">
-    <div class="dashboard-section-heading">RECENT ACTIVITY</div>
-    <div id="dashboardActivity" class="dashboard-muted">Your saved rounds and practice sessions will appear here.</div>
+  <div class="dashboard-minimal-insight">
+    <div class="dashboard-section-heading"><span>AI COACH</span><span class="dashboard-gold-dot">✦</span></div>
+    <div class="dashboard-insight" id="dashboardInsight">Your coaching insight will appear as you record your rounds.</div>
   </div>
 </section>
 <section id="practice" class="hidden">
@@ -1130,64 +1129,55 @@ function renderDashboard(){
   const avg=rounds.length?Math.round(rounds.reduce((sum,r)=>sum+r.score,0)/rounds.length):null;
   $('dashboardAverage').innerHTML=avg===null?'—<small> strokes</small>':avg+'<small> strokes</small>';
   $('dashboardRoundCount').textContent=rounds.length
-    ?rounds.length+' completed personal '+(rounds.length===1?'round':'rounds')+' counted. Other players are excluded.'
-    :'Complete your own full 18-hole round to start your personal scoring trend.';
+    ?'Based on '+rounds.length+' completed '+(rounds.length===1?'round':'rounds')
+    :'Your average will appear after your first completed round.';
   let target='';
   try{target=localStorage.getItem(TARGET_KEY)||'';}catch(e){}
   const targetSelect=$('personalTarget');
   const custom=$('customTarget');
-  if(target==='custom'){targetSelect.value='custom';custom.classList.remove('hidden');}
-  else if(['80','90','100','110','120'].includes(target)){targetSelect.value=target;custom.classList.add('hidden');}
-  else{target='';targetSelect.value='';custom.classList.add('hidden');}
   if(target==='custom'){
+    targetSelect.value='custom';
+    custom.classList.remove('hidden');
     try{custom.value=localStorage.getItem(TARGET_KEY+'_custom')||'';}catch(e){}
+  }else if(['80','90','100','110','120'].includes(target)){
+    targetSelect.value=target;
+    custom.classList.add('hidden');
+  }else{
+    target='';
+    targetSelect.value='';
+    custom.classList.add('hidden');
   }
-  const wrap=$('dashboardProgressWrap');
-  if(target&&avg!==null){
-    const n=Number(target==='custom'?custom.value:target);
-    if(Number.isFinite(n)&&n>=50&&n<=150){
-      const progress=Math.max(0,Math.min(100,Math.round((150-avg)/(150-n)*100)));
-      $('dashboardProgressLabel').textContent='Average score vs Break '+n;
-      $('dashboardProgressValue').textContent=avg<=n?'Target reached':(n-avg)+' strokes to target';
-      $('dashboardProgressBar').style.width=progress+'%';
-      wrap.classList.remove('hidden');
-    }else wrap.classList.add('hidden');
-  }else wrap.classList.add('hidden');
   if(rounds.length){
-    const latest=rounds[0];
     if(target){
       const n=Number(target==='custom'?custom.value:target);
       $('dashboardInsight').textContent=Number.isFinite(n)&&avg<=n
-        ?'You are currently averaging '+avg+' strokes, which meets your target of '+n+'. Keep building consistency across your rounds.'
-        :'Your personal average is '+avg+' strokes. Focus on course management and reducing avoidable big numbers to move towards your selected target.';
+        ?'You are averaging '+avg+'. You have reached your target of '+n+'. Keep building consistency.'
+        :'Your average is '+avg+'. Focus on course management and avoiding penalty strokes to lower your score.';
     }else{
-      $('dashboardInsight').textContent='Your personal average is '+avg+' strokes across '+rounds.length+' completed rounds. Set an optional target when you are ready; for now, focus on steady scoring and avoiding penalty strokes.';
+      $('dashboardInsight').textContent='Your average is '+avg+'. Focus on course management and avoiding penalty strokes to lower your score.';
     }
   }else{
-    $('dashboardInsight').textContent='Your personal scoring insight will become more useful after your first completed 18-hole round. Group members’ scores will never be included in your average.';
+    $('dashboardInsight').textContent='Complete your first 18-hole round to unlock a personal scoring insight.';
   }
-  const practice=sessions.map(s=>({type:'Practice',date:s.date||'',label:'Range practice',detail:(Number(s.count)||0)+' shots recorded',sort:s.date||''}));
-  const roundItems=rounds.map(r=>({type:'Round',date:r.date,label:r.course,detail:'Your score: '+r.score,sort:r.completedAt||r.date||''}));
-  const activity=[...roundItems,...practice].sort((a,b)=>String(b.sort).localeCompare(String(a.sort))).slice(0,5);
-  $('dashboardActivity').innerHTML=activity.length?activity.map(a=>'<div class="dashboard-activity"><div><strong>'+escapeHTML(a.type)+' · '+escapeHTML(a.label)+'</strong><small>'+escapeHTML(a.date)+' · '+escapeHTML(a.detail)+'</small></div></div>').join(''):'No activity yet. Record a practice session or complete a round to see it here.';
 }
 function savePersonalTarget(){
   const choice=$('personalTarget').value;
-  let value=choice;
   if(choice==='custom'){
+    $('customTarget').classList.remove('hidden');
     const n=Number($('customTarget').value);
-    if(!Number.isInteger(n)||n<50||n>150){$('targetMessage').textContent='Enter a whole-number target from 50 to 150.';return;}
+    if(!Number.isInteger(n)||n<50||n>150)return;
     try{localStorage.setItem(TARGET_KEY,'custom');localStorage.setItem(TARGET_KEY+'_custom',String(n));}catch(e){}
   }else{
-    try{if(value)localStorage.setItem(TARGET_KEY,value);else{localStorage.removeItem(TARGET_KEY);localStorage.removeItem(TARGET_KEY+'_custom');}}catch(e){}
+    $('customTarget').classList.add('hidden');
+    try{
+      if(choice){localStorage.setItem(TARGET_KEY,choice);}
+      else{localStorage.removeItem(TARGET_KEY);localStorage.removeItem(TARGET_KEY+'_custom');}
+    }catch(e){}
   }
-  $('targetMessage').textContent=value?'Personal target saved.':'Personal target cleared.';
   renderDashboard();
 }
-$('personalTarget').addEventListener('change',()=>{
-  $('customTarget').classList.toggle('hidden',$('personalTarget').value!=='custom');
-});
-$('saveTargetButton').addEventListener('click',savePersonalTarget);
+$('personalTarget').addEventListener('change',savePersonalTarget);
+$('customTarget').addEventListener('change',savePersonalTarget);
 function showTab(tab,button){
   ['dashboard','practice','history','sessionDetail','profile','roundTracker'].forEach(id=>{
     const section=$(id);
