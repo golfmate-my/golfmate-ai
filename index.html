@@ -792,6 +792,48 @@ body,button,input,select,textarea{
   color:var(--good);
 }
 
+
+/* Active-page highlight: the selected tab carries the AI Coach green-and-gold treatment */
+main>section.gm-active-view .card,
+main>section.gm-active-view .club-card,
+main>section.gm-active-view .session-card,
+main>section.gm-active-view .dashboard-approved-performance,
+main>section.gm-active-view .dashboard-approved-goal,
+main>section.gm-active-view .dashboard-approved-coach{
+  border-color:#8d8655!important;
+  background:radial-gradient(ellipse at 100% 0%,rgba(93,151,79,.24),transparent 55%),linear-gradient(120deg,#173a36,#09251f 78%)!important;
+  box-shadow:0 8px 20px rgba(0,0,0,.1);
+}
+main>section.gm-active-view .section-title,
+main>section.gm-active-view .dashboard-approved-section-title,
+main>section.gm-active-view .dashboard-goal-heading,
+main>section.gm-active-view .dashboard-coach-heading{
+  color:#f1ca76!important;
+}
+main>section.gm-active-view .stat,
+main>section.gm-active-view .dashboard-goal-progress{
+  background:rgba(5,27,23,.48)!important;
+  border:1px solid rgba(216,185,120,.42);
+}
+main>section.gm-active-view .stat strong,
+main>section.gm-active-view .dashboard-approved-note{
+  color:#e9ca7d!important;
+}
+main>section.gm-active-view .dashboard-coach-copy,
+main>section.gm-active-view .dashboard-goal-content,
+main>section.gm-active-view .club-card summary,
+main>section.gm-active-view .session-card,
+main>section.gm-active-view .card{
+  color:#edf3f0;
+}
+nav button.active{
+  color:#f1ca76!important;
+  background:linear-gradient(120deg,#173a36,#09251f 78%)!important;
+  border:1px solid #8d8655!important;
+  border-radius:10px;
+  box-shadow:0 3px 12px rgba(0,0,0,.14);
+}
+
 </style>
 </head>
 <body>
@@ -1584,10 +1626,13 @@ $('customTarget').addEventListener('change',savePersonalTarget);
 function showTab(tab,button){
   ['dashboard','practice','history','sessionDetail','profile','roundTracker'].forEach(id=>{
     const section=$(id);
-    if(section)section.classList.toggle('hidden',id!==tab);
+    if(section){
+      section.classList.toggle('hidden',id!==tab);
+      section.classList.toggle('gm-active-view',id===tab);
+    }
   });
   document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
-  const active=button||[...document.querySelectorAll('nav button')].find(b=>b.textContent.trim()===(tab==='dashboard'?'Home':tab==='practice'?'Practice':tab==='history'?'History':'Profile'));
+  const active=button||[...document.querySelectorAll('nav button')].find(b=>b.textContent.trim()===(tab==='dashboard'?'Home':tab==='practice'?'Practice':tab==='history'?'History':tab==='roundTracker'?'Round':'Profile'));
   if(active)active.classList.add('active');
   if(tab==='history')renderSessions();
   if(tab==='dashboard')renderDashboard();
