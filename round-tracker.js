@@ -367,6 +367,57 @@
         :root[data-theme="system"] #roundTracker.gm-active-view select,
         :root[data-theme="system"] #roundTracker.gm-active-view textarea{background:#f1f4f0!important;color:#263b30!important;border-color:#9db9a5!important}
       }
+      /* FINAL contrast override — ivory text on every green Round card in Light mode */
+      :root[data-theme="light"] #roundTracker.gm-active-view .gm-card *,
+      :root[data-theme="light"] #roundTracker.gm-active-view .gm-player *,
+      :root[data-theme="light"] #roundTracker.gm-active-view .gm-agreement *,
+      :root[data-theme="light"] #roundTracker.gm-active-view .gm-hole-hero *{
+        color:#f1f5f2!important;
+      }
+      :root[data-theme="light"] #roundTracker.gm-active-view .gm-card h1,
+      :root[data-theme="light"] #roundTracker.gm-active-view .gm-card h2,
+      :root[data-theme="light"] #roundTracker.gm-active-view .gm-card h3,
+      :root[data-theme="light"] #roundTracker.gm-active-view .gm-player h3,
+      :root[data-theme="light"] #roundTracker.gm-active-view .gm-player-total,
+      :root[data-theme="light"] #roundTracker.gm-active-view .gm-agreement strong{color:#f1ca76!important}
+      :root[data-theme="light"] #roundTracker.gm-active-view .gm-muted,
+      :root[data-theme="light"] #roundTracker.gm-active-view .gm-small,
+      :root[data-theme="light"] #roundTracker.gm-active-view .gm-agreement label{color:#d4e3da!important}
+      :root[data-theme="light"] #roundTracker.gm-active-view .gm-card input,
+      :root[data-theme="light"] #roundTracker.gm-active-view .gm-card select,
+      :root[data-theme="light"] #roundTracker.gm-active-view .gm-card textarea,
+      :root[data-theme="light"] #roundTracker.gm-active-view .gm-player input,
+      :root[data-theme="light"] #roundTracker.gm-active-view .gm-player select,
+      :root[data-theme="light"] #roundTracker.gm-active-view .gm-agreement input,
+      :root[data-theme="light"] #roundTracker.gm-active-view .gm-agreement select,
+      :root[data-theme="light"] #roundTracker.gm-active-view .gm-agreement textarea{
+        background:#f1f4f0!important;color:#263b30!important;border-color:#9db9a5!important;
+      }
+      :root[data-theme="light"] #roundTracker.gm-active-view input::placeholder,
+      :root[data-theme="light"] #roundTracker.gm-active-view textarea::placeholder{color:#66796d!important;opacity:1}
+      @media(prefers-color-scheme:light){
+        :root[data-theme="system"] #roundTracker.gm-active-view .gm-card *,
+        :root[data-theme="system"] #roundTracker.gm-active-view .gm-player *,
+        :root[data-theme="system"] #roundTracker.gm-active-view .gm-agreement *,
+        :root[data-theme="system"] #roundTracker.gm-active-view .gm-hole-hero *{color:#f1f5f2!important}
+        :root[data-theme="system"] #roundTracker.gm-active-view .gm-card h1,
+        :root[data-theme="system"] #roundTracker.gm-active-view .gm-card h2,
+        :root[data-theme="system"] #roundTracker.gm-active-view .gm-card h3,
+        :root[data-theme="system"] #roundTracker.gm-active-view .gm-player h3,
+        :root[data-theme="system"] #roundTracker.gm-active-view .gm-player-total,
+        :root[data-theme="system"] #roundTracker.gm-active-view .gm-agreement strong{color:#f1ca76!important}
+        :root[data-theme="system"] #roundTracker.gm-active-view .gm-muted,
+        :root[data-theme="system"] #roundTracker.gm-active-view .gm-small,
+        :root[data-theme="system"] #roundTracker.gm-active-view .gm-agreement label{color:#d4e3da!important}
+        :root[data-theme="system"] #roundTracker.gm-active-view .gm-card input,
+        :root[data-theme="system"] #roundTracker.gm-active-view .gm-card select,
+        :root[data-theme="system"] #roundTracker.gm-active-view .gm-card textarea,
+        :root[data-theme="system"] #roundTracker.gm-active-view .gm-player input,
+        :root[data-theme="system"] #roundTracker.gm-active-view .gm-player select,
+        :root[data-theme="system"] #roundTracker.gm-active-view .gm-agreement input,
+        :root[data-theme="system"] #roundTracker.gm-active-view .gm-agreement select,
+        :root[data-theme="system"] #roundTracker.gm-active-view .gm-agreement textarea{background:#f1f4f0!important;color:#263b30!important;border-color:#9db9a5!important}
+      }
       /* Unified Dark appearance for every Round Tracker surface */
       :root[data-theme="dark"] #roundTracker.gm-active-view .gm-card,
       :root[data-theme="dark"] #roundTracker.gm-active-view .gm-player,
