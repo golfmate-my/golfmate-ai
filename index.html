@@ -844,6 +844,161 @@ nav button.active{
   font-weight:850;
 }
 
+
+/* Unified Home sub-card palette and readable non-white Light appearance */
+:root{
+  --home-green-deep:#173a36;
+  --home-green-mid:#214b40;
+  --home-green-line:#557b68;
+  --home-green-text:#edf4ef;
+  --home-green-muted:#c0d1c6;
+}
+:root[data-theme="light"]{
+  --bg:#edf2ef;
+  --panel:#e4ece7;
+  --panel2:#d9e5dd;
+  --text:#20352b;
+  --muted:#586e61;
+  --line:#c5d4ca;
+  --input:#f0f4f1;
+  --good:#28734f;
+  --cyan:#347653;
+  --gold:#8c6b2e;
+  --blue:#526f62;
+  --home-green-deep:#dce9df;
+  --home-green-mid:#d4e4d8;
+  --home-green-line:#9db9a5;
+  --home-green-text:#20382c;
+  --home-green-muted:#536c5c;
+}
+@media(prefers-color-scheme:light){
+  :root[data-theme="system"]{
+    --bg:#edf2ef;
+    --panel:#e4ece7;
+    --panel2:#d9e5dd;
+    --text:#20352b;
+    --muted:#586e61;
+    --line:#c5d4ca;
+    --input:#f0f4f1;
+    --good:#28734f;
+    --cyan:#347653;
+    --gold:#8c6b2e;
+    --blue:#526f62;
+    --home-green-deep:#dce9df;
+    --home-green-mid:#d4e4d8;
+    --home-green-line:#9db9a5;
+    --home-green-text:#20382c;
+    --home-green-muted:#536c5c;
+  }
+}
+/* Home's performance, target and coach boxes share one fairway-green family */
+#dashboard .dashboard-approved-performance,
+#dashboard .dashboard-approved-goal,
+#dashboard .dashboard-approved-coach{
+  color:var(--home-green-text);
+  border:1px solid var(--home-green-line);
+  background:radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--good) 22%,transparent),transparent 58%),linear-gradient(120deg,var(--home-green-mid),var(--home-green-deep) 78%);
+}
+#dashboard .dashboard-approved-section-title,
+#dashboard .dashboard-goal-heading,
+#dashboard .dashboard-coach-heading{color:var(--home-green-text)}
+#dashboard .dashboard-approved-stats strong,
+#dashboard .dashboard-goal-heading strong{color:var(--good)}
+#dashboard .dashboard-approved-stats span,
+#dashboard .dashboard-approved-stats small,
+#dashboard .dashboard-approved-note,
+#dashboard .dashboard-goal-gap small,
+#dashboard .dashboard-goal-controls label,
+#dashboard .dashboard-coach-copy{color:var(--home-green-muted)}
+#dashboard .dashboard-goal-progress{background:color-mix(in srgb,var(--home-green-text) 14%,transparent)}
+#dashboard .dashboard-goal-controls select,
+#dashboard .dashboard-goal-controls input{
+  color:var(--text);
+  background:var(--input);
+  border:1px solid var(--home-green-line);
+}
+#dashboard .dashboard-quick-actions i{
+  background:linear-gradient(145deg,var(--home-green-mid),var(--home-green-deep));
+  border-color:var(--home-green-line);
+  color:var(--home-green-text);
+}
+#dashboard .dashboard-quick-actions button:first-child i{
+  background:linear-gradient(145deg,var(--good),color-mix(in srgb,var(--good) 68%,var(--home-green-deep)));
+  border-color:var(--good);
+}
+/* In Light appearance, all active-view cards and controls use pale green surfaces */
+:root[data-theme="light"] main>section.gm-active-view .card,
+:root[data-theme="light"] main>section.gm-active-view .club-card,
+:root[data-theme="light"] main>section.gm-active-view .session-card,
+:root[data-theme="light"] main>section.gm-active-view .dashboard-approved-performance,
+:root[data-theme="light"] main>section.gm-active-view .dashboard-approved-goal,
+:root[data-theme="light"] main>section.gm-active-view .dashboard-approved-coach{
+  color:#20382c!important;
+  background:linear-gradient(125deg,#e2ede5,#d6e5da 85%)!important;
+  border-color:#a5bdaa!important;
+  box-shadow:0 6px 18px rgba(32,65,44,.08);
+}
+:root[data-theme="light"] main>section.gm-active-view .section-title,
+:root[data-theme="light"] main>section.gm-active-view .dashboard-approved-section-title,
+:root[data-theme="light"] main>section.gm-active-view .dashboard-goal-heading,
+:root[data-theme="light"] main>section.gm-active-view .dashboard-coach-heading,
+:root[data-theme="light"] main>section.gm-active-view .dashboard-coach-copy,
+:root[data-theme="light"] main>section.gm-active-view .dashboard-goal-content,
+:root[data-theme="light"] main>section.gm-active-view .club-card summary,
+:root[data-theme="light"] main>section.gm-active-view .session-card,
+:root[data-theme="light"] main>section.gm-active-view .card{
+  color:#20382c!important;
+}
+:root[data-theme="light"] main>section.gm-active-view .stat,
+:root[data-theme="light"] main>section.gm-active-view .dashboard-goal-progress{
+  background:#cbded0!important;
+  border-color:#a5bdaa!important;
+}
+:root[data-theme="light"] main>section.gm-active-view .stat strong,
+:root[data-theme="light"] main>section.gm-active-view .dashboard-approved-note,
+:root[data-theme="light"] main>section.gm-active-view .dashboard-goal-gap small,
+:root[data-theme="light"] main>section.gm-active-view .dashboard-goal-controls label{
+  color:#365b43!important;
+}
+:root[data-theme="light"] main>section.gm-active-view input,
+:root[data-theme="light"] main>section.gm-active-view select,
+:root[data-theme="light"] main>section.gm-active-view textarea{
+  color:#20352b!important;
+  background:#f0f4f1!important;
+  border-color:#a5bdaa!important;
+}
+:root[data-theme="light"] nav button.active{
+  color:#274a35!important;
+  background:linear-gradient(120deg,#dce9df,#cbded0 78%)!important;
+  border-color:#9db9a5!important;
+}
+@media(prefers-color-scheme:light){
+  :root[data-theme="system"] main>section.gm-active-view .card,
+  :root[data-theme="system"] main>section.gm-active-view .club-card,
+  :root[data-theme="system"] main>section.gm-active-view .session-card,
+  :root[data-theme="system"] main>section.gm-active-view .dashboard-approved-performance,
+  :root[data-theme="system"] main>section.gm-active-view .dashboard-approved-goal,
+  :root[data-theme="system"] main>section.gm-active-view .dashboard-approved-coach{
+    color:#20382c!important;background:linear-gradient(125deg,#e2ede5,#d6e5da 85%)!important;border-color:#a5bdaa!important;
+  }
+  :root[data-theme="system"] main>section.gm-active-view .section-title,
+  :root[data-theme="system"] main>section.gm-active-view .dashboard-approved-section-title,
+  :root[data-theme="system"] main>section.gm-active-view .dashboard-goal-heading,
+  :root[data-theme="system"] main>section.gm-active-view .dashboard-coach-heading,
+  :root[data-theme="system"] main>section.gm-active-view .dashboard-coach-copy,
+  :root[data-theme="system"] main>section.gm-active-view .dashboard-goal-content,
+  :root[data-theme="system"] main>section.gm-active-view .club-card summary,
+  :root[data-theme="system"] main>section.gm-active-view .session-card,
+  :root[data-theme="system"] main>section.gm-active-view .card{color:#20382c!important}
+  :root[data-theme="system"] main>section.gm-active-view input,
+  :root[data-theme="system"] main>section.gm-active-view select,
+  :root[data-theme="system"] main>section.gm-active-view textarea{color:#20352b!important;background:#f0f4f1!important;border-color:#a5bdaa!important}
+  :root[data-theme="system"] nav button.active{color:#274a35!important;background:linear-gradient(120deg,#dce9df,#cbded0 78%)!important;border-color:#9db9a5!important}
+}
+/* Use a soft tinted text rather than pure white in the Home hero */
+.dashboard-welcome-greeting{color:#f1f5f2}
+.dashboard-approved-stats strong{color:#f1f5f2}
+
 </style>
 </head>
 <body>
