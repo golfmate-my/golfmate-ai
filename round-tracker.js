@@ -230,7 +230,7 @@
       #roundTracker .gm-player-head h3{margin:0;font-size:16px}
       #roundTracker .gm-player-total{text-align:right;font-weight:800;font-size:19px;color:var(--gold)}
       #roundTracker .gm-score-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:12px 0}
-      #roundTracker .gm-score-grid button{padding:11px 2px;min-width:0;background:#102039;color:var(--white);border:1px solid var(--line)}
+      #roundTracker .gm-score-grid button{padding:11px 2px;min-width:0;background:var(--input);color:var(--text);border:1px solid var(--line)}
       #roundTracker .gm-score-grid button.selected{background:var(--gold);color:#17243a;border-color:var(--gold)}
       #roundTracker .gm-hole-hero{border:1px solid var(--gold);background:linear-gradient(145deg,var(--panel),var(--panel2));border-radius:18px;padding:17px;margin:12px 0}
       #roundTracker .gm-hole-title{font-size:27px;font-weight:850;line-height:1.15}
@@ -253,7 +253,7 @@
       #roundTracker .gm-grid>div{min-width:0}
       #roundTracker .gm-grid[hidden],#roundTracker [hidden]{display:none!important}
       #roundTracker .gm-stats summary{cursor:pointer;font-weight:700;padding:5px 0}
-      #roundTracker .gm-provisional{border-left:3px solid #d9a96c;padding:7px 10px;margin-top:10px}
+      #roundTracker .gm-provisional{border-left:3px solid var(--gold);padding:7px 10px;margin-top:10px}
       @media(max-width:420px){#roundTracker .gm-grid{grid-template-columns:1fr}#roundTracker .gm-hole-stats{gap:16px}#roundTracker .gm-card{padding:13px;border-radius:14px}}
     `;
     document.head.appendChild(s);
