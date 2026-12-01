@@ -9,49 +9,49 @@
 <style>
 :root{
   color-scheme:dark;
-  --bg:#0B1424;
-  --panel:#17243A;
-  --panel2:#172943;
-  --text:#F4F7FC;
-  --blue:#4388FF;
-  --cyan:#51C8E8;
-  --muted:#91A6C3;
-  --line:#314968;
-  --gold:#E3BD70;
-  --good:#72C7A0;
+  --bg:#081321;
+  --panel:#111E2D;
+  --panel2:#1A2B3E;
+  --text:#F4F6F8;
+  --blue:#829AB6;
+  --cyan:#6FA889;
+  --muted:#9BAABD;
+  --line:#2B3D50;
+  --gold:#D8B978;
+  --good:#79B894;
   --danger:#D98282;
-  --input:#101D30;
+  --input:#0D1927;
 }
 :root[data-theme="light"]{
   color-scheme:light;
-  --bg:#F3F6FB;
+  --bg:#F3F6F8;
   --panel:#FFFFFF;
-  --panel2:#EAF0F7;
-  --text:#142B49;
-  --blue:#347DE0;
-  --cyan:#299DBF;
-  --muted:#71839B;
-  --line:#DFE7F0;
-  --gold:#B58B3E;
-  --good:#25845F;
+  --panel2:#E9EEF2;
+  --text:#182A3A;
+  --blue:#5D7694;
+  --cyan:#397B5A;
+  --muted:#738395;
+  --line:#D9E1E7;
+  --gold:#A98542;
+  --good:#327A58;
   --danger:#B84D4D;
-  --input:#F7F9FC;
+  --input:#F7F9FA;
 }
 @media(prefers-color-scheme:light){
   :root[data-theme="system"]{
     color-scheme:light;
-    --bg:#F3F6FB;
+    --bg:#F3F6F8;
     --panel:#FFFFFF;
-    --panel2:#EAF0F7;
-    --text:#142B49;
-    --blue:#347DE0;
-    --cyan:#299DBF;
-    --muted:#71839B;
-    --line:#DFE7F0;
-    --gold:#B58B3E;
-    --good:#25845F;
+    --panel2:#E9EEF2;
+    --text:#182A3A;
+    --blue:#5D7694;
+    --cyan:#397B5A;
+    --muted:#738395;
+    --line:#D9E1E7;
+    --gold:#A98542;
+    --good:#327A58;
     --danger:#B84D4D;
-    --input:#F7F9FC;
+    --input:#F7F9FA;
   }
 }
 *{box-sizing:border-box}
@@ -96,7 +96,7 @@ input,select,textarea{
   font-size:15px;
   outline:none;
 }
-input:focus,select:focus,textarea:focus{border-color:var(--blue)}
+input:focus,select:focus,textarea:focus{border-color:var(--good);box-shadow:0 0 0 2px color-mix(in srgb,var(--good) 18%,transparent)}
 input:disabled,select:disabled,textarea:disabled{opacity:.65}
 textarea{resize:vertical;min-height:65px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -175,7 +175,7 @@ nav button{
   font-size:11px;
   font-weight:600;
 }
-nav button.active{color:var(--blue)}
+nav button.active{color:var(--good)}
 .hidden{display:none}
 .note{font-size:11px;color:var(--muted);line-height:1.5}
 .club-list{display:grid;gap:10px}
@@ -349,6 +349,28 @@ nav button.active{color:var(--blue)}
 @media(max-width:360px){
   .grid{grid-template-columns:1fr}
 }
+
+
+/* GolfMate AI visual identity: navy, slate, fairway green and champagne */
+header{
+  background:linear-gradient(115deg,var(--panel),var(--bg));
+}
+.logo span{color:var(--good)}
+.range-label{color:var(--gold)}
+.card,.history-date,.dashboard-hero,.club-card,.last-shot{
+  box-shadow:0 8px 24px rgba(0,0,0,.08);
+}
+.card{border-radius:18px}
+.section-title{color:var(--text)}
+.stat strong{color:var(--good)}
+.distance,.club-shot-distance{color:var(--good)}
+button:not(.secondary):not(.danger){box-shadow:0 3px 10px rgba(0,0,0,.12)}
+button:not(:disabled):hover{filter:brightness(1.06)}
+button.secondary{background:var(--panel2)}
+nav{backdrop-filter:blur(14px);background:color-mix(in srgb,var(--panel) 94%,transparent)}
+.dashboard-hero{background:linear-gradient(140deg,var(--panel2),var(--panel) 72%)}
+.dashboard-score{color:var(--gold)}
+.progress-fill{background:var(--good)}
 
 .dashboard-hero{background:linear-gradient(135deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px;padding:19px;margin-bottom:15px}
 .dashboard-eyebrow{font-size:11px;letter-spacing:1.2px;color:var(--muted);font-weight:750}
@@ -598,7 +620,7 @@ function applyAppearance(value){
   const appearance=allowed.includes(value)?value:'system';
   document.documentElement.dataset.theme=appearance;
   $('appearance').value=appearance;
-  const themeColor=appearance==='light'?'#F3F6FB':'#0B1424';
+  const themeColor=appearance==='light'?'#F3F6F8':'#081321';
   document.querySelector('meta[name="theme-color"]').setAttribute('content',themeColor);
 }
 
