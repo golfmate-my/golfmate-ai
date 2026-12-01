@@ -443,6 +443,32 @@ nav{backdrop-filter:blur(14px);background:color-mix(in srgb,var(--panel) 94%,tra
 .dashboard-minimal-insight .dashboard-section-heading{margin-bottom:8px}
 .dashboard-minimal .dashboard-insight{font-size:13px;line-height:1.5}
 
+
+/* iPhone-safe Practice Session fields: always stack and stay within the card */
+#practice .grid{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  gap:10px!important;
+  width:100%!important;
+  min-width:0!important;
+}
+#practice .grid>div{
+  display:block!important;
+  flex:0 0 auto!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+}
+#practice .grid #practiceDate,
+#practice .grid #duration{
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  margin:0!important;
+}
+
 </style>
 </head>
 <body>
