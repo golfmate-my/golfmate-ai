@@ -220,6 +220,23 @@
     const s=document.createElement("style");
     s.id="gmRoundStyles";
     s.textContent=`
+      /* Match the selected Round tab to the Home AI Coach green-and-gold theme */
+      #roundTracker.gm-active-view .gm-card,
+      #roundTracker.gm-active-view .gm-player,
+      #roundTracker.gm-active-view .gm-agreement,
+      #roundTracker.gm-active-view .gm-hole-hero{
+        border-color:#8d8655!important;
+        background:radial-gradient(ellipse at 100% 0%,rgba(93,151,79,.24),transparent 55%),linear-gradient(120deg,#173a36,#09251f 78%)!important;
+        box-shadow:0 8px 20px rgba(0,0,0,.1);
+      }
+      #roundTracker.gm-active-view .section-title,
+      #roundTracker.gm-active-view h1,
+      #roundTracker.gm-active-view h2,
+      #roundTracker.gm-active-view h3{color:#f1ca76}
+      #roundTracker.gm-active-view .gm-muted,
+      #roundTracker.gm-active-view label{color:#d6e4dc}
+      #roundTracker.gm-active-view .gm-player-total{color:#f1ca76}
+
       #roundTracker .gm-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;margin:0 0 13px}
       #roundTracker .gm-muted{color:var(--muted);font-size:12px;line-height:1.5}
       #roundTracker .gm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -288,9 +305,13 @@
 
   function showRound() {
     const section=$("roundTracker"),main=document.querySelector("main"),nav=document.querySelector("nav");
-    main.querySelectorAll(":scope > section").forEach(s=>s.classList.add("hidden"));
+    main.querySelectorAll(":scope > section").forEach(s=>{
+      s.classList.add("hidden");
+      s.classList.remove("gm-active-view");
+    });
     nav.querySelectorAll("button").forEach(b=>b.classList.remove("active"));
     section.classList.remove("hidden");
+    section.classList.add("gm-active-view");
     [...nav.querySelectorAll("button")].find(b=>b.textContent.trim()==="Round")?.classList.add("active");
     window.scrollTo(0,0);
   }
