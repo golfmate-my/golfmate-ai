@@ -1749,6 +1749,8 @@ nav button:active:not(:disabled){transform:scale(.96)}
   }
   nav button::before{top:-5px}
 }
+
+.batch-contact-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0 6px}.batch-contact-grid label{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--muted)}.batch-contact-grid input{width:100%;min-width:0;text-align:center;font-size:16px}.practice-optional{font-size:10px;color:var(--muted);margin-left:6px}.text-button{background:none;border:0;color:var(--accent,#d7b66b);text-decoration:underline;padding:4px;font:inherit}.batch-history-list{margin-top:10px}.batch-history-list .club-shot-row{display:flex;align-items:center;gap:8px}.batch-history-list .danger{padding:6px 9px;font-size:11px}.practice-log-card #individualLogger{margin-top:16px;padding-top:14px;border-top:1px solid var(--line,rgba(255,255,255,.1))}
 </style>
 </head>
 <body>
@@ -2252,6 +2254,7 @@ function renderSessions(){
   $('sessions').innerHTML=dates.length?dates.map((date,dateIndex)=>{
     const entries=groups.get(date);
     const dayShots=entries.flatMap(({session})=>Array.isArray(session.shots)?session.shots:[]);
+    const dayBatches=entries.flatMap(({session})=>Array.isArray(session.batches)?session.batches:[]);
     const dailyMetrics=contactBreakdown(dayShots);
     const totalShots=entries.reduce((sum,{session})=>{
       const shotCount=Array.isArray(session.shots)?session.shots.length:0;
@@ -2302,7 +2305,7 @@ function renderSessions(){
         <div class="history-date-content">
           <div class="daily-breakdown">
             <div class="section-title">Contact Quality by Club</div>
-            <div class="club-list">${renderContactByClub(dayShots,`daily-${dateIndex}`)}</div>
+            <div class="club-list">${renderContactByClub(dayShots,`daily-${dateIndex}`)}${renderBatchList(dayBatches,`daily-${dateIndex}`)}</div>
             ${dataNote}
           </div>
           <div class="daily-practices">${practiceCards}</div>
@@ -2322,6 +2325,7 @@ function openSession(index){
 
 function renderSessionDetail(session){
   const sessionShots=Array.isArray(session.shots)?session.shots:[];
+  const sessionBatches=Array.isArray(session.batches)?session.batches:[];
   const metrics=contactBreakdown(sessionShots);
   const shotRows=sessionShots.length?sessionShots.map(shot=>`
     <div class="shot">
@@ -2339,16 +2343,18 @@ function renderSessionDetail(session){
     <div class="card">
       <div class="section-title">Practice Overview</div>
       <div class="stats detail-stats">
-        <div class="stat"><strong>${escapeHTML(sessionShots.length||Number(session.count)||0)}</strong><small>TOTAL SHOTS</small></div>
+        <div class="stat"><strong>${escapeHTML(Number(session.count)||sessionShots.length)}</strong><small>TOTAL SHOTS</small></div>
         <div class="stat"><strong>${escapeHTML(session.duration||'—')}</strong><small>MINUTES</small></div>
-        <div class="stat"><strong class="good-rate">${sessionShots.length?metrics.goodRate+'%':'—'}</strong><small>GOOD CONTACT</small></div>
+        <div class="stat"><strong class="good-rate">${(sessionShots.length||sessionBatches.length)?(sessionShots.length?metrics.goodRate+'%':'Batch data'):'—'}</strong><small>GOOD CONTACT</small></div>
       </div>
     </div>
     <div class="card">
       <div class="section-title">Contact Quality by Club</div>
-      <div class="club-list">${renderContactByClub(sessionShots,'detail')}</div>
+      <div class="club-list">${renderContactByClub(sessionShots,'detail')}${renderBatchList(sessionBatches,'detail')}</div>
     </div>
     <div class="card">
+      <div class="section-title">Practice Set History</div>
+      ${renderBatchList(sessionBatches,"detail")||"<div class=\"empty\">No batch sets in this session.</div>"}
       <div class="section-title">Individual Shot History</div>
       ${shotRows}
     </div>`;
