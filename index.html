@@ -1708,7 +1708,7 @@ button,input,select,textarea,.dashboard-coach-link,
   </div>
   <div class="coach-panel coach-next">
     <div class="coach-label">Your next step</div>
-    <h2>Recommended practice focus</h2>
+    <h2 id="coachNextTitle">Build a useful baseline</h2>
     <p class="coach-highlight" id="coachNextStep">Your next practice recommendation will appear here.</p>
   </div>
   <div class="coach-panel">
@@ -2321,7 +2321,10 @@ function buildCoachAnalysis(){
     overview='Save a practice session and complete a round. GolfMate will then begin identifying patterns across your range work and on-course results.';
   }else if(rounds.length&&practiceShots.length){
     headline='Practice and course data are connected';
-    overview='Your completed rounds average '+average.toFixed(1)+'. GolfMate is comparing that on-course picture with '+practiceShots.length+' recorded practice shots to find a practical next step.';
+    const practiceSignal=clubWeakness.length
+      ?clubWeakness[0].club+' has '+clubWeakness[0].rate.toFixed(0)+'% Good / Excellent contact across '+clubWeakness[0].total+' shots'
+      :(goodRate!==null&&contactCount>=12&&goodRate<60?'only '+goodRate.toFixed(0)+'% of recorded practice shots are Good / Excellent':'no clear contact weakness is confirmed yet');
+    overview='Your completed rounds average '+average.toFixed(1)+'. In practice, '+practiceSignal+'. Use this as a practical area to test and track; the data does not prove it caused your scores.';
   }else if(rounds.length){
     headline='Your round history is ready to analyse';
     overview='Your completed rounds average '+average.toFixed(1)+'. Add practice shots to help connect your range work with your on-course results.';
@@ -2331,7 +2334,7 @@ function buildCoachAnalysis(){
   }
   if(!strengths.length)strengths.push({title:'More data needed',body:'As you record more shots and rounds, GolfMate will highlight reliable strengths instead of drawing conclusions from a small sample.'});
   if(!weaknesses.length)weaknesses.push({title:'No confirmed priority yet',body:'There is not enough consistent evidence to identify a clear weakness. Keep recording your normal practice and round statistics where convenient.'});
-  const confidence='Based on '+practiceShots.length+' shot-level practice entries and '+rounds.length+' completed 18-hole rounds. Optional round statistics are only analysed when explicitly recorded. Greens in Regulation is not used yet because the current tracker does not distinguish a confirmed miss from an unrecorded value.';
+  const confidence='Based on '+practiceShots.length+' shot-level practice entries and '+rounds.length+' completed 18-hole rounds. This first version uses transparent on-device rules, not generative AI, and does not claim that a practice pattern caused a scoring result. Optional round statistics are only analysed when explicitly recorded. Greens in Regulation is not used yet because the current tracker does not distinguish a confirmed miss from an unrecorded value.';
   return {practiceShots:practiceShots.length,rounds:rounds.length,average,headline,overview,strengths,weaknesses,nextTitle,nextStep,confidence};
 }
 function renderAICoach(){
@@ -2343,6 +2346,7 @@ function renderAICoach(){
   $('coachOverview').textContent=a.overview;
   $('coachStrengths').innerHTML=a.strengths.map(x=>'<div class="coach-item"><strong>'+escapeHTML(x.title)+'</strong><p>'+escapeHTML(x.body)+'</p></div>').join('');
   $('coachWeaknesses').innerHTML=a.weaknesses.map(x=>'<div class="coach-item"><strong>'+escapeHTML(x.title)+'</strong><p>'+escapeHTML(x.body)+'</p></div>').join('');
+  $('coachNextTitle').textContent=a.nextTitle;
   $('coachNextStep').textContent=a.nextStep;
   $('coachConfidence').textContent=a.confidence;
 }
