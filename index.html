@@ -325,6 +325,16 @@ nav button.active{color:var(--good)}
 .back-button{margin:0 0 16px}
 .confirmation{color:var(--good);font-size:13px;font-weight:700;margin-top:12px}
 .saved-actions{display:flex;gap:10px;flex-wrap:wrap}
+.batch-count-heading{display:flex;flex-direction:column;gap:4px;margin:18px 0 10px}
+.batch-count-heading strong{font-size:14px;font-weight:800}
+.batch-count-heading span,.batch-total-row{font-size:12px;color:var(--muted,#C7D8CE)}
+.batch-count-grid{display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:9px 12px;align-items:center}
+.batch-count-grid label{margin:0;font-size:13px;font-weight:650}
+.batch-count-grid input{margin:0;text-align:center;min-height:42px}
+.batch-total-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;margin-top:8px;border-top:1px solid rgba(255,255,255,.12)}
+.batch-total-row strong{font-size:14px;color:var(--text,#EDF3F0)}
+.batch-total-row strong.is-valid{color:#8FD5A7}
+.batch-total-row strong.is-invalid{color:#F0A4A4}
 .saved-actions button{flex:1;min-width:150px;margin-top:16px}
 @media(max-width:600px){
   #practice .grid{grid-template-columns:1fr}
@@ -1489,107 +1499,44 @@ button,input,select,textarea,.dashboard-coach-link,
 </section>
 <section id="practice" class="hidden">
   <h1>Range Practice</h1>
-  <div class="sub">Build better habits, one shot at a time.</div>
-
+  <div class="sub">Record 10 balls at a time. Hit your batch first, then enter the results together.</div>
   <div class="card">
     <div class="section-title">Practice Session</div>
     <div class="grid">
-      <div>
-        <label for="practiceDate">Date</label>
-        <input type="date" id="practiceDate">
-      </div>
-      <div>
-        <label for="duration">Duration</label>
-        <select id="duration">
-          <option value="30">30 minutes</option>
-          <option value="45">45 minutes</option>
-          <option value="60" selected>60 minutes</option>
-          <option value="90">90 minutes</option>
-          <option value="120">120 minutes</option>
-        </select>
-      </div>
+      <div><label for="practiceDate">Date</label><input type="date" id="practiceDate"></div>
+      <div><label for="duration">Duration</label><select id="duration"><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60" selected>60 minutes</option><option value="90">90 minutes</option><option value="120">120 minutes</option></select></div>
     </div>
   </div>
-
   <div class="card">
-    <div class="section-title">Log Your Shot</div>
+    <div class="section-title">Log a 10-Ball Batch</div>
     <label for="club">Club</label>
-    <select id="club">
-      <option>Driver</option>
-      <option>3 Wood</option>
-      <option>5 Wood</option>
-      <option>Hybrid</option>
-      <option>4 Iron</option>
-      <option>5 Iron</option>
-      <option>6 Iron</option>
-      <option>7 Iron</option>
-      <option>8 Iron</option>
-      <option>9 Iron</option>
-      <option>PW</option>
-      <option>GW</option>
-      <option>SW</option>
-      <option>LW</option>
-    </select>
-    <div class="grid">
-      <div>
-        <label for="carry">Carry (metres)</label>
-        <input type="number" id="carry" min="0" max="400" placeholder="e.g. 140">
-      </div>
-      <div>
-        <label for="contact">Contact quality</label>
-        <select id="contact">
-          <option>Excellent</option>
-          <option selected>Good</option>
-          <option>Fat</option>
-          <option>Thin</option>
-          <option>Topped</option>
-          <option>Other mishit</option>
-        </select>
-      </div>
+    <select id="club"><option>Driver</option><option>3 Wood</option><option>5 Wood</option><option>Hybrid</option><option>4 Iron</option><option>5 Iron</option><option>6 Iron</option><option>7 Iron</option><option>8 Iron</option><option>9 Iron</option><option>PW</option><option>GW</option><option>SW</option><option>LW</option></select>
+    <label for="batchAverageCarry">Average carry for this batch (metres, optional)</label>
+    <input type="number" id="batchAverageCarry" min="1" max="400" placeholder="e.g. 140">
+    <div class="batch-count-heading"><strong>How did the 10 balls perform?</strong><span>Enter the number of balls in each category.</span></div>
+    <div class="batch-count-grid">
+      <label for="batch-great">Great</label><input id="batch-great" class="batch-count" type="number" min="0" max="10" step="1" value="0" inputmode="numeric">
+      <label for="batch-fat">Fat / Heavy</label><input id="batch-fat" class="batch-count" type="number" min="0" max="10" step="1" value="0" inputmode="numeric">
+      <label for="batch-thin">Thin</label><input id="batch-thin" class="batch-count" type="number" min="0" max="10" step="1" value="0" inputmode="numeric">
+      <label for="batch-slice">Slice / Push</label><input id="batch-slice" class="batch-count" type="number" min="0" max="10" step="1" value="0" inputmode="numeric">
+      <label for="batch-hook">Hook / Pull</label><input id="batch-hook" class="batch-count" type="number" min="0" max="10" step="1" value="0" inputmode="numeric">
+      <label for="batch-shank">Shank</label><input id="batch-shank" class="batch-count" type="number" min="0" max="10" step="1" value="0" inputmode="numeric">
+      <label for="batch-other">Other</label><input id="batch-other" class="batch-count" type="number" min="0" max="10" step="1" value="0" inputmode="numeric">
     </div>
-    <label for="direction">Direction / Shot Shape</label>
-    <select id="direction">
-      <option>Straight</option>
-      <option>Draw</option>
-      <option>Push-draw</option>
-      <option>Fade</option>
-      <option>Slice</option>
-      <option>Push</option>
-      <option>Pull</option>
-      <option>Hook</option>
-      <option>Pull-hook</option>
-    </select>
-    <label for="notes">Notes (optional)</label>
-    <textarea id="notes" placeholder="e.g. Good contact, slightly right..."></textarea>
-    <button class="full" id="addShotButton" onclick="addShot()">＋ Add Shot</button>
+    <div class="batch-total-row"><span>Ball count</span><strong id="batchTotal">0 / 10</strong></div>
+    <label for="notes">Batch notes (optional)</label>
+    <textarea id="notes" placeholder="e.g. Contact improved after slowing down my tempo..."></textarea>
+    <button class="full" id="addShotButton" onclick="addShot()">＋ Add 10-Ball Batch</button>
+    <p class="note" id="batchHint">The total must equal exactly 10 before adding this batch.</p>
   </div>
-
   <div class="card">
     <div class="section-title">Practice Session Summary</div>
-    <div class="stats">
-      <div class="stat"><strong id="total">0</strong><small>TOTAL SHOTS</small></div>
-      <div class="stat"><strong id="average">—</strong><small>AVG CARRY</small></div>
-    </div>
-    <div class="contact-summary">
-      <div class="section-title" style="margin-top:18px">Contact Quality by Club</div>
-      <div id="practiceBreakdown" class="club-list"></div>
-    </div>
+    <div class="stats"><div class="stat"><strong id="total">0</strong><small>TOTAL SHOTS</small></div><div class="stat"><strong id="average">—</strong><small>AVG CARRY</small></div></div>
+    <div class="contact-summary"><div class="section-title" style="margin-top:18px">Contact Quality by Club</div><div id="practiceBreakdown" class="club-list"></div></div>
     <div id="savedConfirmation" class="confirmation hidden" role="status">Saved successfully. Your practice is safe in History.</div>
-    <div class="saved-actions">
-      <button class="secondary" id="saveButton" onclick="saveSession()">Save Session</button>
-      <button class="secondary hidden" id="newPracticeButton" onclick="startNewPractice()">Start New Practice</button>
-    </div>
+    <div class="saved-actions"><button class="secondary" id="saveButton" onclick="saveSession()">Save Session</button><button class="secondary hidden" id="newPracticeButton" onclick="startNewPractice()">Start New Practice</button></div>
   </div>
-
-  <div class="card">
-    <div class="section-title">Last Shot Recorded</div>
-    <div id="lastShot">
-      <div class="last-shot-empty">Your latest shot will appear here after you add one.</div>
-    </div>
-  </div>
-</section>
-
-<section id="history" class="hidden">
+</section><section id="history" class="hidden">
   <h1>Practice History</h1>
   <div class="sub">Your saved range sessions.</div>
   <button class="secondary full export-button" onclick="exportCSV()">Export CSV</button>
@@ -1652,6 +1599,10 @@ button,input,select,textarea,.dashboard-coach-link,
 <script>
 const $=id=>document.getElementById(id);
 const DRAFT_KEY='gm_practice_draft';
+let shots=[];
+let saved=false;
+let sessions=[];
+try{const storedPracticeSessions=JSON.parse(localStorage.getItem('gm_sessions')||'[]');sessions=Array.isArray(storedPracticeSessions)?storedPracticeSessions:[];}catch(e){sessions=[];}
 // GolfMate AI uses a fixed Dark appearance.
 function applyAppearance(){
   document.documentElement.dataset.theme='dark';
@@ -1674,6 +1625,25 @@ function localDate(){
 }
 $('practiceDate').value=localDate();
 
+const batchCategories=[
+  {id:'batch-great',label:'Great',contact:'Good'},
+  {id:'batch-fat',label:'Fat / Heavy',contact:'Fat'},
+  {id:'batch-thin',label:'Thin',contact:'Thin'},
+  {id:'batch-slice',label:'Slice / Push',contact:'Other Mishit'},
+  {id:'batch-hook',label:'Hook / Pull',contact:'Other Mishit'},
+  {id:'batch-shank',label:'Shank',contact:'Other Mishit'},
+  {id:'batch-other',label:'Other',contact:'Other Mishit'}
+];
+function getBatchCounts(){return batchCategories.map(c=>({...c,count:Math.max(0,Math.min(10,Math.floor(Number($(c.id).value)||0)))}));}
+function updateBatchTotal(){
+  const total=getBatchCounts().reduce((sum,c)=>sum+c.count,0);
+  const output=$('batchTotal');output.textContent=total+' / 10';
+  output.classList.toggle('is-valid',total===10);output.classList.toggle('is-invalid',total!==10);
+  $('addShotButton').disabled=saved||total!==10;
+  $('batchHint').textContent=total===10?'10 balls accounted for. You can add this batch.':'The total must equal exactly 10 before adding this batch.';
+  return total;
+}
+function resetBatchInputs(){batchCategories.forEach(c=>$(c.id).value='0');$('batchAverageCarry').value='';$('notes').value='';updateBatchTotal();}
 function persistDraft(){
   try{
     if(shots.length||saved){
@@ -1681,7 +1651,10 @@ function persistDraft(){
         date:$('practiceDate').value,
         duration:$('duration').value,
         shots:shots.map(s=>({...s})),
-        saved
+        saved,
+        batchCounts:Object.fromEntries(batchCategories.map(c=>[c.id,$(c.id).value])),
+        batchAverageCarry:$('batchAverageCarry').value,
+        batchNotes:$('notes').value
       }));
     }else{
       localStorage.removeItem(DRAFT_KEY);
@@ -1699,6 +1672,9 @@ function restoreDraft(){
     if(draft.date)$('practiceDate').value=draft.date;
     if(draft.duration)$('duration').value=draft.duration;
     saved=Boolean(draft.saved);
+    if(draft.batchCounts)batchCategories.forEach(c=>{if(draft.batchCounts[c.id]!=null)$(c.id).value=draft.batchCounts[c.id];});
+    if(draft.batchAverageCarry)$('batchAverageCarry').value=draft.batchAverageCarry;
+    if(draft.batchNotes)$('notes').value=draft.batchNotes;
   }catch(e){
     console.warn('Could not restore practice draft',e);
   }
@@ -1708,8 +1684,9 @@ function setPracticeState(){
   const disabled=saved;
   $('practiceDate').disabled=disabled;
   $('duration').disabled=disabled;
-  ['club','carry','contact','direction','notes','addShotButton'].forEach(id=>$(id).disabled=disabled);
+  ['club','batchAverageCarry','notes',...batchCategories.map(c=>c.id)].forEach(id=>$(id).disabled=disabled);
   $('saveButton').disabled=disabled;
+  updateBatchTotal();
   $('saveButton').textContent=disabled?'Saved successfully':'Save Session';
   $('savedConfirmation').classList.toggle('hidden',!saved);
   $('newPracticeButton').classList.toggle('hidden',!saved);
@@ -1717,22 +1694,16 @@ function setPracticeState(){
 
 function addShot(){
   if(saved)return;
-  const carry=Number($('carry').value);
-  if(!carry||carry<1||carry>400){
-    alert('Please enter a valid carry distance in metres.');
-    return;
-  }
-  shots.unshift({
-    club:$('club').value,
-    carry,
-    contact:$('contact').value,
-    direction:$('direction').value,
-    notes:$('notes').value.trim(),
-    time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})
-  });
-  $('carry').value='';
-  $('notes').value='';
-  update();
+  const counts=getBatchCounts();
+  const total=counts.reduce((sum,c)=>sum+c.count,0);
+  if(total!==10){alert('Please account for exactly 10 balls before adding this batch.');return;}
+  const averageCarry=Number($('batchAverageCarry').value);
+  if($('batchAverageCarry').value.trim()&&(!Number.isFinite(averageCarry)||averageCarry<1||averageCarry>400)){alert('Please enter a valid average carry between 1 and 400 metres, or leave it blank.');return;}
+  const club=$('club').value,notes=$('notes').value.trim(),time=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  const batchId='batch-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);
+  const batchShots=[];
+  counts.forEach(category=>{for(let i=0;i<category.count;i++)batchShots.push({club,carry:null,batchAverageCarry:averageCarry||null,batchId,batchCategory:category.label,contact:category.contact,direction:category.label,notes,time});});
+  shots.unshift(...batchShots);resetBatchInputs();update();
 }
 
 function normalizeContact(contact){
@@ -1829,9 +1800,8 @@ function renderContactByClub(list,prefix='club'){
 
 function update(){
   $('total').textContent=shots.length;
-  const distances=shots.map(s=>Number(s.carry)||0);
-  $('average').textContent=distances.length?
-    Math.round(distances.reduce((a,b)=>a+b,0)/distances.length)+'m':'—';
+  const distances=shots.map(s=>Number(s.carry)||Number(s.batchAverageCarry)||0).filter(v=>v>0);
+  $('average').textContent=distances.length?Math.round(distances.reduce((a,b)=>a+b,0)/distances.length)+'m':'—';
   $('practiceBreakdown').innerHTML=renderContactByClub(shots,'practice');
 
   const last=shots[0];
@@ -1839,7 +1809,7 @@ function update(){
     <div class="last-shot">
       <div class="last-shot-main">
         <strong>${escapeHTML(last.club)} · ${escapeHTML(last.carry)}m</strong>
-        <small>${escapeHTML(last.contact)} · ${escapeHTML(last.direction)} · ${escapeHTML(last.time||'')}${last.notes?' · '+escapeHTML(last.notes):''}</small>
+        <small>${escapeHTML(last.batchCategory||last.contact)} · ${escapeHTML(last.time||'')}${last.notes?' · '+escapeHTML(last.notes):''}</small>
       </div>
       <button class="danger" style="padding:8px 10px;font-size:11px" onclick="deleteShot(0)" ${saved?'disabled':''}>Undo</button>
     </div>`:
@@ -1862,12 +1832,12 @@ function saveSession(){
     return;
   }
   const copy=shots.map(s=>({...s}));
-  const distances=copy.map(s=>Number(s.carry)||0);
+  const distances=copy.map(s=>Number(s.carry)||Number(s.batchAverageCarry)||0).filter(v=>v>0);
   const session={
     date:$('practiceDate').value,
     duration:$('duration').value,
     count:copy.length,
-    average:Math.round(distances.reduce((a,b)=>a+b,0)/distances.length),
+    average:distances.length?Math.round(distances.reduce((a,b)=>a+b,0)/distances.length):null,
     fat:copy.filter(s=>normalizeContact(s.contact)==='fat').length,
     shots:copy
   };
@@ -1889,8 +1859,7 @@ function startNewPractice(){
   saved=false;
   $('practiceDate').value=localDate();
   $('duration').value='60';
-  $('carry').value='';
-  $('notes').value='';
+  resetBatchInputs();
   try{
     localStorage.removeItem(DRAFT_KEY);
   }catch(e){}
@@ -1931,9 +1900,8 @@ function renderSessions(){
     const practiceCards=entries.map(({session,index})=>{
       const hasShots=Array.isArray(session.shots)&&session.shots.length>0;
       const count=hasShots?session.shots.length:Number(session.count)||0;
-      const average=hasShots?
-        Math.round(session.shots.reduce((sum,s)=>sum+(Number(s.carry)||0),0)/session.shots.length):
-        (session.average==null?'—':session.average);
+      const distances=hasShots?session.shots.map(s=>Number(s.carry)||Number(s.batchAverageCarry)||0).filter(v=>v>0):[];
+      const average=distances.length?Math.round(distances.reduce((sum,value)=>sum+value,0)/distances.length):(session.average==null?'—':session.average);
       const contactLabel=hasShots?contactBreakdown(session.shots).goodRate+'%':'Not recorded';
       return `
         <button class="session-card" onclick="openSession(${index})">
@@ -1994,7 +1962,7 @@ function renderSessionDetail(session){
         <small>${escapeHTML(shot.contact||'—')} · ${escapeHTML(shot.direction||'—')}</small>
         ${shot.notes?`<small>${escapeHTML(shot.notes)}</small>`:''}
       </div>
-      <div class="distance">${escapeHTML(shot.carry==null?'—':shot.carry)}m</div>
+      <div class="distance">${shot.carry!=null?escapeHTML(shot.carry)+'m':shot.batchAverageCarry!=null?'Batch avg '+escapeHTML(shot.batchAverageCarry)+'m':'—'}</div>
     </div>`).join(''):'<div class="empty">No shots recorded in this practice. Contact quality is not available for this older session.</div>';
 
   $('sessionDetailContent').innerHTML=`
@@ -2041,9 +2009,8 @@ function exportCSV(){
   sessions.forEach(session=>{
     const sessionShots=Array.isArray(session.shots)?session.shots:[];
     const hasShots=sessionShots.length>0;
-    const average=hasShots?
-      Math.round(sessionShots.reduce((sum,s)=>sum+(Number(s.carry)||0),0)/sessionShots.length):
-      (session.average==null?'':session.average);
+    const distances=hasShots?sessionShots.map(s=>Number(s.carry)||Number(s.batchAverageCarry)||0).filter(v=>v>0):[];
+    const average=distances.length?Math.round(distances.reduce((sum,value)=>sum+value,0)/distances.length):(session.average==null?'':session.average);
     const goodContact=hasShots?contactBreakdown(sessionShots).goodRate:'Not recorded';
     const total=hasShots?sessionShots.length:(Number(session.count)||0);
 
@@ -2252,9 +2219,13 @@ function showTab(tab,button){
 $('savePlayerProfile').addEventListener('click',savePlayerProfile);
 $('practiceDate').addEventListener('change',persistDraft);
 $('duration').addEventListener('change',persistDraft);
+document.querySelectorAll('.batch-count').forEach(input=>input.addEventListener('input',()=>{updateBatchTotal();persistDraft();}));
+$('batchAverageCarry').addEventListener('input',persistDraft);
+$('notes').addEventListener('input',persistDraft);
 
 restoreDraft();
 renderPlayerProfile();
+updateBatchTotal();
 update();
 renderSessions();
 renderDashboard();
