@@ -2388,7 +2388,6 @@ function openSession(index){
 function renderSessionDetail(session){
   const sessionShots=Array.isArray(session.shots)?session.shots:[];
   const sessionBatches=Array.isArray(session.batches)?session.batches:[];
-  const metrics=contactBreakdown(sessionShots);
   const contactMetrics=getSessionContactMetrics(session);
   const shotRows=sessionShots.length?sessionShots.map(shot=>`
     <div class="shot">
@@ -2406,7 +2405,7 @@ function renderSessionDetail(session){
     <div class="card">
       <div class="section-title">Practice Overview</div>
       <div class="stats detail-stats">
-        <div class="stat"><strong>${escapeHTML(Number(session.count)||sessionShots.length)}</strong><small>TOTAL SHOTS</small></div>
+        <div class="stat"><strong>${escapeHTML(Number(session.count)||(sessionShots.length+sessionBatches.reduce((n,b)=>n+(Number(b.count)||0),0)))}</strong><small>TOTAL SHOTS</small></div>
         <div class="stat"><strong>${escapeHTML(session.duration||'—')}</strong><small>MINUTES</small></div>
         <div class="stat"><strong class="good-rate">${contactMetrics.total?contactMetrics.rate+'% ('+contactMetrics.total+' recorded)':'Not recorded'}</strong><small>GOOD CONTACT</small></div>
       </div>
