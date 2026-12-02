@@ -1302,6 +1302,137 @@ button:not(.dashboard-welcome-mark),input,select,textarea{border-radius:var(--gm
 .profile-goal-card .section-title{color:var(--gold);letter-spacing:1px}
 .profile-goal-card .note{line-height:1.55}
 .profile-goal-card button.full{margin-top:14px}
+
+/* GolfMate AI — app-wide visual consistency pass */
+:root{
+  --gm-radius:12px;
+  --gm-font: -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --gm-card-title:15px;
+  --gm-body:13px;
+  --gm-caption:11px;
+}
+html,body,button,input,select,textarea{font-family:var(--gm-font)!important}
+.card,.history-date,.club-card,.last-shot,.daily-breakdown,.session-card,
+.dashboard-approved-performance,.dashboard-approved-goal,.dashboard-approved-coach,
+.dashboard-v2-hero,.dashboard-v2-goal,.dashboard-v2-coach,
+#profile .card,#practice .card,#history .card,#sessionDetail .card{
+  border-radius:var(--gm-radius)!important;
+}
+button,input,select,textarea,.dashboard-coach-link,
+.dashboard-quick-actions button,.dashboard-v2-actions button{
+  border-radius:var(--gm-radius)!important;
+}
+.section-title,.dashboard-approved-section-title{
+  font-size:var(--gm-card-title)!important;
+  line-height:1.3!important;
+  font-weight:800!important;
+}
+.sub{font-size:var(--gm-body)!important;line-height:1.5!important}
+.note,.empty,.dashboard-approved-note{line-height:1.5}
+#dashboard .dashboard-approved-goal,
+#dashboard .dashboard-approved-coach{
+  display:flex!important;
+  align-items:flex-start!important;
+  gap:12px!important;
+  padding:15px!important;
+  min-height:0!important;
+  border-radius:var(--gm-radius)!important;
+}
+#dashboard .dashboard-goal-icon,
+#dashboard .dashboard-coach-symbol{
+  flex:0 0 42px!important;
+  width:42px!important;
+  height:42px!important;
+  min-width:42px!important;
+  min-height:42px!important;
+  box-sizing:border-box!important;
+  display:grid!important;
+  place-items:center!important;
+  margin:0!important;
+  border-radius:50%!important;
+  font-size:22px!important;
+  line-height:1!important;
+  border-width:1.5px!important;
+}
+#dashboard .dashboard-goal-content,
+#dashboard .dashboard-coach-content{
+  flex:1 1 auto!important;
+  min-width:0!important;
+  padding:0!important;
+}
+#dashboard .dashboard-goal-heading,
+#dashboard .dashboard-coach-heading{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:6px!important;
+  min-height:42px!important;
+  margin:0!important;
+  font-size:15px!important;
+  line-height:1.3!important;
+  font-weight:800!important;
+  letter-spacing:0!important;
+}
+#dashboard .dashboard-goal-heading>span:first-child{font-size:15px!important;line-height:1.3!important}
+#dashboard .dashboard-goal-heading strong{font-size:15px!important;font-weight:800!important}
+#dashboard .dashboard-goal-gap{margin-left:auto!important}
+#dashboard .dashboard-goal-gap strong{font-size:21px!important;line-height:1.1!important}
+#dashboard .dashboard-goal-gap small{font-size:10px!important}
+#dashboard .dashboard-coach-copy{
+  margin-top:5px!important;
+  padding-left:10px!important;
+  font-size:12px!important;
+  line-height:1.5!important;
+}
+#dashboard .dashboard-goal-progress{margin-top:9px!important}
+#dashboard .dashboard-approved-note{font-size:11px!important;line-height:1.45!important}
+#dashboard .dashboard-coach-link{
+  margin-top:9px!important;
+  padding:8px 11px!important;
+  font-size:11px!important;
+  line-height:1.25!important;
+  border-radius:var(--gm-radius)!important;
+}
+#dashboard .dashboard-quick-actions button{border-radius:var(--gm-radius)!important}
+#dashboard .dashboard-quick-actions i{
+  width:42px!important;height:42px!important;
+  display:grid!important;place-items:center!important;
+  font-size:19px!important;border-radius:50%!important;
+}
+#dashboard .dashboard-quick-actions strong{font-size:12px!important;line-height:1.25!important}
+#practice,#history,#sessionDetail,#profile,#roundTracker{
+  font-family:var(--gm-font)!important;
+}
+#practice .section-title,#history .section-title,#sessionDetail .section-title,
+#profile .section-title,#roundTracker .section-title{
+  font-size:var(--gm-card-title)!important;
+  line-height:1.3!important;
+}
+#practice button,#history button,#sessionDetail button,#profile button,#roundTracker button{
+  font-size:13px;
+  line-height:1.25;
+  min-height:40px;
+}
+#practice input,#practice select,#practice textarea,
+#history input,#history select,#history textarea,
+#sessionDetail input,#sessionDetail select,#sessionDetail textarea,
+#profile input,#profile select,#profile textarea,
+#roundTracker input,#roundTracker select,#roundTracker textarea{
+  min-height:44px;
+  font-size:14px!important;
+  line-height:1.3!important;
+  border-radius:var(--gm-radius)!important;
+}
+#practice label,#history label,#sessionDetail label,#profile label,#roundTracker label{
+  font-size:12px!important;line-height:1.3!important;font-weight:650;
+}
+@media(max-width:380px){
+  #dashboard .dashboard-approved-goal,#dashboard .dashboard-approved-coach{padding:13px!important;gap:10px!important}
+  #dashboard .dashboard-goal-icon,#dashboard .dashboard-coach-symbol{
+    flex-basis:40px!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;
+  }
+}
+
 </style>
 </head>
 <body>
