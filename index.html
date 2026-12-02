@@ -322,6 +322,21 @@ nav button.active{color:var(--good)}
 .session-card-rate{color:var(--good);font-weight:700}
 .session-chevron{color:var(--blue);font-size:24px;line-height:1;flex:0 0 auto}
 .export-button{margin:0 0 16px}
+
+.history-section-heading{font-size:10px;letter-spacing:1.1px;font-weight:850;color:var(--muted);margin:18px 2px 10px}
+.history-all-details{margin-top:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden}
+.history-all-details>summary{list-style:none;cursor:pointer;padding:15px;font-size:13px;font-weight:750;display:flex;justify-content:space-between;align-items:center}
+.history-all-details>summary::-webkit-details-marker{display:none}
+.history-all-details[open]>summary{border-bottom:1px solid var(--line)}
+.history-all-details #sessions{padding:12px}
+.dashboard-mini-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
+.dashboard-mini-row:last-child{border-bottom:0}
+.dashboard-mini-row span{min-width:0;overflow-wrap:anywhere}
+.dashboard-mini-row small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+.dashboard-mini-row strong{white-space:nowrap;font-size:13px}
+.dashboard-view-more{width:100%;margin-top:8px;padding:10px;background:transparent!important;color:var(--good)!important;border:1px solid var(--line)!important;box-shadow:none!important;font-size:12px}
+.dashboard-game-detail{padding:4px 12px 0}
+
 .back-button{margin:0 0 16px}
 .confirmation{color:var(--good);font-size:13px;font-weight:700;margin-top:12px}
 .saved-actions{display:flex;gap:10px;flex-wrap:wrap}
@@ -1808,6 +1823,26 @@ nav button:active:not(:disabled){transform:scale(.96)}
 #aiCoach .coach-practice-breakdown{width:100%;min-width:0}
 #aiCoach .coach-breakdown-summary{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:380px){#dashboard .dashboard-game-stat strong{font-size:21px}#dashboard .dashboard-recent-content{padding-left:9px;padding-right:9px}}
+
+/* Expandable Your Game summaries: compact, aligned and touch-friendly */
+#dashboard .dashboard-game-stats{align-items:start}
+#dashboard .dashboard-game-expand{display:block;min-width:0;padding:0;overflow:hidden;text-align:center}
+#dashboard .dashboard-game-expand>summary{display:flex;min-height:126px;box-sizing:border-box;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:12px 7px;cursor:pointer;list-style:none}
+#dashboard .dashboard-game-expand>summary::-webkit-details-marker{display:none}
+#dashboard .dashboard-game-expand>summary strong{font-size:27px;line-height:1.1}
+#dashboard .dashboard-game-expand>summary span{font-size:12px;font-weight:800}
+#dashboard .dashboard-game-expand>summary small{font-size:10px;color:var(--home-green-muted)}
+#dashboard .dashboard-game-expand>summary b{margin-top:7px;font-size:9px;line-height:1.3;font-weight:650;color:var(--gold)}
+#dashboard .dashboard-game-expand[open]>summary{border-bottom:1px solid rgba(255,255,255,.15)}
+#dashboard .dashboard-game-detail{margin:0 10px;padding:5px 0 0;border-top:0;text-align:left}
+#dashboard .dashboard-mini-row{align-items:center;min-height:48px;gap:8px}
+#dashboard .dashboard-mini-row>span{min-width:0;flex:1;overflow-wrap:anywhere}
+#dashboard .dashboard-mini-row>strong{flex:0 0 auto;max-width:44%;text-align:right;white-space:normal;overflow-wrap:anywhere}
+#dashboard .dashboard-mini-row small{display:block;margin-top:3px}
+#dashboard .dashboard-view-more{display:flex;width:calc(100% - 20px);justify-content:space-between;align-items:center;margin:5px 10px 10px;padding:9px 0 2px;border:0;border-top:1px solid rgba(255,255,255,.12);border-radius:0;background:transparent;color:var(--gold);font-size:10px;font-weight:750;box-shadow:none!important}
+#dashboard .dashboard-view-more span{font-size:14px}
+#dashboard .dashboard-empty{padding:12px 2px;text-align:center}
+@media(max-width:380px){#dashboard .dashboard-game-expand>summary{min-height:122px;padding:10px 5px}#dashboard .dashboard-game-expand>summary strong{font-size:24px}#dashboard .dashboard-mini-row{font-size:10px}}
 </style>
 </head>
 <body>
@@ -1827,12 +1862,16 @@ nav button:active:not(:disabled){transform:scale(.96)}
   <div class="dashboard-approved-performance">
     <div class="dashboard-approved-section-title"><span class="dashboard-bars">▮▮▮</span> YOUR GAME</div>
     <div class="dashboard-approved-stats dashboard-game-stats">
-      <div class="dashboard-game-stat"><strong id="dashboardRoundTotal">0</strong><span>Rounds</span><small>completed</small></div>
-      <div class="dashboard-game-stat"><strong id="dashboardShotTotal">0</strong><span>Practice</span><small>sessions</small></div>
-    </div>
-    <div class="dashboard-game-recent">
-      <div class="dashboard-mini-row"><span>Last game<small id="dashboardLastGameDate" style="display:block;color:var(--muted)">No completed games yet</small></span><strong id="dashboardLastGameScore">—</strong></div>
-      <div class="dashboard-mini-row"><span>Last practice<small id="dashboardLastPracticeDate" style="display:block;color:var(--muted)">No saved practice yet</small></span><strong id="dashboardLastPracticeInfo">—</strong></div>
+      <details class="dashboard-game-stat dashboard-game-expand">
+        <summary><strong id="dashboardRoundTotal">0</strong><span>Rounds</span><small>completed</small><b>Tap to view recent rounds⌄</b></summary>
+        <div class="dashboard-game-detail" id="dashboardRecentRounds"><div class="dashboard-empty">No completed rounds yet.</div></div>
+        <button type="button" class="dashboard-view-more" onclick="showTab('roundTracker')">View all rounds <span>→</span></button>
+      </details>
+      <details class="dashboard-game-stat dashboard-game-expand">
+        <summary><strong id="dashboardShotTotal">0</strong><span>Practice</span><small>sessions</small><b>Tap to view recent practice⌄</b></summary>
+        <div class="dashboard-game-detail" id="dashboardRecentPractice"><div class="dashboard-empty">No saved practice yet.</div></div>
+        <button type="button" class="dashboard-view-more" onclick="showTab('history')">View all practice <span>→</span></button>
+      </details>
     </div>
   </div>
 
@@ -1938,7 +1977,12 @@ nav button:active:not(:disabled){transform:scale(.96)}
   <h1>Practice History</h1>
   <div class="sub">Your saved range sessions.</div>
   <button class="secondary full export-button" onclick="exportCSV()">Export CSV</button>
-  <div id="sessions" class="session-list"></div>
+  <div class="history-section-heading">RECENT PRACTICE</div>
+  <div id="recentPracticeSessions" class="session-list"></div>
+  <details class="history-all-details">
+    <summary>View all practice history <span>＋</span></summary>
+    <div id="sessions" class="session-list"></div>
+  </details>
 </section>
 
 <section id="sessionDetail" class="hidden">
@@ -2303,6 +2347,21 @@ function sessionDateValue(session){
 }
 
 function renderSessions(){
+  const recentBox=$('recentPracticeSessions');
+  if(recentBox){
+    const recent=sessions.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).slice(0,3);
+    recentBox.innerHTML=recent.length?recent.map(session=>{
+      const hasShots=Array.isArray(session.shots)&&session.shots.length>0;
+      const hasBatches=Array.isArray(session.batches)&&session.batches.length>0;
+      const records=(hasShots?session.shots.length:0)+(hasBatches?session.batches.length:0);
+      const count=Number(session.count)||records;
+      const average=session.average==null?'—':escapeHTML(session.average)+'m';
+      const contact=getSessionContactMetrics(session);
+      const contactLabel=contact.total?contact.rate+'%':'Not recorded';
+      const index=sessions.indexOf(session);
+      return '<button class="session-card" onclick="openSession('+index+')"><span class="session-card-main"><span class="session-card-title">'+(session.isTestData?'SAMPLE TEST SESSION':'Practice Session')+'</span><span class="session-card-meta"><span>'+count+' '+(session.countMode==='practice-records'?'records':'shots')+'</span><span>'+escapeHTML(session.date||'Date not set')+'</span><span>Avg carry: '+average+'</span><span class="session-card-rate">'+contactLabel+' good contact</span></span></span><span class="session-chevron">›</span></button>';
+    }).join(''):'<div class="card empty">No saved practice sessions yet.</div>';
+  }
   const groups=new Map();
   sessions.forEach((session,index)=>{
     const date=sessionDateValue(session)||'Undated';
@@ -2873,10 +2932,21 @@ function renderDashboard(){
   const completedRoundCount=rounds.length;
   $('dashboardRoundTotal').textContent=completedRoundCount;
   const practiceSessions=(()=>{try{const data=JSON.parse(localStorage.getItem('gm_sessions')||'[]');return Array.isArray(data)?data:[];}catch(e){return Array.isArray(sessions)?sessions:[];}})();
-  const practiceRecords=practiceSessions.reduce((n,s)=>n+(Array.isArray(s.shots)?s.shots.length:0)+(Array.isArray(s.batches)?s.batches.length:0)+((!Array.isArray(s.shots)||!s.shots.length)&&(!Array.isArray(s.batches)||!s.batches.length)?1:0),0);
   $('dashboardShotTotal').textContent=practiceSessions.length;
-  const sortedRounds=rounds.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+  const sortedRounds=rounds.slice().sort((a,b)=>String(b.completedAt||b.date||'').localeCompare(String(a.completedAt||a.date||'')));
   const sortedPractice=practiceSessions.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+  const recentRounds=sortedRounds.slice(0,3),recentPractice=sortedPractice.slice(0,3);
+  const roundList=$('dashboardRecentRounds'),practiceList=$('dashboardRecentPractice');
+  const formatDate=value=>value?String(value):'Date not set';
+  if(roundList)roundList.innerHTML=recentRounds.length?recentRounds.map(r=>'<div class="dashboard-mini-row"><span>'+escapeHTML(r.course||'Golf round')+'<small>'+escapeHTML(formatDate(r.date))+'</small></span><strong>'+(Number.isFinite(Number(r.score))?escapeHTML(String(r.score))+' strokes':'—')+'</strong></div>').join(''):'<div class="dashboard-empty">No completed rounds yet.</div>';
+  if(practiceList)practiceList.innerHTML=recentPractice.length?recentPractice.map(p=>{
+    const shotCount=Array.isArray(p.shots)?p.shots.length:0;
+    const setCount=Array.isArray(p.batches)?p.batches.length:0;
+    const parts=[];
+    if(shotCount)parts.push(shotCount+' shots logged');
+    if(setCount)parts.push(setCount+' sets recorded');
+    return '<div class="dashboard-mini-row"><span>Practice session<small>'+escapeHTML(formatDate(p.date))+'</small></span><strong>'+(parts.length?parts.join(' · '):'Saved')+'</strong></div>';
+  }).join(''):'<div class="dashboard-empty">No saved practice yet.</div>';
   const lastRound=sortedRounds[0],lastPractice=sortedPractice[0];
   $('dashboardLastGameDate').textContent=lastRound?(lastRound.course+' · '+(lastRound.date||'Date not set')):'No completed games yet';
   $('dashboardLastGameScore').textContent=lastRound?String(lastRound.score):'—';
@@ -2885,35 +2955,25 @@ function renderDashboard(){
   $('dashboardLastPracticeInfo').textContent=lastPractice?(lastPracticeCount?lastPracticeCount+' entries':'Saved'):'—';
   const avg=completedRoundCount?rounds.reduce((sum,r)=>sum+r.score,0)/completedRoundCount:null;
   const best=completedRoundCount?Math.min(...rounds.map(r=>r.score)):null;
-  const savedTarget=readSavedTarget();
-  const action=$('dashboardGoalAction');
+  const savedTarget=readSavedTarget(),action=$('dashboardGoalAction');
   $('dashboardGoalProgress').style.width='0%';
   if(!savedTarget.valid){
-    $('dashboardGoalTitle').textContent='Not set';
-    $('dashboardGoalGap').textContent='—';
+    $('dashboardGoalTitle').textContent='Not set';$('dashboardGoalGap').textContent='—';
     $('dashboardGoalMessage').textContent='Choose your scoring goal in Player Profile to track your progress.';
     action.textContent='Set Your Target →';
   }else{
-    const goal=savedTarget.goal;
-    $('dashboardGoalTitle').textContent='Break '+goal;
-    action.textContent='Edit Your Target →';
-    if(avg===null){
-      $('dashboardGoalGap').textContent='—';
-      $('dashboardGoalMessage').textContent='Your first completed round will establish your starting point.';
-    }else{
+    const goal=savedTarget.goal;$('dashboardGoalTitle').textContent='Break '+goal;action.textContent='Edit Your Target →';
+    if(avg===null){$('dashboardGoalGap').textContent='—';$('dashboardGoalMessage').textContent='Your first completed round will establish your starting point.';}
+    else{
       let baseline=null;
       try{const stored=localStorage.getItem(TARGET_BASELINE_KEY);if(stored!==null&&Number.isFinite(Number(stored)))baseline=Number(stored);}catch(e){}
       if(baseline===null){baseline=avg;try{localStorage.setItem(TARGET_BASELINE_KEY,String(baseline));}catch(e){}}
-      if(avg<=goal){
-        $('dashboardGoalGap').textContent='On target';
-        $('dashboardGoalMessage').textContent='You have reached your scoring goal. Keep building consistency.';
-        $('dashboardGoalProgress').style.width='100%';
-      }else{
-        const gap=avg-goal;
-        $('dashboardGoalGap').textContent=Number.isInteger(gap)?gap.toString():gap.toFixed(1);
+      if(avg<=goal){$('dashboardGoalGap').textContent='On target';$('dashboardGoalMessage').textContent='You have reached your scoring goal. Keep building consistency.';$('dashboardGoalProgress').style.width='100%';}
+      else{
+        const gap=avg-goal;$('dashboardGoalGap').textContent=Number.isInteger(gap)?gap.toString():gap.toFixed(1);
         const progress=baseline<=goal?0:Math.max(0,Math.min(100,((baseline-avg)/(baseline-goal))*100));
         $('dashboardGoalProgress').style.width=progress.toFixed(0)+'%';
-        $('dashboardGoalMessage').textContent=progress>0?'You have completed '+progress.toFixed(0)+'% of the improvement from your starting average.':'Your progress will appear as your scoring average improves from '+baseline.toFixed(1)+'.';
+        $('dashboardGoalMessage').textContent=progress>0?'You have completed '+progress.toFixed(0)+'% of the improvement from your starting point.':'Your progress will appear as your scoring average improves from '+baseline.toFixed(1)+'.';
       }
     }
   }
