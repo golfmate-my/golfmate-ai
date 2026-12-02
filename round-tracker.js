@@ -1030,7 +1030,7 @@
   function renderRoundSummary() {
     const standings=round.players.map(p=>({p,t:playerTotals(p.id)})).sort((a,b)=>a.t.relative-b.t.relative);
     $("roundTracker").innerHTML=`
-      <h1>Round Summary</h1><div class="sub">${esc(round.course)} · ${esc(round.date)}</div>
+      <h1>Round Summary</h1><div class="sub">${esc(round.course)} · ${esc(round.date)}${round.isTestData?" · TEST DATA":""}</div>
       <div class="gm-card"><div class="section-title">Final Gross Scores</div>
         ${standings.map((x,i)=>`<div class="gm-leader"><div><strong>${i+1}. ${esc(x.p.name)}</strong><div class="gm-small">${x.t.holesPlayed} holes played</div></div><div style="text-align:right"><strong>${x.t.holesPlayed?x.t.strokes:"—"}</strong><div class="gm-small">${x.t.holesPlayed?relative(x.t.relative):"No score"}</div></div></div>`).join("")}
       </div>
@@ -1060,7 +1060,7 @@
         });
         return `${esc(p.name)}: ${holes?strokes:"—"}`;
       });
-      return `<div class="gm-agreement"><strong>${esc(r.date)}</strong><div class="gm-muted">${esc(r.course||"")} · ${esc(r.layout||"")} · ${esc(r.tee)} Tee</div><div class="gm-small">${players.join(" · ")}</div><button class="secondary gm-action" data-view-round="${i}">View Summary</button></div>`;
+      return `<div class="gm-agreement"><strong>${esc(r.date)}</strong><div class="gm-muted">${esc(r.course||"")} · ${esc(r.layout||"")} · ${esc(r.tee)} Tee${r.isTestData?" · TEST DATA":""}</div><div class="gm-small">${players.join(" · ")}</div><button class="secondary gm-action" data-view-round="${i}">View Summary</button></div>`;
     }).join("");
     box.querySelectorAll("[data-view-round]").forEach(b=>b.addEventListener("click",()=>{
       round=rounds[Number(b.dataset.viewRound)];
@@ -1072,7 +1072,7 @@
     if(!injectScreen())return;
     rounds=readStorage(STORAGE_KEY,[]);
     if(!Array.isArray(rounds))rounds=[];
-    window.GolfMateRoundTracker={courses:COURSES,buildScorecard};
+    window.GolfMateRoundTracker={courses:COURSES,buildScorecard,refreshPreviousRounds:renderPreviousRounds};
     renderSetup();
   }
 
