@@ -2096,7 +2096,8 @@ function addBatch(){
 }
 function deleteBatch(i){if(saved)return;batches.splice(i,1);update();}
 function batchTotal(list=batches){return list.reduce((n,b)=>n+(Number(b.count)||0),0);}
-function batchContactSummary(list=batches){const c={excellent:0,good:0,fat:0,thin:0,topped:0,other:0};list.forEach(b=>{const source=b.contactPercentages||b.contacts||{};Object.keys(c).forEach(k=>c[k]+=Number(source[k])||0);});const n=Object.values(c).reduce((a,v)=>a+v,0);return {counts:c,total:n,goodRate:n?Math.round((c.excellent+c.good)/n*100):null};}
+function normalizedBatchContact(b){const keys=['excellent','good','fat','thin','topped','other'];const raw=b&&b.contactPercentages?b.contactPercentages:(b&&b.contacts)||{};const total=keys.reduce((n,k)=>n+(Number(raw[k])||0),0);const out={};keys.forEach(k=>out[k]=total?(Number(raw[k])||0)*(b&&b.contactPercentages?1:100/total):0);return out;}
+function batchContactSummary(list=batches){const c={excellent:0,good:0,fat:0,thin:0,topped:0,other:0};list.forEach(b=>{const source=normalizedBatchContact(b);Object.keys(c).forEach(k=>c[k]+=Number(source[k])||0);});const n=Object.values(c).reduce((a,v)=>a+v,0);return {counts:c,total:n,goodRate:n?Math.round((c.excellent+c.good)/n*100):null};}
 function getSessionContactMetrics(session){
   const shots=Array.isArray(session&&session.shots)?session.shots:[];
   const batches=Array.isArray(session&&session.batches)?session.batches:[];
@@ -2596,12 +2597,8 @@ function buildCoachAnalysis(){
   const practiceSessions=Array.isArray(sessions)?sessions:[];
   const individualShots=practiceSessions.flatMap(session=>Array.isArray(session.shots)?session.shots:[]);
   const batchSets=practiceSessions.flatMap(session=>Array.isArray(session.batches)?session.batches:[]);
-    const legacyBalls=practiceSessions.reduce((sum,session)=>{
-    const hasShots=Array.isArray(session.shots)&&session.shots.length>0;
-    const hasBatches=Array.isArray(session.batches)&&session.batches.length>0;
-    return sum+(!hasShots&&!hasBatches?Math.max(0,Number(session.count)||0):0);
-  },0);
-  const practiceEntries=individualShots.length+batchSets.length+legacyBalls;
+    const legacySessions=practiceSessions.filter(session=>(!Array.isArray(session.shots)||!session.shots.length)&&(!Array.isArray(session.batches)||!session.batches.length)).length;
+  const practiceEntries=individualShots.length+batchSets.length+legacySessions;
   const contactCounts={excellent:0,good:0,fat:0,thin:0,topped:0,other:0};
   const clubStats={};
   const directionCounts={};
@@ -2637,20 +2634,20 @@ function buildCoachAnalysis(){
   });
   batchSets.forEach(batch=>{
     const club=String(batch.club||'Unknown');
-    const count=Math.max(0,Number(batch.count)||(batch.contactPercentages?1:0));
+    const count=1;
     const contacts=batch.contacts||{};
     ensureClub(club);
-    const source=batch.contactPercentages||contacts;
-    if(batch.contactPercentages)ensureClub(club).sets++;
+    const source=normalizedBatchContact(batch);
+    ensureClub(club).sets++;
     Object.keys(contactCounts).forEach(key=>addContact(club,key,source[key]));
     const direction=String(batch.direction||'').trim();
-    if(direction&&count){
+    if(direction){
       directionCounts[direction]=(directionCounts[direction]||0)+count;
       const stats=ensureClub(club);
       stats.directions[direction]=(stats.directions[direction]||0)+count;
     }
     const carry=Number(batch.averageCarry);
-    if(Number.isFinite(carry)&&carry>0&&count){
+    if(Number.isFinite(carry)&&carry>0){
       const stats=ensureClub(club);
       stats.carryTotal+=carry*(batch.contactPercentages?1:count);
       stats.carryBalls+=batch.contactPercentages?1:count;
@@ -2858,10 +2855,10 @@ function renderDashboard(){
   const completedRoundCount=rounds.length;
   $('dashboardRoundTotal').textContent=completedRoundCount;
   const practiceSessions=(()=>{try{const data=JSON.parse(localStorage.getItem('gm_sessions')||'[]');return Array.isArray(data)?data:[];}catch(e){return Array.isArray(sessions)?sessions:[];}})();
-  const practiceRecords=practiceSessions.reduce((n,s)=>n+(Array.isArray(s.shots)?s.shots.length:0)+(Array.isArray(s.batches)?s.batches.length:0),0);
+  const practiceRecords=practiceSessions.reduce((n,s)=>n+(Array.isArray(s.shots)?s.shots.length:0)+(Array.isArray(s.batches)?s.batches.length:0)+((!Array.isArray(s.shots)||!s.shots.length)&&(!Array.isArray(s.batches)||!s.batches.length)?1:0),0);
   $('dashboardShotTotal').textContent=practiceRecords;
   const roundRow=r=>'<div class="dashboard-mini-row"><span>'+escapeHTML(r.course)+'<small style="display:block;color:var(--muted)">'+escapeHTML(r.date||'Date not set')+'</small></span><strong>'+r.score+' shots</strong></div>';
-  const practiceRow=s=>{const n=(Array.isArray(s.shots)?s.shots.length:0)+(Array.isArray(s.batches)?s.batches.length:0);return '<div class="dashboard-mini-row"><span>Practice session<small style="display:block;color:var(--muted)">'+escapeHTML(s.date||'Date not set')+'</small></span><strong>'+n+' records</strong></div>';};
+  const practiceRow=s=>{const n=(Array.isArray(s.shots)?s.shots.length:0)+(Array.isArray(s.batches)?s.batches.length:0)||1;return '<div class="dashboard-mini-row"><span>Practice session<small style="display:block;color:var(--muted)">'+escapeHTML(s.date||'Date not set')+'</small></span><strong>'+n+' records</strong></div>';};
   const recentRounds=rounds.slice(0,3),olderRounds=rounds.slice(3);
   const sortedPractice=practiceSessions.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
   const recentPractice=sortedPractice.slice(0,3),olderPractice=sortedPractice.slice(3);
