@@ -2085,6 +2085,7 @@ function updateBatchPercentages(){const p=batchContactPercentages();const total=
 function addBatch(){
  if(saved)return;
  const percentages=batchContactPercentages(),total=Object.values(percentages).reduce((a,b)=>a+b,0);
+ if(percentages.excellent+percentages.good+percentages.fat+percentages.thin+percentages.topped===0){alert('Please estimate at least one contact percentage before adding this set.');return;}
  if(total!==100||percentages.other<0){alert('Your selected percentages cannot exceed 100%. Other is calculated automatically as the remainder.');return;}
  const carry=$('batchCarry').value===''?null:Number($('batchCarry').value);
  if(carry!==null&&(!Number.isFinite(carry)||carry<1||carry>400)){alert('Enter a valid average carry in metres.');return;}
@@ -2757,7 +2758,7 @@ function buildCoachAnalysis(){
     nextStep='Use a mid-iron for 10–15 half-to-three-quarter swings. Keep the finish balanced and note whether contact is Pure, Good, Fat or Thin. Compare the next set with your current '+goodRate.toFixed(0)+'% Pure / Good rate.';
   }else if(practiceEntries>0&&contactCount===0){
     nextTitle='Add contact quality to your next range set';
-    nextStep='You have logged '+practiceEntries+' balls, but no contact breakdown yet. For your next set, count how many were Pure, Good, Fat, Thin, Topped or Other. GolfMate can then show which strike pattern deserves attention.';
+    nextStep='You have saved '+practiceEntries+' practice records, but contact quality is not available yet. For your next set, estimate the percentage split across Pure, Good, Fat, Thin, Topped and Other. GolfMate can then identify the strike pattern to work on.';
   }else if(directionPattern&&directionTotal>=3){
     nextTitle='Check whether your shot shape is intentional';
     nextStep='Choose one target line and hit a small set while recording the shape. If the ball starts on the intended line and curves as planned, keep it; if it starts offline, record that separately as a miss rather than changing your swing immediately.';
@@ -2821,8 +2822,14 @@ function buildCoachAnalysis(){
   const roundInsights=[...strengths,...weaknesses].filter(x=>/fairway|putt|penalt|incident|double bogey|course/i.test(x.title));
   const roundPriority=weaknesses.find(x=>/penalt|incident/i.test(x.title))||weaknesses.find(x=>/fairway|putt|double bogey/i.test(x.title))||strengths.find(x=>/fairway|putt|double bogey/i.test(x.title));
   const practiceOverview=practiceEntries?practiceEntries+' practice entries analysed. Percentage sets are compared as estimates per set; individual-shot records remain separate.':'Save a practice set to unlock club-by-club contact analysis.';
-  const roundOverview=rounds.length?rounds.length+' completed rounds analysed, averaging '+average.toFixed(1)+'. Round recommendations use recorded scoring, fairways, putts and penalties.':'Complete an 18-hole round to unlock scoring and course-management analysis.';
-  return {practiceShots:practiceEntries,contactRecords:contactRecordCount,rounds:getPersonalCompletedRoundCount(),average,headline,overview,strengths,weaknesses,nextTitle,nextStep,drill,confidence,breakdown,practiceInsights,roundInsights,practiceOverview,roundOverview,roundPriority};
+  const roundOverview=rounds.length?rounds.length+' completed rounds analysed, averaging '+average.toFixed(1)+'. Recommendations use your recorded scoring, fairways, putts and penalties.':'Complete an 18-hole round to unlock scoring and course-management analysis.';
+  let roundAction={title:'Build your on-course baseline',body:'Keep recording hole scores, fairways, putts and penalties so GolfMate can identify your next course-management priority.'};
+  if(recordedPenalties>=2)roundAction={title:'Reduce avoidable penalty strokes',body:'Review the holes with penalties. On your next round, choose a wider target and prioritise a playable next shot over distance.'};
+  else if(fairwayHitRate!==null&&fairways.length>=4&&fairwayHitRate<60)roundAction={title:'Improve tee-shot accuracy',body:'You have hit '+fairwayHitRate.toFixed(0)+'% of '+fairways.length+' recorded fairways. Choose a wider landing area and use the tee club that keeps more shots in play.'};
+  else if(averagePutts!==null&&averagePutts>36)roundAction={title:'Improve putting distance control',body:'Your average is '+averagePutts.toFixed(1)+' putts per round. Practise pace from 3m, 6m and 9m, aiming to leave the next putt close.'};
+  else if(rounds.length&&bigNumberRate>=20)roundAction={title:'Reduce double bogeys or worse',body:bigNumberRate.toFixed(0)+'% of your recorded holes were double bogey or worse. After a mistake, choose the safest recovery and avoid compounding the score.'};
+  else if(rounds.length)roundAction={title:'Build scoring consistency',body:'Your current average is '+average.toFixed(1)+'. Keep tracking fairways, putts and penalties so GolfMate can spot where strokes are being lost.'};
+  return {practiceShots:practiceEntries,contactRecords:contactRecordCount,rounds:getPersonalCompletedRoundCount(),average,headline,overview,strengths,weaknesses,nextTitle,nextStep,drill,confidence,breakdown,practiceInsights,roundInsights,practiceOverview,roundOverview,roundPriority,roundAction};
 }
 function renderAICoach(){
   const a=buildCoachAnalysis();
@@ -2848,8 +2855,8 @@ function renderAICoach(){
   $('coachRoundInsights').innerHTML=a.roundInsights.length?a.roundInsights.map(x=>'<div class="coach-item"><strong>'+escapeHTML(x.title)+'</strong><p>'+escapeHTML(x.body)+'</p></div>').join(''):'<div class="coach-item"><p>Not enough completed-round data yet to identify a reliable trend.</p></div>';
   $('coachPracticeActionTitle').textContent=a.drill.title;
   $('coachPracticeAction').textContent=a.drill.how+' '+a.drill.dose+'. Goal: '+a.drill.goal+'.';
-  $('coachRoundActionTitle').textContent=a.roundPriority?a.roundPriority.title:'Build your on-course baseline';
-  $('coachRoundAction').textContent=a.roundPriority?a.roundPriority.body:(a.rounds?'Continue recording fairways, putts and penalties so GolfMate can identify your next course-management priority.':'Save a completed round with hole-by-hole scores and any available fairway, putt and penalty details.');
+  $('coachRoundActionTitle').textContent=a.roundAction.title;
+  $('coachRoundAction').textContent=a.roundAction.body;
 }
 
 function renderDashboard(){
