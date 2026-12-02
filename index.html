@@ -1475,6 +1475,83 @@ button,input,select,textarea,.dashboard-coach-link,
 .coach-footnote{font-size:10px!important;line-height:1.5!important}
 @media(max-width:380px){.coach-metrics{gap:6px}.coach-metric{padding:10px 7px}.coach-metric strong{font-size:18px}}
 
+
+/* Premium Performance System — shared visual language */
+:root{
+  --bg:#071321;
+  --panel:#101e2c;
+  --panel2:#172b38;
+  --text:#edf3f0;
+  --blue:#9bb5c5;
+  --cyan:#79b894;
+  --muted:#a5b4bf;
+  --line:rgba(166,190,190,.16);
+  --gold:#d8bd7b;
+  --good:#83bd98;
+  --danger:#d98282;
+  --input:#0b1926;
+}
+body{background:radial-gradient(ellipse at 50% -18%,rgba(46,91,75,.20),transparent 48%),var(--bg);letter-spacing:.005em}
+main{padding-top:22px;padding-bottom:calc(118px + env(safe-area-inset-bottom))}
+h1{font-size:26px;letter-spacing:-.65px;font-weight:780}
+h2{letter-spacing:-.25px}
+.sub{color:#aab9c2;line-height:1.55}
+.card,.club-card,.history-date,.last-shot,.dashboard-approved-performance,.dashboard-approved-goal,.dashboard-approved-coach{
+  border-radius:12px!important;
+  border-color:rgba(166,190,190,.17)!important;
+  box-shadow:0 10px 28px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.025)!important;
+}
+.card{background:linear-gradient(145deg,rgba(24,43,57,.98),rgba(13,27,41,.98))}
+.club-card,.history-date{background:linear-gradient(145deg,#142838,#0e1d2b)}
+.section-title{font-size:14px;letter-spacing:.015em;font-weight:800}
+label{font-size:11px;letter-spacing:.045em;font-weight:700;text-transform:uppercase;color:#aab9c2}
+input,select,textarea{border-radius:12px;border-color:rgba(166,190,190,.22);background:#0b1926}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 2px rgba(216,189,123,.13)}
+button{border-radius:12px;font-weight:750;transition:transform .16s ease,filter .16s ease,background .16s ease,border-color .16s ease}
+button:not(.secondary):not(.danger){background:linear-gradient(135deg,#8bc39b,#5f9c78);color:#071a13;box-shadow:0 5px 15px rgba(0,0,0,.18)}
+button.secondary{border-radius:12px}
+button:active:not(:disabled){transform:scale(.985)}
+.stat{border:1px solid rgba(166,190,190,.12);border-radius:12px;background:linear-gradient(145deg,#1a3040,#122332)}
+.stat strong{color:var(--gold)}
+.progress-track{background:#091722;border:1px solid rgba(166,190,190,.10)}
+.progress-fill{background:linear-gradient(90deg,#5e9a76,#a4c58e)}
+.dashboard-approved-performance,.dashboard-approved-goal,.dashboard-approved-coach{background:linear-gradient(145deg,#172f3a,#0d1d2b)}
+.dashboard-approved-section-title,.dashboard-goal-heading,.dashboard-coach-heading{letter-spacing:.075em}
+.dashboard-approved-quick button,.dashboard-action,.session-card{border-radius:12px}
+nav{
+  z-index:50;
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:5px;
+  padding:9px 10px calc(9px + env(safe-area-inset-bottom));
+  background:rgba(7,19,33,.94);
+  border-top:1px solid rgba(216,189,123,.20);
+  box-shadow:0 -12px 32px rgba(0,0,0,.28);
+  -webkit-backdrop-filter:blur(22px);
+  backdrop-filter:blur(22px);
+}
+nav button{
+  min-width:0;min-height:54px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;padding:5px 3px;
+  border:1px solid transparent;border-radius:12px;
+  background:transparent!important;box-shadow:none!important;
+  color:#91a2af;font-size:10px;font-weight:700;letter-spacing:.015em;
+}
+nav button .nav-icon{font-size:19px;line-height:1.1;color:#9aabb5;transition:transform .18s ease,color .18s ease}
+nav button.active{
+  color:#f0d79a!important;
+  border-color:rgba(216,189,123,.28)!important;
+  background:linear-gradient(145deg,rgba(35,68,59,.92),rgba(15,39,37,.96))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 4px 14px rgba(0,0,0,.18)!important;
+}
+nav button.active .nav-icon{color:#e0c47f;transform:translateY(-1px)}
+nav button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.gm-tab-enter{animation:gmTabEnter .24s ease-out both}
+@keyframes gmTabEnter{from{opacity:.35;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.gm-tab-enter{animation:none}button{transition:none}nav button .nav-icon{transition:none}}
+@media(max-width:360px){nav{gap:2px;padding-left:7px;padding-right:7px}nav button{font-size:9px}}
+
 </style>
 </head>
 <body>
@@ -1718,11 +1795,11 @@ button,input,select,textarea,.dashboard-coach-link,
 </section>
 </main>
 
-<nav>
-  <button class="active" onclick="showTab('dashboard',this)">Home</button>
-  <button onclick="showTab('practice',this)">Practice</button>
-  <button onclick="showTab('history',this)">History</button>
-  <button onclick="showTab('aiCoach',this)">AI Coach</button>
+<nav aria-label="Main navigation">
+  <button class="active" aria-current="page" onclick="showTab('dashboard',this)"><span class="nav-icon" aria-hidden="true">⌂</span><span>Home</span></button>
+  <button onclick="showTab('practice',this)"><span class="nav-icon" aria-hidden="true">◉</span><span>Practice</span></button>
+  <button onclick="showTab('history',this)"><span class="nav-icon" aria-hidden="true">▤</span><span>History</span></button>
+  <button onclick="showTab('aiCoach',this)"><span class="nav-icon" aria-hidden="true">✧</span><span>AI Coach</span></button>
 </nav>
 
 <script src="round-tracker.js"></script>
@@ -2428,18 +2505,31 @@ function showTab(tab,button){
   ['dashboard','practice','history','sessionDetail','profile','roundTracker','aiCoach'].forEach(id=>{
     const section=$(id);
     if(section){
-      section.classList.toggle('hidden',id!==tab);
-      section.classList.toggle('gm-active-view',id===tab);
+      const isActive=id===tab;
+      section.classList.toggle('hidden',!isActive);
+      section.classList.toggle('gm-active-view',isActive);
+      if(isActive){
+        section.classList.remove('gm-tab-enter');
+        void section.offsetWidth;
+        section.classList.add('gm-tab-enter');
+      }else{
+        section.classList.remove('gm-tab-enter');
+      }
     }
   });
-  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
-  const active=button||[...document.querySelectorAll('nav button')].find(b=>b.textContent.trim()===(tab==='dashboard'?'Home':tab==='practice'?'Practice':tab==='history'?'History':tab==='roundTracker'?'Round':tab==='aiCoach'?'AI Coach':'Profile'));
-  if(active)active.classList.add('active');
+  const navButtons=[...document.querySelectorAll('nav button')];
+  navButtons.forEach(b=>{
+    b.classList.remove('active');
+    b.removeAttribute('aria-current');
+  });
+  const labels={dashboard:'Home',practice:'Practice',history:'History',roundTracker:'Round',aiCoach:'AI Coach',profile:'Profile'};
+  const active=button||navButtons.find(b=>b.textContent.trim()===labels[tab]);
+  if(active){active.classList.add('active');active.setAttribute('aria-current','page');}
   if(tab==='history')renderSessions();
   if(tab==='dashboard')renderDashboard();
   if(tab==='aiCoach')renderAICoach();
   if(tab==='profile')renderPlayerProfile();
-  window.scrollTo(0,0);
+  window.scrollTo({top:0,behavior:'instant'});
 }
 
 $('savePlayerProfile').addEventListener('click',savePlayerProfile);
