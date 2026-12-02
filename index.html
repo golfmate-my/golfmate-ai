@@ -1521,7 +1521,7 @@ button:active:not(:disabled){transform:scale(.985)}
 nav{
   z-index:50;
   display:grid;
-  grid-template-columns:repeat(5,minmax(0,1fr));
+  grid-template-columns:repeat(4,minmax(0,1fr));
   gap:5px;
   padding:9px 10px calc(9px + env(safe-area-inset-bottom));
   background:rgba(7,19,33,.94);
@@ -1588,6 +1588,38 @@ nav button:active:not(:disabled){transform:scale(.96)}
 @keyframes gmPremiumTabEnter{from{opacity:0;transform:translateY(11px);filter:blur(2px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
 @media(prefers-reduced-motion:reduce){.gm-tab-enter{animation:none}nav button,nav button::before,nav button .nav-icon{transition:none}}
 
+
+/* AI Coach: focused summary first, supporting detail on demand */
+.dashboard-approved-coach{cursor:pointer;position:relative;transition:transform .18s ease,border-color .18s ease}
+.dashboard-approved-coach:active{transform:scale(.985)}
+.dashboard-approved-coach:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.coach-card-arrow{float:right;font-size:15px;color:#f0d18b}
+.dashboard-coach-open{display:inline-flex;gap:7px;align-items:center;margin-top:10px;color:#f0d18b;font-size:9px;font-weight:850;letter-spacing:1px}
+.ai-coach-clean{padding-bottom:12px}
+.coach-back{padding:8px 0;margin:0 0 16px;background:transparent!important;color:var(--muted)!important;box-shadow:none!important;font-size:12px}
+.coach-page-heading h1{margin:5px 0 4px}
+.coach-page-heading>p{margin:0;color:var(--muted);font-size:13px}
+.coach-data-line{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:14px 0;margin:8px 0 12px;border-bottom:1px solid var(--line);color:var(--muted);font-size:11px}
+.coach-data-line strong{color:var(--text);font-size:13px}
+.coach-data-line i{width:3px;height:3px;border-radius:50%;background:var(--gold)}
+.ai-coach-clean .coach-panel{margin:0 0 12px;padding:17px;border-radius:12px}
+.ai-coach-clean .coach-panel h2{font-size:18px;line-height:1.3;margin:0 0 8px}
+.ai-coach-clean .coach-panel .coach-highlight{font-size:12px;line-height:1.5}
+.ai-coach-clean .coach-priority{border-color:rgba(216,189,123,.35);background:linear-gradient(135deg,rgba(216,189,123,.09),var(--panel) 72%)}
+.ai-coach-clean .coach-next{margin-top:0}
+.coach-brief-list .coach-item{padding-top:9px;margin-top:9px}
+.coach-brief-list .coach-item p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.coach-more{border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.coach-more summary{display:flex;justify-content:space-between;align-items:center;padding:15px;font-size:13px;font-weight:750;cursor:pointer;list-style:none}
+.coach-more summary::-webkit-details-marker{display:none}
+.coach-more[open] summary{border-bottom:1px solid var(--line)}
+.coach-more-content{padding:15px}
+.coach-more-gap{margin-top:18px}
+.coach-more-content .coach-list{gap:8px}
+.coach-more-content .coach-item p{line-height:1.45}
+.coach-footnote{font-size:10px!important;line-height:1.5!important}
+@media(max-width:380px){.ai-coach-clean .coach-panel{padding:14px}.ai-coach-clean .coach-panel h2{font-size:16px}}
+
 </style>
 </head>
 <body>
@@ -1624,12 +1656,12 @@ nav button:active:not(:disabled){transform:scale(.96)}
     </div>
   </div>
 
-  <div class="dashboard-approved-coach">
+  <div class="dashboard-approved-coach" role="button" tabindex="0" aria-label="Open AI Coach" onclick="showTab('aiCoach')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showTab('aiCoach')}">
     <div class="dashboard-coach-symbol" aria-hidden="true">✧</div>
     <div class="dashboard-coach-content">
-      <div class="dashboard-coach-heading">AI Coach</div>
-      <div class="dashboard-coach-copy" id="dashboardInsight">Your personal golf insights will appear as you record rounds.</div>
-      <button type="button" class="dashboard-coach-link" onclick="openDashboardDestination('AI Coach')">View Coach <span>→</span></button>
+      <div class="dashboard-coach-heading">AI Coach <span class="coach-card-arrow">↗</span></div>
+      <div class="dashboard-coach-copy" id="dashboardInsight">Your personal coaching focus.</div>
+      <div class="dashboard-coach-open">VIEW YOUR COACHING <span>→</span></div>
     </div>
   </div>
 
@@ -1796,38 +1828,30 @@ nav button:active:not(:disabled){transform:scale(.96)}
   </div>
 </section>
 
-<section id="aiCoach" class="hidden">
-  <h1>AI Coach</h1>
-  <div class="coach-intro">Your personal golf performance analyst. GolfMate looks at your practice and completed rounds to help you decide what to work on next.</div>
-  <div class="coach-metrics">
-    <div class="coach-metric"><strong id="coachPracticeShots">0</strong><span>Practice shots analysed</span></div>
-    <div class="coach-metric"><strong id="coachRounds">0</strong><span>Completed rounds</span></div>
-    <div class="coach-metric"><strong id="coachAverage">—</strong><span>Average score</span></div>
-  </div>
-  <div class="coach-panel">
-    <div class="coach-label">Performance overview</div>
+<section id="aiCoach" class="hidden ai-coach-clean">
+  <button type="button" class="coach-back" onclick="showTab('dashboard')">← Home</button>
+  <div class="coach-page-heading"><div class="coach-label">GOLFMATE PERFORMANCE</div><h1>AI Coach</h1><p>Your next best step to play better.</p></div>
+  <div class="coach-data-line"><span><strong id="coachPracticeShots">0</strong> practice shots</span><i></i><span><strong id="coachRounds">0</strong> rounds</span><i></i><span>Avg <strong id="coachAverage">—</strong></span></div>
+  <div class="coach-panel coach-priority">
+    <div class="coach-label">YOUR MAIN FOCUS</div>
     <h2 id="coachHeadline">Your coaching insights will build as you record data.</h2>
     <p class="coach-highlight" id="coachOverview">Record practice shots and completed rounds to start building your performance picture.</p>
-  </div>
-  <div class="coach-panel">
-    <div class="coach-label">What is going well</div>
-    <h2>Strengths</h2>
-    <div class="coach-list" id="coachStrengths"><p>Strengths will appear when there is enough recorded data.</p></div>
-  </div>
-  <div class="coach-panel">
-    <div class="coach-label">Where you can improve</div>
-    <h2>Areas to work on</h2>
-    <div class="coach-list" id="coachWeaknesses"><p>GolfMate will look for repeat patterns rather than judge individual shots.</p></div>
+    <div class="coach-brief-list" id="coachWeaknesses"></div>
   </div>
   <div class="coach-panel coach-next">
-    <div class="coach-label">Your next step</div>
+    <div class="coach-label">ONE ACTION TO TAKE</div>
     <h2 id="coachNextTitle">Build a useful baseline</h2>
     <p class="coach-highlight" id="coachNextStep">Your next practice recommendation will appear here.</p>
   </div>
-  <div class="coach-panel">
-    <div class="coach-label">About your analysis</div>
-    <p class="coach-footnote" id="coachConfidence">Insights are based only on information you have recorded. Optional or missing statistics are not treated as confirmed results. More rounds and practice sessions will make the analysis more useful.</p>
-  </div>
+  <details class="coach-more">
+    <summary>More insights <span>＋</span></summary>
+    <div class="coach-more-content">
+      <div class="coach-label">WHAT'S GOING WELL</div>
+      <div class="coach-list" id="coachStrengths"><p>Strengths will appear when there is enough recorded data.</p></div>
+      <div class="coach-label coach-more-gap">ANALYSIS NOTES</div>
+      <p class="coach-footnote" id="coachConfidence">Insights are based only on information you have recorded.</p>
+    </div>
+  </details>
 </section>
 </main>
 
@@ -1836,7 +1860,6 @@ nav button:active:not(:disabled){transform:scale(.96)}
   <button onclick="showTab('practice',this)"><span class="nav-icon" aria-hidden="true">◉</span><span>Practice</span></button>
   <button onclick="showTab('roundTracker',this)"><span class="nav-icon" aria-hidden="true">⛳</span><span>Round</span></button>
   <button onclick="showTab('history',this)"><span class="nav-icon" aria-hidden="true">▤</span><span>History</span></button>
-  <button onclick="showTab('aiCoach',this)"><span class="nav-icon" aria-hidden="true">✧</span><span>AI Coach</span></button>
 </nav>
 
 <script src="round-tracker.js"></script>
@@ -2508,8 +2531,8 @@ function renderDashboard(){
     }
   }
   const coach=buildCoachAnalysis();
-  if(rounds.length)$('dashboardInsight').textContent='Your average is '+avg.toFixed(1)+'. '+coach.nextStep;
-  else $('dashboardInsight').textContent=coach.overview;
+  if(coach.weaknesses.length&&coach.weaknesses[0].title!=='No confirmed priority yet')$('dashboardInsight').textContent='Your current focus: '+coach.weaknesses[0].title+'.';
+  else $('dashboardInsight').textContent=coach.nextTitle+'.';
 }
 function openDashboardDestination(label){
   const button=[...document.querySelectorAll('nav button')].find(b=>b.textContent.trim()===label);
@@ -2559,7 +2582,7 @@ function showTab(tab,button){
     b.classList.remove('active');
     b.removeAttribute('aria-current');
   });
-  const labels={dashboard:'Home',practice:'Practice',history:'History',roundTracker:'Round',aiCoach:'AI Coach',profile:'Profile'};
+  const labels={dashboard:'Home',practice:'Practice',history:'History',roundTracker:'Round',aiCoach:'Home',profile:'Profile'};
   const active=button||navButtons.find(b=>b.textContent.trim()===labels[tab]);
   if(active){active.classList.add('active');active.setAttribute('aria-current','page');}
   if(tab==='history')renderSessions();
