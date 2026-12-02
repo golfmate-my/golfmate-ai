@@ -2823,11 +2823,8 @@ function renderAICoach(){
   $('coachContactRecords').textContent=a.contactRecords;
   $('coachRounds').textContent=a.rounds;
   $('coachAverage').textContent=a.average===null?'—':a.average.toFixed(1);
-  $('coachHeadline').textContent=a.headline;
-  $('coachOverview').textContent=a.overview;
   $('coachPracticeBreakdown').innerHTML=a.breakdown;
   $('coachStrengths').innerHTML=a.strengths.map(x=>'<div class="coach-item"><strong>'+escapeHTML(x.title)+'</strong><p>'+escapeHTML(x.body)+'</p></div>').join('');
-  $('coachWeaknesses').innerHTML=a.weaknesses.map(x=>'<div class="coach-item"><strong>'+escapeHTML(x.title)+'</strong><p>'+escapeHTML(x.body)+'</p></div>').join('');
   $('coachNextTitle').textContent=a.nextTitle;
   $('coachNextStep').textContent=a.nextStep;
   $('coachDrillTitle').textContent=a.drill.title;
