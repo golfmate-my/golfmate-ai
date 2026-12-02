@@ -489,6 +489,20 @@
       #roundTracker .gm-stats summary{cursor:pointer;font-weight:700;padding:5px 0}
       #roundTracker .gm-provisional{border-left:3px solid var(--gold);padding:7px 10px;margin-top:10px}
       @media(max-width:420px){#roundTracker .gm-grid{grid-template-columns:1fr}#roundTracker .gm-hole-stats{gap:16px}#roundTracker .gm-card{padding:13px;border-radius:14px}}
+      /* Global shape standard: rounded rectangles across Round Tracker too */
+      #roundTracker .gm-card,
+      #roundTracker .gm-player,
+      #roundTracker .gm-agreement,
+      #roundTracker .gm-hole-hero,
+      #roundTracker .gm-score-grid button,
+      #roundTracker .gm-hole-nav button,
+      #roundTracker button,
+      #roundTracker input,
+      #roundTracker select,
+      #roundTracker textarea,
+      #roundTracker .gm-now{
+        border-radius:12px!important;
+      }
     `;
     document.head.appendChild(s);
   }
