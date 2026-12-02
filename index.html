@@ -1798,7 +1798,7 @@ nav button:active:not(:disabled){transform:scale(.96)}
     <div class="dashboard-approved-section-title"><span class="dashboard-bars">▮▮▮</span> YOUR GAME</div>
     <div class="dashboard-approved-stats dashboard-game-stats">
       <details class="dashboard-game-stat"><summary><strong id="dashboardRoundTotal">0</strong><span>Courses</span><small>completed rounds</small><b>View scores ↓</b></summary><div class="dashboard-game-detail" id="dashboardCourseScores"></div></details>
-      <details class="dashboard-game-stat"><summary><strong id="dashboardShotTotal">0</strong><span>Shots</span><small>practice records</small><b>View details ↓</b></summary><div class="dashboard-game-detail" id="dashboardShotDetails"></div></details>
+      <details class="dashboard-game-stat"><summary><strong id="dashboardShotTotal">0</strong><span>Practice</span><small>saved records</small><b>View details ↓</b></summary><div class="dashboard-game-detail" id="dashboardShotDetails"></div></details>
     </div>
     <div class="dashboard-approved-note" id="dashboardRoundCount">Your course and practice records will appear here.</div>
   </div>
@@ -2495,7 +2495,7 @@ function exportCSV(){
     });
     (Array.isArray(session.batches)?session.batches:[]).forEach(batch=>{
       rows.push([session.isTestData?'TEST - Practice Batch':'Practice Batch',session.date||'',session.duration||'',total,average,goodContact,batch.club||'',batch.averageCarry==null?'':batch.averageCarry,'',batch.direction||'',batch.notes||'',batch.time||'']);
-      const c=batch.contactPercentages||batch.contacts||{};Object.entries(c).forEach(([quality,value])=>{if(Number(value)>0)rows.push([session.isTestData?'TEST - Contact Percentage':'Contact Percentage',session.date||'',session.duration||'',total,average,goodContact,batch.club||'',batch.averageCarry==null?'':batch.averageCarry,quality,Number(value)+(batch.contactPercentages?'%':''),'',batch.time||'']);});
+      const c=batch.contactPercentages||batch.contacts||{};Object.entries(c).forEach(([quality,value])=>{if(Number(value)>0)rows.push([session.isTestData?'TEST - Contact Percentage':'Contact Percentage',session.date||'',session.duration||'',total,average,goodContact,batch.club||'',batch.averageCarry==null?'':batch.averageCarry,quality+' '+Number(value)+(batch.contactPercentages?'%':' shots'),'','',batch.time||'']);});
     });
   });
 
@@ -2654,7 +2654,7 @@ function buildCoachAnalysis(){
     }
   });
   const contactCount=Object.values(contactCounts).reduce((sum,n)=>sum+n,0);
-  const contactRecordCount=individualShots.filter(shot=>normalizeContact(shot.contact)).length+batchSets.reduce((sum,b)=>sum+(b.contactPercentages?1:Object.values(b.contacts||{}).reduce((n,v)=>n+(Number(v)||0),0)),0);
+  const contactRecordCount=individualShots.filter(shot=>normalizeContact(shot.contact)).length+batchSets.filter(b=>Object.values(normalizedBatchContact(b)).some(v=>v>0)).length;
   const goodShots=contactCounts.excellent+contactCounts.good;
   const goodRate=contactCount?goodShots/contactCount*100:null;
   const weakContacts=Object.entries(contactCounts).filter(([key,n])=>!['excellent','good'].includes(key)&&n>0).sort((a,b)=>b[1]-a[1]);
