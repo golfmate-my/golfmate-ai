@@ -1998,11 +1998,11 @@ nav button:active:not(:disabled){transform:scale(.96)}
 </section>
 </main>
 
-<nav aria-label="Main navigation">
-  <button class="active" aria-current="page" onclick="showTab('dashboard',this)"><span class="nav-icon" aria-hidden="true">⌂</span><span>Home</span></button>
-  <button onclick="showTab('practice',this)"><span class="nav-icon" aria-hidden="true">◉</span><span>Practice</span></button>
-  <button onclick="showTab('roundTracker',this)"><span class="nav-icon" aria-hidden="true">⛳</span><span>Round</span></button>
-  <button onclick="showTab('history',this)"><span class="nav-icon" aria-hidden="true">▤</span><span>History</span></button>
+<nav id="mainNavigation" aria-label="Main navigation">
+  <button data-nav-tab="dashboard" class="active" aria-current="page" onclick="showTab('dashboard',this)"><span class="nav-icon" aria-hidden="true">⌂</span><span>Home</span></button>
+  <button data-nav-tab="practice" onclick="showTab('practice',this)"><span class="nav-icon" aria-hidden="true">◉</span><span>Practice</span></button>
+  <button data-nav-tab="roundTracker" onclick="showTab('roundTracker',this)"><span class="nav-icon" aria-hidden="true">⛳</span><span>Round</span></button>
+  <button data-nav-tab="history" onclick="showTab('history',this)"><span class="nav-icon" aria-hidden="true">▤</span><span>History</span></button>
 </nav>
 
 <script src="round-tracker.js"></script>
@@ -2841,9 +2841,10 @@ function renderDashboard(){
   if(coach.weaknesses.length&&coach.weaknesses[0].title!=='No confirmed priority yet')$('dashboardInsight').textContent='Your current focus: '+coach.weaknesses[0].title+'.';
   else $('dashboardInsight').textContent=coach.nextTitle+'.';
 }
-function openDashboardDestination(label){
-  const button=[...document.querySelectorAll('nav button')].find(b=>b.textContent.trim()===label);
-  if(button)button.click();
+function openDashboardDestination(destination){
+  const allowed={Round:'roundTracker',Practice:'practice',History:'history'};
+  const tab=allowed[destination];
+  if(tab)showTab(tab);
 }
 function savePersonalTarget(){
   const choice=$('personalTarget').value,status=$('targetSaveStatus');
@@ -2884,13 +2885,21 @@ function showTab(tab,button){
       }
     }
   });
-  const navButtons=[...document.querySelectorAll('nav button')];
+  const nav=document.getElementById('mainNavigation');
+  if(nav){
+    const seen=new Set();
+    nav.querySelectorAll('button').forEach(b=>{
+      const key=b.dataset.navTab||'';
+      if(seen.has(key)){b.remove();return;}
+      seen.add(key);
+    });
+  }
+  const navButtons=[...(nav?nav.querySelectorAll('button'):[])];
   navButtons.forEach(b=>{
     b.classList.remove('active');
     b.removeAttribute('aria-current');
   });
-  const labels={dashboard:'Home',practice:'Practice',history:'History',roundTracker:'Round',aiCoach:'Home',profile:'Profile'};
-  const active=button||navButtons.find(b=>b.textContent.trim()===labels[tab]);
+  const active=button||navButtons.find(b=>b.dataset.navTab===tab)||navButtons.find(b=>b.dataset.navTab===(tab==='aiCoach'?'dashboard':tab==='profile'?'dashboard':tab));
   if(active){active.classList.add('active');active.setAttribute('aria-current','page');}
   if(tab==='history')renderSessions();
   if(tab==='dashboard')renderDashboard();
