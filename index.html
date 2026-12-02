@@ -322,6 +322,21 @@ nav button.active{color:var(--good)}
 .session-card-rate{color:var(--good);font-weight:700}
 .session-chevron{color:var(--blue);font-size:24px;line-height:1;flex:0 0 auto}
 .export-button{margin:0 0 16px}
+
+.history-section-heading{font-size:10px;letter-spacing:1.1px;font-weight:850;color:var(--muted);margin:18px 2px 10px}
+.history-all-details{margin-top:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden}
+.history-all-details>summary{list-style:none;cursor:pointer;padding:15px;font-size:13px;font-weight:750;display:flex;justify-content:space-between;align-items:center}
+.history-all-details>summary::-webkit-details-marker{display:none}
+.history-all-details[open]>summary{border-bottom:1px solid var(--line)}
+.history-all-details #sessions{padding:12px}
+.dashboard-mini-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
+.dashboard-mini-row:last-child{border-bottom:0}
+.dashboard-mini-row span{min-width:0;overflow-wrap:anywhere}
+.dashboard-mini-row small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+.dashboard-mini-row strong{white-space:nowrap;font-size:13px}
+.dashboard-view-more{width:100%;margin-top:8px;padding:10px;background:transparent!important;color:var(--good)!important;border:1px solid var(--line)!important;box-shadow:none!important;font-size:12px}
+.dashboard-game-detail{padding:4px 12px 0}
+
 .back-button{margin:0 0 16px}
 .confirmation{color:var(--good);font-size:13px;font-weight:700;margin-top:12px}
 .saved-actions{display:flex;gap:10px;flex-wrap:wrap}
@@ -1962,7 +1977,12 @@ nav button:active:not(:disabled){transform:scale(.96)}
   <h1>Practice History</h1>
   <div class="sub">Your saved range sessions.</div>
   <button class="secondary full export-button" onclick="exportCSV()">Export CSV</button>
-  <div id="sessions" class="session-list"></div>
+  <div class="history-section-heading">RECENT PRACTICE</div>
+  <div id="recentPracticeSessions" class="session-list"></div>
+  <details class="history-all-details">
+    <summary>View all practice history <span>＋</span></summary>
+    <div id="sessions" class="session-list"></div>
+  </details>
 </section>
 
 <section id="sessionDetail" class="hidden">
@@ -2327,6 +2347,21 @@ function sessionDateValue(session){
 }
 
 function renderSessions(){
+  const recentBox=$('recentPracticeSessions');
+  if(recentBox){
+    const recent=sessions.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).slice(0,3);
+    recentBox.innerHTML=recent.length?recent.map(session=>{
+      const hasShots=Array.isArray(session.shots)&&session.shots.length>0;
+      const hasBatches=Array.isArray(session.batches)&&session.batches.length>0;
+      const records=(hasShots?session.shots.length:0)+(hasBatches?session.batches.length:0);
+      const count=Number(session.count)||records;
+      const average=session.average==null?'—':escapeHTML(session.average)+'m';
+      const contact=getSessionContactMetrics(session);
+      const contactLabel=contact.total?contact.rate+'%':'Not recorded';
+      const index=sessions.indexOf(session);
+      return '<button class="session-card" onclick="openSession('+index+')"><span class="session-card-main"><span class="session-card-title">'+(session.isTestData?'SAMPLE TEST SESSION':'Practice Session')+'</span><span class="session-card-meta"><span>'+count+' '+(session.countMode==='practice-records'?'records':'shots')+'</span><span>'+escapeHTML(session.date||'Date not set')+'</span><span>Avg carry: '+average+'</span><span class="session-card-rate">'+contactLabel+' good contact</span></span></span><span class="session-chevron">›</span></button>';
+    }).join(''):'<div class="card empty">No saved practice sessions yet.</div>';
+  }
   const groups=new Map();
   sessions.forEach((session,index)=>{
     const date=sessionDateValue(session)||'Undated';
@@ -2905,8 +2940,12 @@ function renderDashboard(){
   const formatDate=value=>value?String(value):'Date not set';
   if(roundList)roundList.innerHTML=recentRounds.length?recentRounds.map(r=>'<div class="dashboard-mini-row"><span>'+escapeHTML(r.course||'Golf round')+'<small>'+escapeHTML(formatDate(r.date))+'</small></span><strong>'+(Number.isFinite(Number(r.score))?escapeHTML(String(r.score))+' strokes':'—')+'</strong></div>').join(''):'<div class="dashboard-empty">No completed rounds yet.</div>';
   if(practiceList)practiceList.innerHTML=recentPractice.length?recentPractice.map(p=>{
-    const swings=Number.isFinite(Number(p.count))&&Number(p.count)>0?Number(p.count):(Array.isArray(p.shots)?p.shots.length:0)+(Array.isArray(p.batches)?p.batches.reduce((n,b)=>n+(Number(b.count)||0),0):0);
-    return '<div class="dashboard-mini-row"><span>Practice session<small>'+escapeHTML(formatDate(p.date))+'</small></span><strong>'+swings.toLocaleString()+' swings</strong></div>';
+    const shotCount=Array.isArray(p.shots)?p.shots.length:0;
+    const setCount=Array.isArray(p.batches)?p.batches.length:0;
+    const parts=[];
+    if(shotCount)parts.push(shotCount+' shots logged');
+    if(setCount)parts.push(setCount+' sets recorded');
+    return '<div class="dashboard-mini-row"><span>Practice session<small>'+escapeHTML(formatDate(p.date))+'</small></span><strong>'+(parts.length?parts.join(' · '):'Saved')+'</strong></div>';
   }).join(''):'<div class="dashboard-empty">No saved practice yet.</div>';
   const lastRound=sortedRounds[0],lastPractice=sortedPractice[0];
   $('dashboardLastGameDate').textContent=lastRound?(lastRound.course+' · '+(lastRound.date||'Date not set')):'No completed games yet';
