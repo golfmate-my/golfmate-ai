@@ -2415,7 +2415,7 @@ function exportCSV(){
   }
 
   const rows=[
-    ['Record Type','Session Date','Duration (minutes)','Total Shots','Average Carry (metres)','Good Contact (%)','Club','Carry (metres)','Contact Quality','Direction','Notes','Shot Time']
+    ['Record Type','Session Date','Duration (minutes)','Practice Records / Shots','Average Carry (metres)','Good Contact (%)','Club','Carry (metres)','Contact Quality','Direction','Notes','Shot Time']
   ];
 
   sessions.forEach(session=>{
@@ -2814,6 +2814,7 @@ function buildCoachAnalysis(){
   }else if(rounds.length>0&&practiceEntries===0){
     nextTitle=recordedPenalties>=2?'Reduce avoidable penalty strokes':averagePutts!==null&&averagePutts>36?'Improve putting distance control':'Build a more consistent round';
     nextStep=recordedPenalties>=2?'Your completed rounds contain '+recordedPenalties+' recorded penalty strokes. Review those holes and choose safer targets and simpler recovery shots.':averagePutts!==null&&averagePutts>36?'Your rounds average '+average.toFixed(1)+' and '+averagePutts.toFixed(1)+' putts per complete putting round. Practise pace control from 3m, 6m and 9m.':'Your completed rounds average '+average.toFixed(1)+'. Keep recording fairways, putts and penalties so the coach can identify a reliable scoring priority.';
+    drill={title:recordedPenalties>=2?'Safer target selection':averagePutts!==null&&averagePutts>36?'Putting pace control':'On-course decision making',how:recordedPenalties>=2?'Before each tee shot, identify the widest safe landing area and choose a club that keeps the next shot playable.':averagePutts!==null&&averagePutts>36?'Practise pace from 3m, 6m and 9m, aiming to leave the next putt close.':'On each hole, choose a target that avoids unnecessary trouble and plan the next shot before committing.',dose:'Use this focus in your next round',goal:'Track whether it reduces costly mistakes'};
   }
   return {practiceShots:practiceEntries,contactRecords:contactRecordCount,rounds:getPersonalCompletedRoundCount(),average,headline,overview,strengths,weaknesses,nextTitle,nextStep,drill,confidence,breakdown,practiceInsights,roundInsights,practiceOverview,roundOverview,roundPriority,roundAction};
 }
