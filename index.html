@@ -2335,7 +2335,7 @@ function renderSessions(){
       const distances=hasShots?session.shots.map(s=>Number(s.carry)||Number(s.batchAverageCarry)||0).filter(v=>v>0):[];
       const batchDistances=hasBatches?session.batches.filter(b=>Number(b.averageCarry)>0):[];const weightedN=batchDistances.reduce((n,b)=>n+Number(b.count),0);const weightedSum=batchDistances.reduce((n,b)=>n+Number(b.averageCarry)*Number(b.count),0);
       const average=(distances.length+weightedN)?Math.round((distances.reduce((sum,value)=>sum+value,0)+weightedSum)/(distances.length+weightedN)):(session.average==null?'—':session.average);
-      const contactMetrics=getSessionContactMetrics(session);const contactLabel=contactMetrics.total?contactMetrics.rate+'% good contact':'Not recorded';
+      const contactMetrics=getSessionContactMetrics(session);const contactLabel=contactMetrics.total?contactMetrics.rate+'%':'Not recorded';
       return `
         <button class="session-card" onclick="openSession(${index})">
           <span class="session-card-main">
