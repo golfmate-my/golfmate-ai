@@ -2085,6 +2085,7 @@ function updateBatchPercentages(){const p=batchContactPercentages();const total=
 function addBatch(){
  if(saved)return;
  const percentages=batchContactPercentages(),total=Object.values(percentages).reduce((a,b)=>a+b,0);
+ if(percentages.excellent+percentages.good+percentages.fat+percentages.thin+percentages.topped===0){alert('Please estimate at least one contact percentage before adding this set.');return;}
  if(total!==100||percentages.other<0){alert('Your selected percentages cannot exceed 100%. Other is calculated automatically as the remainder.');return;}
  const carry=$('batchCarry').value===''?null:Number($('batchCarry').value);
  if(carry!==null&&(!Number.isFinite(carry)||carry<1||carry>400)){alert('Enter a valid average carry in metres.');return;}
@@ -2267,6 +2268,7 @@ function saveSession(){
     date:$('practiceDate').value,
     duration:$('duration').value,
     count:copy.length+batchCopy.length,
+    countMode:'practice-records',
     average:(distances.length+batchCarryN)?Math.round((distances.reduce((a,b)=>a+b,0)+batchCarrySum)/(distances.length+batchCarryN)):null,
     batches:batchCopy,
     fat:copy.filter(s=>normalizeContact(s.contact)==='fat').length+batchCopy.reduce((n,b)=>n+(Number((b.contactPercentages||b.contacts||{}).fat)||0),0),
@@ -2321,10 +2323,7 @@ function renderSessions(){
     const dayShots=entries.flatMap(({session})=>Array.isArray(session.shots)?session.shots:[]);
     const dayBatches=entries.flatMap(({session})=>Array.isArray(session.batches)?session.batches:[]);
     const dailyMetrics=contactBreakdown(dayShots);
-    const totalShots=entries.reduce((sum,{session})=>{
-      const shotCount=Array.isArray(session.shots)?session.shots.length:0;
-      const recordedCount=Number(session.count); return sum+(Number.isFinite(recordedCount)&&recordedCount>0?recordedCount:shotCount);
-    },0);
+    const totalShots=entries.reduce((sum,{session})=>sum+(session.countMode==='practice-records'?(Number(session.count)||0):(Number(session.count)||((Array.isArray(session.shots)?session.shots.length:0)))),0);
     const totalDuration=entries.reduce((sum,{session})=>sum+(Number(session.duration)||0),0);
     const legacyEntries=entries.filter(({session})=>!Array.isArray(session.shots)||session.shots.length===0);
     const batchMetrics=batchContactSummary(dayBatches);
@@ -2460,7 +2459,7 @@ function exportCSV(){
     const average=(distances.length+batchCarryN)?Math.round((distances.reduce((sum,value)=>sum+value,0)+batchCarrySum)/(distances.length+batchCarryN)):(session.average==null?'':session.average);
     const contactMetrics=getSessionContactMetrics(session);
     const goodContact=contactMetrics.total?contactMetrics.rate:'Not recorded';
-    const total=Number(session.count)||(sessionShots.length+exportBatches.reduce((n,b)=>n+(Number(b.count)||0),0));
+    const total=Number(session.count)||(sessionShots.length+exportBatches.length);
 
     rows.push([
       session.isTestData?'TEST - Session Summary':'Session Summary',
@@ -2706,17 +2705,17 @@ function buildCoachAnalysis(){
   const strengths=[];
   const weaknesses=[];
   if(goodRate!==null){
-    const level=practiceEntries<2?'early signal':practiceEntries<5?'developing pattern':'established sample';
+    const level=contactRecordCount<2?'early signal':contactRecordCount<5?'developing pattern':'established sample';
     if(goodRate>=70)strengths.push({title:'Good contact is leading',body:goodRate.toFixed(0)+'% Pure / Good in your combined practice contact profile ('+level+'). Check whether the pattern holds across more sessions.'});
     else if(goodRate>=55)strengths.push({title:'A workable contact base',body:goodRate.toFixed(0)+'% Pure / Good across your recorded practice sets and individual shots. Focus on improving the remaining contact categories.'});
-    else weaknesses.push({title:'Contact quality needs attention',body:goodRate.toFixed(0)+'% Pure / Good across your recorded practice data. The most common issue is '+(weakContacts[0]?weakContacts[0][0]+' ('+weakContacts[0][1]+' percentage points)':'not yet clear')+'. '+(practiceEntries<3?'Treat this as an early signal, not a firm conclusion.':'This is a useful practice priority to monitor.')});
+    else weaknesses.push({title:'Contact quality needs attention',body:goodRate.toFixed(0)+'% Pure / Good across your recorded practice data. The most common issue is '+(weakContacts[0]?weakContacts[0][0]+' ('+weakContacts[0][1]+' percentage points)':'not yet clear')+'. '+(contactRecordCount<3?'Treat this as an early signal, not a firm conclusion.':'This is a useful practice priority to monitor.')});
   }
   if(clubRows.some(v=>v.total>0)){
     clubRows.filter(v=>v.total>0).sort((a,b)=>b.total-a.total).forEach(item=>{
       const weakest=Object.entries(item.counts).filter(([key,n])=>!['excellent','good'].includes(key)&&n>0).sort((a,b)=>b[1]-a[1])[0];
       if(item.sets>=2||(!item.sets&&item.total>=3)){
         const detail=item.rate.toFixed(0)+'% Pure / Good'+(item.sets?' across '+item.sets+' percentage-based sets':' across '+item.total+' recorded shots')+(weakest?'; most common issue: '+weakest[0]+' ('+weakest[1]+' percentage points)':'')+'.';
-        if(item.rate<60)weaknesses.push({title:item.club+' contact pattern',body:detail+(item.total<8?' Early sample—log another set before making a swing change.':' Use this club as a focused practice priority.')});
+        if(item.rate<60)weaknesses.push({title:item.club+' contact pattern',body:detail+(item.sets<3?' Early sample—log another set before making a swing change.':' Use this club as a focused practice priority.')});
         else strengths.push({title:item.club+' contact',body:detail});
       }else{
         strengths.push({title:item.club+' — first reading',body:'First set recorded. '+(item.rate===null?'No contact breakdown available yet.':'Pure / Good estimate: '+item.rate.toFixed(0)+'%.')+' Record another set to confirm this early reading.'});
@@ -2753,13 +2752,13 @@ function buildCoachAnalysis(){
   }else if(weakClub){
     const issue=Object.entries(weakClub.counts).filter(([key,n])=>!['excellent','good'].includes(key)&&n>0).sort((a,b)=>b[1]-a[1])[0];
     nextTitle='Build a better '+weakClub.club+' contact pattern';
-    nextStep='At your next range visit, hit a controlled set of 10–15 '+weakClub.club+' balls at a comfortable tempo. Record the Pure / Good / Fat / Thin / Topped split. Focus on centred contact and balance rather than distance. Your current recorded Pure / Good rate is '+weakClub.rate.toFixed(0)+'% from '+weakClub.total+' contacts'+(issue?'; '+issue[0]+' is the most frequent issue.':'.');
+    nextStep='At your next range visit, hit a controlled set with '+weakClub.club+' at a comfortable tempo. Estimate the Pure / Good / Fat / Thin / Topped split. Focus on centred contact and balance rather than distance. Your current Pure / Good estimate is '+weakClub.rate.toFixed(0)+'%'+(issue?'; '+issue[0]+' is the most common issue.':'.');
   }else if(contactCount>0&&goodRate<70){
     nextTitle='Improve strike quality before chasing distance';
-    nextStep='Use a mid-iron for 10–15 half-to-three-quarter swings. Keep the finish balanced and note whether contact is Pure, Good, Fat or Thin. Compare the next set with your current '+goodRate.toFixed(0)+'% Pure / Good rate.';
+    nextStep='Use a mid-iron for a controlled half-to-three-quarter swing set. Keep the finish balanced and estimate the Pure / Good / Fat / Thin split. Compare the next set with your current '+goodRate.toFixed(0)+'% Pure / Good estimate.';
   }else if(practiceEntries>0&&contactCount===0){
     nextTitle='Add contact quality to your next range set';
-    nextStep='You have logged '+practiceEntries+' balls, but no contact breakdown yet. For your next set, count how many were Pure, Good, Fat, Thin, Topped or Other. GolfMate can then show which strike pattern deserves attention.';
+    nextStep='You have saved '+practiceEntries+' practice records, but contact quality is not available yet. For your next set, estimate the percentage split across Pure, Good, Fat, Thin, Topped and Other. GolfMate can then identify the strike pattern to work on.';
   }else if(directionPattern&&directionTotal>=3){
     nextTitle='Check whether your shot shape is intentional';
     nextStep='Choose one target line and hit a small set while recording the shape. If the ball starts on the intended line and curves as planned, keep it; if it starts offline, record that separately as a miss rather than changing your swing immediately.';
@@ -2821,7 +2820,7 @@ function buildCoachAnalysis(){
     (carryRows.length?'<p class="coach-breakdown-note">Carry references: '+carryRows.map(item=>escapeHTML(item.club)+' '+item.carry.toFixed(0)+'m ('+item.carryBalls+' balls)').join(' · ')+'</p>':'');
   const practiceInsights=[...strengths,...weaknesses].filter(x=>/contact|carry|club|shot shape|practice/i.test(x.title));
   const roundInsights=[...strengths,...weaknesses].filter(x=>/fairway|putt|penalt|incident|double bogey|course/i.test(x.title));
-  const roundPriority=weaknesses.find(x=>/fairway|putt|penalt|incident|double bogey/i.test(x.title));
+  const roundPriority=weaknesses.find(x=>/penalt|incident/i.test(x.title))||weaknesses.find(x=>/fairway|putt|double bogey/i.test(x.title))||strengths.find(x=>/fairway|putt|double bogey/i.test(x.title));
   const practiceOverview=practiceEntries?practiceEntries+' practice entries analysed. Percentage sets are compared as estimates per set; individual-shot records remain separate.':'Save a practice set to unlock club-by-club contact analysis.';
   const roundOverview=rounds.length?rounds.length+' completed rounds analysed, averaging '+average.toFixed(1)+'. Round recommendations use recorded scoring, fairways, putts and penalties.':'Complete an 18-hole round to unlock scoring and course-management analysis.';
   return {practiceShots:practiceEntries,contactRecords:contactRecordCount,rounds:getPersonalCompletedRoundCount(),average,headline,overview,strengths,weaknesses,nextTitle,nextStep,drill,confidence,breakdown,practiceInsights,roundInsights,practiceOverview,roundOverview,roundPriority};
