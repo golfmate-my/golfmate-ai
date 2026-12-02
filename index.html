@@ -1778,7 +1778,7 @@ nav button:active:not(:disabled){transform:scale(.96)}
 }
 
 .batch-contact-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0 6px}.batch-contact-grid label{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--muted)}.batch-contact-grid input{width:100%;min-width:0;text-align:center;font-size:16px}.practice-optional{font-size:10px;color:var(--muted);margin-left:6px}.text-button{background:none;border:0;color:var(--accent,#d7b66b);text-decoration:underline;padding:4px;font:inherit}.batch-history-list{margin-top:10px}.batch-history-list .club-shot-row{display:flex;align-items:center;gap:8px}.batch-history-list .danger{padding:6px 9px;font-size:11px}.practice-log-card #individualLogger{margin-top:16px;padding-top:14px;border-top:1px solid var(--line,rgba(255,255,255,.1))}
-.dashboard-game-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-game-stat{min-width:0;background:var(--card,rgba(255,255,255,.04));border:1px solid var(--line,rgba(255,255,255,.1));border-radius:14px;padding:12px}.dashboard-game-stat summary{list-style:none;display:flex;flex-direction:column;align-items:flex-start;gap:4px;cursor:pointer}.dashboard-game-stat summary::-webkit-details-marker,.dashboard-view-all summary::-webkit-details-marker{display:none}.dashboard-game-stat summary strong{font-size:27px}.dashboard-game-stat summary span{font-weight:700}.dashboard-game-stat summary small{color:var(--muted);font-size:11px}.dashboard-game-stat summary b{font-size:11px;color:var(--accent,#d7b66b);font-weight:600;margin-top:4px}.dashboard-game-detail{border-top:1px solid var(--line,rgba(255,255,255,.1));margin-top:10px;padding-top:8px}.dashboard-mini-row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line,rgba(255,255,255,.07));font-size:12px}.dashboard-mini-row:last-child{border-bottom:0}.dashboard-mini-row strong{white-space:nowrap}.dashboard-recent-activity{margin:16px 0}.dashboard-recent-block{margin-top:12px;padding:14px;border:1px solid var(--line,rgba(255,255,255,.1));border-radius:14px;background:var(--card,rgba(255,255,255,.03))}.dashboard-recent-block h3{font-size:14px;margin:0 0 8px}.dashboard-view-all{margin-top:8px;border-top:1px solid var(--line,rgba(255,255,255,.08));padding-top:8px}.dashboard-view-all summary{font-size:12px;color:var(--accent,#d7b66b);cursor:pointer}.dashboard-empty{font-size:12px;color:var(--muted);padding:8px 0}</style>
+.dashboard-game-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-game-stat{min-width:0;background:var(--card,rgba(255,255,255,.04));border:1px solid var(--line,rgba(255,255,255,.1));border-radius:14px;padding:12px}.dashboard-game-stat summary{list-style:none;display:flex;flex-direction:column;align-items:flex-start;gap:4px;cursor:pointer}.dashboard-game-stat summary::-webkit-details-marker,.dashboard-view-all summary::-webkit-details-marker{display:none}.dashboard-game-stat summary strong{font-size:27px}.dashboard-game-stat summary span{font-weight:700}.dashboard-game-stat summary small{color:var(--muted);font-size:11px}.dashboard-game-stat summary b{font-size:11px;color:var(--accent,#d7b66b);font-weight:600;margin-top:4px}.dashboard-game-detail{border-top:1px solid var(--line,rgba(255,255,255,.1));margin-top:10px;padding-top:8px}.dashboard-mini-row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line,rgba(255,255,255,.07));font-size:12px}.dashboard-mini-row:last-child{border-bottom:0}.dashboard-mini-row strong{white-space:nowrap}.dashboard-recent-activity{margin:16px 0}.dashboard-recent-block{margin-top:12px;padding:14px;border:1px solid var(--line,rgba(255,255,255,.1));border-radius:14px;background:var(--card,rgba(255,255,255,.03))}.dashboard-recent-block h3{font-size:14px;margin:0 0 8px}.dashboard-view-all{margin-top:8px;border-top:1px solid var(--line,rgba(255,255,255,.08));padding-top:8px}.dashboard-view-all summary{font-size:12px;color:var(--accent,#d7b66b);cursor:pointer}.dashboard-empty{font-size:12px;color:var(--muted);padding:8px 0}.coach-analysis-section{border-top:1px solid var(--line,rgba(255,255,255,.1));padding:12px 0}.coach-analysis-section:last-child{border-bottom:1px solid var(--line,rgba(255,255,255,.1))}.coach-analysis-section>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;list-style:none;font-size:14px}.coach-analysis-section>summary::-webkit-details-marker{display:none}.coach-analysis-section>summary span{color:var(--accent,#d7b66b);font-size:18px}.coach-analysis-content{padding-top:12px}.coach-round-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}.coach-round-metric{padding:10px;border:1px solid var(--line,rgba(255,255,255,.1));border-radius:10px}.coach-round-metric strong{display:block;font-size:19px}.coach-round-metric span{font-size:11px;color:var(--muted)}</style>
 </head>
 <body>
 <main>
@@ -1969,8 +1969,22 @@ nav button:active:not(:disabled){transform:scale(.96)}
     <details class="coach-focus-details">
       <summary><span>View performance details</span><span class="coach-focus-chevron">＋</span></summary>
       <div class="coach-focus-detail-content">
-        <div class="coach-practice-breakdown" id="coachPracticeBreakdown"></div>
-        <div class="coach-brief-list" id="coachWeaknesses"></div>
+        <details class="coach-analysis-section" open>
+          <summary><strong>Practice Analysis</strong><span>＋</span></summary>
+          <div class="coach-analysis-content">
+            <p class="coach-highlight" id="coachPracticeOverview"></p>
+            <div class="coach-practice-breakdown" id="coachPracticeBreakdown"></div>
+            <div class="coach-brief-list" id="coachPracticeInsights"></div>
+          </div>
+        </details>
+        <details class="coach-analysis-section">
+          <summary><strong>Round Analysis</strong><span>＋</span></summary>
+          <div class="coach-analysis-content">
+            <p class="coach-highlight" id="coachRoundOverview"></p>
+            <div class="coach-round-metrics" id="coachRoundMetrics"></div>
+            <div class="coach-brief-list" id="coachRoundInsights"></div>
+          </div>
+        </details>
       </div>
     </details>
   </div>
@@ -1984,18 +1998,6 @@ nav button:active:not(:disabled){transform:scale(.96)}
       <p id="coachDrillHow">Record a few focused practice sets to unlock a targeted drill.</p>
       <div class="coach-drill-meta"><span id="coachDrillDose">10–15 balls</span><span id="coachDrillGoal">Focus on repeatable contact</span></div>
     </div>
-  </div>
-  <div class="coach-panel coach-practice-analysis">
-    <div class="coach-label">PRACTICE ANALYSIS</div><h2>Improve your technique</h2>
-    <p class="coach-highlight" id="coachPracticeOverview"></p>
-    <div class="coach-brief-list" id="coachPracticeInsights"></div>
-    <div class="coach-drill"><div class="coach-drill-kicker">PRACTICE RECOMMENDATION</div><h3 id="coachPracticeActionTitle"></h3><p id="coachPracticeAction"></p></div>
-  </div>
-  <div class="coach-panel coach-round-analysis">
-    <div class="coach-label">ROUND ANALYSIS</div><h2>Improve your course performance</h2>
-    <p class="coach-highlight" id="coachRoundOverview"></p>
-    <div class="coach-brief-list" id="coachRoundInsights"></div>
-    <div class="coach-drill"><div class="coach-drill-kicker">ON-COURSE RECOMMENDATION</div><h3 id="coachRoundActionTitle"></h3><p id="coachRoundAction"></p></div>
   </div>
   <details class="coach-more">
     <summary>More insights <span>＋</span></summary>
