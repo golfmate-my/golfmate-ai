@@ -1521,7 +1521,7 @@ button:active:not(:disabled){transform:scale(.985)}
 nav{
   z-index:50;
   display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));
+  grid-template-columns:repeat(5,minmax(0,1fr));
   gap:5px;
   padding:9px 10px calc(9px + env(safe-area-inset-bottom));
   background:rgba(7,19,33,.94);
@@ -1834,6 +1834,7 @@ nav button:active:not(:disabled){transform:scale(.96)}
 <nav aria-label="Main navigation">
   <button class="active" aria-current="page" onclick="showTab('dashboard',this)"><span class="nav-icon" aria-hidden="true">⌂</span><span>Home</span></button>
   <button onclick="showTab('practice',this)"><span class="nav-icon" aria-hidden="true">◉</span><span>Practice</span></button>
+  <button onclick="showTab('roundTracker',this)"><span class="nav-icon" aria-hidden="true">⛳</span><span>Round</span></button>
   <button onclick="showTab('history',this)"><span class="nav-icon" aria-hidden="true">▤</span><span>History</span></button>
   <button onclick="showTab('aiCoach',this)"><span class="nav-icon" aria-hidden="true">✧</span><span>AI Coach</span></button>
 </nav>
