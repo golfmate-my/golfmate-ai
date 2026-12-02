@@ -1614,6 +1614,8 @@ nav button:active:not(:disabled){transform:scale(.96)}
 .coach-more summary::-webkit-details-marker{display:none}
 .coach-more[open] summary{border-bottom:1px solid var(--line)}
 
+.coach-data-line{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px}
+.coach-data-line>span{white-space:nowrap}
 .coach-practice-breakdown{margin:14px 0 4px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
 .coach-breakdown-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center;padding-bottom:10px;border-bottom:1px solid var(--line)}
 .coach-breakdown-summary strong{display:block;font-size:20px;color:var(--good)}
@@ -2538,7 +2540,6 @@ function buildCoachAnalysis(){
   const contactCounts={excellent:0,good:0,fat:0,thin:0,topped:0,other:0};
   const clubStats={};
   const directionCounts={};
-  const carryStats={};
   function ensureClub(name){
     const club=String(name||'Unknown');
     if(!clubStats[club])clubStats[club]={total:0,good:0,counts:{excellent:0,good:0,fat:0,thin:0,topped:0,other:0},carryTotal:0,carryBalls:0,directions:{}};
@@ -2573,6 +2574,7 @@ function buildCoachAnalysis(){
     const club=String(batch.club||'Unknown');
     const count=Math.max(0,Number(batch.count)||0);
     const contacts=batch.contacts||{};
+    ensureClub(club);
     Object.keys(contactCounts).forEach(key=>addContact(club,key,contacts[key]));
     const direction=String(batch.direction||'').trim();
     if(direction&&count){
