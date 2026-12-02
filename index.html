@@ -2786,7 +2786,7 @@ function buildCoachAnalysis(){
     dose:'3 sets of 5 balls',
     goal:'Build a repeatable contact baseline'
   };
-  if(recordedPenalties>=2){
+  if(false&&recordedPenalties>=2){
     drill={title:'Fairway-finder tee drill',how:'Pick a generous fairway corridor. Hit 8 tee shots with the club you trust most, using a smooth, controlled swing. Count how many finish inside your chosen corridor; prioritise a playable next shot over maximum distance.',dose:'8 tee shots',goal:'Aim for 6 of 8 in your corridor'};
   }else if(weakClub){
     const issue=Object.entries(weakClub.counts).filter(([key,n])=>!['excellent','good'].includes(key)&&n>0).sort((a,b)=>b[1]-a[1])[0];
@@ -2800,9 +2800,9 @@ function buildCoachAnalysis(){
     }
   }else if(contactCount>0&&goodRate<70){
     drill={title:'Towel-free strike-point drill',how:'Use a mid-iron for short half-swings. Place a line on the turf just ahead of the ball and practise brushing the ground near that line after impact. Track Pure / Good / Fat / Thin / Topped results; keep the motion comfortable and balanced.',dose:'3 sets of 5 balls',goal:'Improve Pure / Good rate from '+goodRate.toFixed(0)+'%'};
-  }else if(fairwayHitRate!==null&&fairways.length>=4&&fairwayHitRate<60){
+  }else if(false&&fairwayHitRate!==null&&fairways.length>=4&&fairwayHitRate<60){
     drill={title:'Fairway corridor challenge',how:'Choose a wide target corridor and hit 10 tee shots with a controlled tempo. Record each as inside or outside the corridor. Repeat with the club that gives you the best balance of distance and control.',dose:'10 tee shots',goal:'Finish at least 7 inside your corridor'};
-  }else if(averagePutts!==null&&averagePutts>36){
+  }else if(false&&averagePutts!==null&&averagePutts>36){
     drill={title:'3–6–9 metre pace ladder',how:'Place tees or markers at 3m, 6m and 9m. Roll 3 balls from each distance, trying to finish inside a putter-length circle around the hole. Focus on pace first, not holing every putt.',dose:'3 balls from each distance',goal:'Leave 7 of 9 inside a putter-length'};
   }else if(practiceEntries===0&&!rounds.length){
     drill={title:'First-session contact baseline',how:'Choose a comfortable mid-iron. Hit a small set at an easy tempo and record each result as Pure, Good, Fat, Thin, Topped or Other. This gives the coach a starting point before suggesting a swing change.',dose:'15 balls',goal:'Record contact for all 15 shots'};
