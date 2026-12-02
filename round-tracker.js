@@ -1000,7 +1000,16 @@
   }
 
   function finishRound() {
-    if(!round||!confirm("Complete and save this round?"))return;
+    if(!round)return;
+    const incompletePlayers=round.players.filter(p=>
+      round.holes.some((h,i)=>!Number.isInteger(Number(getHoleScore(i,p.id).strokes))||Number(getHoleScore(i,p.id).strokes)<1)
+    );
+    if(incompletePlayers.length){
+      const missing=incompletePlayers.map(p=>p.name).join(", ");
+      alert("This round cannot be completed yet. Please enter a valid score for all 18 holes for: "+missing+". Your draft has been kept.");
+      return;
+    }
+    if(!confirm("Complete and save this round?"))return;
     round.completed=true;
     round.completedAt=new Date().toISOString();
     round.updatedAt=round.completedAt;
