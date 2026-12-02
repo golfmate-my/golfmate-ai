@@ -1966,6 +1966,7 @@ nav button:active:not(:disabled){transform:scale(.96)}
 const $=id=>document.getElementById(id);
 const DRAFT_KEY='gm_practice_draft';
 let shots=[];
+let batches=[];
 let saved=false;
 let sessions=[];
 try{const storedPracticeSessions=JSON.parse(localStorage.getItem('gm_sessions')||'[]');sessions=Array.isArray(storedPracticeSessions)?storedPracticeSessions:[];}catch(e){sessions=[];}
@@ -1992,7 +1993,7 @@ function localDate(){
 $('practiceDate').value=localDate();
 
 function persistDraft(){
-  try{if(shots.length||saved)localStorage.setItem(DRAFT_KEY,JSON.stringify({date:$('practiceDate').value,duration:$('duration').value,shots:shots.map(s=>({...s})),saved}));else localStorage.removeItem(DRAFT_KEY);}
+  try{if(shots.length||saved)localStorage.setItem(DRAFT_KEY,JSON.stringify({date:$('practiceDate').value,duration:$('duration').value,shots:shots.map(s=>({...s})),batches:batches.map(b=>({...b,contacts:{...b.contacts}})),saved}));else localStorage.removeItem(DRAFT_KEY);}
   catch(e){console.warn('Could not save practice draft',e);}
 }
 function restoreDraft(){
@@ -2002,23 +2003,48 @@ function restoreDraft(){
     // A saved draft is already safely stored in gm_sessions. Never reopen the
     // logger in a locked state after a page refresh; start a fresh session.
     if(draft.saved===true){
-      shots=[];
+      shots=[];batches=[];
       saved=false;
       localStorage.removeItem(DRAFT_KEY);
       return;
     }
-    shots=draft.shots;
+    shots=draft.shots;batches=Array.isArray(draft.batches)?draft.batches:[];
     if(draft.date)$('practiceDate').value=draft.date;
     if(draft.duration)$('duration').value=draft.duration;
     saved=false;
   }catch(e){console.warn('Could not restore practice draft',e);}
 }
 function setPracticeState(){
-  const disabled=saved;$('practiceDate').disabled=disabled;$('duration').disabled=disabled;
+  const disabled=saved;
+  ['batchClub','batchCount','batchCarry','batchExcellent','batchGood','batchFat','batchThin','batchTopped','batchOther','batchDirection','batchNotes','addBatchButton'].forEach(id=>{if($(id))$(id).disabled=disabled;});$('practiceDate').disabled=disabled;$('duration').disabled=disabled;
   ['club','carry','contact','direction','notes','addShotButton'].forEach(id=>$(id).disabled=disabled);
   document.querySelectorAll('.stepper-button,.practice-choice').forEach(button=>button.disabled=disabled);
   $('saveButton').disabled=disabled;$('saveButton').textContent=disabled?'Saved successfully':'Save Session';
   $('savedConfirmation').classList.toggle('hidden',!saved);$('newPracticeButton').classList.toggle('hidden',!saved);
+}
+function toggleIndividualLogger(){ $('individualLogger').classList.toggle('hidden'); }
+function adjustBatchCount(amount){if(saved)return;const el=$('batchCount');el.value=String(Math.max(1,Math.min(500,(Number(el.value)||0)+amount)));persistDraft();}
+function adjustBatchCarry(amount){if(saved)return;const el=$('batchCarry');el.value=String(Math.max(0,Math.min(400,(Number(el.value)||0)+amount)));persistDraft();}
+function batchContactCounts(){return {excellent:Number($('batchExcellent').value)||0,good:Number($('batchGood').value)||0,fat:Number($('batchFat').value)||0,thin:Number($('batchThin').value)||0,topped:Number($('batchTopped').value)||0,other:Number($('batchOther').value)||0};}
+function addBatch(){
+ if(saved)return;
+ const count=Number($('batchCount').value), contacts=batchContactCounts(), contactTotal=Object.values(contacts).reduce((a,b)=>a+b,0);
+ if(!Number.isInteger(count)||count<1||count>500){alert('Enter a valid number of balls (1–500).');return;}
+ if(Object.values(contacts).some(v=>!Number.isInteger(v)||v<0)){alert('Contact counts must be whole numbers.');return;}
+ if(contactTotal!==0&&contactTotal!==count){alert('Your contact counts must add up to the number of balls, or leave all contact counts at zero.');return;}
+ const carry=$('batchCarry').value===''?null:Number($('batchCarry').value);
+ if(carry!==null&&(!Number.isFinite(carry)||carry<1||carry>400)){alert('Enter a valid average carry in metres.');return;}
+ batches.unshift({club:$('batchClub').value,count,averageCarry:carry,contacts,direction:$('batchDirection').value,notes:$('batchNotes').value.trim(),time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})});
+ $('batchCount').value='';$('batchCarry').value='';$('batchNotes').value='';
+ ['batchExcellent','batchGood','batchFat','batchThin','batchTopped','batchOther'].forEach(id=>$(id).value='0');
+ $('batchDirection').value='';update();
+}
+function deleteBatch(i){if(saved)return;batches.splice(i,1);update();}
+function batchTotal(list=batches){return list.reduce((n,b)=>n+(Number(b.count)||0),0);}
+function batchContactSummary(list=batches){const c={excellent:0,good:0,fat:0,thin:0,topped:0,other:0};list.forEach(b=>Object.keys(c).forEach(k=>c[k]+=Number(b.contacts&&b.contacts[k])||0));const n=Object.values(c).reduce((a,v)=>a+v,0);return {counts:c,total:n,goodRate:n?Math.round((c.excellent+c.good)/n*100):null};}
+function renderBatchList(list,prefix='batch'){
+ if(!list.length)return '';
+ return '<div class="batch-history-list">'+list.map((b,i)=>{const c=b.contacts||{},tracked=Object.values(c).reduce((a,v)=>a+(Number(v)||0),0);return '<div class="club-shot-row"><div class="club-shot-main"><strong>'+escapeHTML(b.club)+' · '+b.count+' balls</strong><small>'+(tracked?'Contact: '+['excellent','good','fat','thin','topped','other'].filter(k=>Number(c[k])>0).map(k=>k+' '+c[k]).join(', '):'Contact not recorded')+(b.direction?' · '+escapeHTML(b.direction):'')+(b.notes?' · '+escapeHTML(b.notes):'')+'</small></div><span class="club-shot-distance">'+(b.averageCarry?escapeHTML(b.averageCarry)+'m avg':'—')+'</span>'+(prefix==='live'?'<button class="danger" onclick="deleteBatch('+i+')" '+(saved?'disabled':'')+'>Undo</button>':'')+'</div>';}).join('')+'</div>';
 }
 function adjustCarry(amount){
   if(saved)return;
@@ -2143,15 +2169,15 @@ function renderContactByClub(list,prefix='club'){
 }
 
 function update(){
-  $('total').textContent=shots.length;
-  const distances=shots.map(s=>Number(s.carry)||Number(s.batchAverageCarry)||0).filter(v=>v>0);
-  $('average').textContent=distances.length?Math.round(distances.reduce((a,b)=>a+b,0)/distances.length)+'m':'—';
-  const recordedContacts=shots.filter(s=>normalizeContact(s.contact));
-  const goodContacts=recordedContacts.filter(s=>['excellent','good'].includes(normalizeContact(s.contact))).length;
-  $('practiceGoodRate').textContent=recordedContacts.length?Math.round(goodContacts/recordedContacts.length*100)+'%':'—';
-  $('practiceShotNumber').textContent='SHOT '+String(shots.length+1).padStart(2,'0');
-  $('practiceBreakdown').innerHTML=renderContactByClub(shots,'practice');
-  const last=shots[0];
+  const balls=shots.length+batchTotal();
+  $('total').textContent=balls;
+  const distances=shots.map(s=>Number(s.carry)||Number(s.batchAverageCarry)||0).filter(v=>v>0);const bcarries=batches.filter(b=>Number(b.averageCarry)>0);const bN=bcarries.reduce((n,b)=>n+Number(b.count),0);const bSum=bcarries.reduce((n,b)=>n+Number(b.averageCarry)*Number(b.count),0);
+  $('average').textContent=(distances.length+bN)?Math.round((distances.reduce((a,b)=>a+b,0)+bSum)/(distances.length+bN))+'m':'—';
+  const recordedContacts=shots.filter(s=>normalizeContact(s.contact));const bc=batchContactSummary();const contactN=recordedContacts.length+bc.total;const goodContacts=recordedContacts.filter(s=>['excellent','good'].includes(normalizeContact(s.contact))).length+bc.counts.excellent+bc.counts.good;
+  $('practiceGoodRate').textContent=contactN?Math.round(goodContacts/contactN*100)+'%':'—';
+  $('practiceShotNumber').textContent=balls+' BALLS';
+  $('practiceBreakdown').innerHTML=renderContactByClub(shots,'practice')+renderBatchList(batches,'live');
+  const last=batches[0]||shots[0];
   $('lastShot').innerHTML=last?`
     <div class="last-shot"><div class="last-shot-main">
       <strong>${escapeHTML(last.club)} · ${last.carry!=null?escapeHTML(last.carry)+'m':last.batchAverageCarry!=null?'Avg '+escapeHTML(last.batchAverageCarry)+'m':'Carry not recorded'}</strong>
@@ -2165,18 +2191,21 @@ function deleteShot(i){if(saved)return;shots.splice(i,1);update();}
 
 function saveSession(){
   if(saved)return;
-  if(!shots.length){
-    alert('Record at least one shot before saving.');
+  if(!shots.length&&!batches.length){
+    alert('Record at least one shot or set before saving.');
     return;
   }
   const copy=shots.map(s=>({...s}));
+  const batchCopy=batches.map(b=>({...b,contacts:{...b.contacts}}));
   const distances=copy.map(s=>Number(s.carry)||Number(s.batchAverageCarry)||0).filter(v=>v>0);
+  const batchN=batchCopy.reduce((n,b)=>n+(Number(b.count)||0),0), batchCarryN=batchCopy.filter(b=>Number(b.averageCarry)>0).reduce((n,b)=>n+(Number(b.count)||0),0), batchCarrySum=batchCopy.reduce((n,b)=>n+(Number(b.averageCarry)>0?Number(b.averageCarry)*Number(b.count):0),0);
   const session={
     date:$('practiceDate').value,
     duration:$('duration').value,
-    count:copy.length,
-    average:distances.length?Math.round(distances.reduce((a,b)=>a+b,0)/distances.length):null,
-    fat:copy.filter(s=>normalizeContact(s.contact)==='fat').length,
+    count:copy.length+batchN,
+    average:(distances.length+batchCarryN)?Math.round((distances.reduce((a,b)=>a+b,0)+batchCarrySum)/(distances.length+batchCarryN)):null,
+    batches:batchCopy,
+    fat:copy.filter(s=>normalizeContact(s.contact)==='fat').length+batchCopy.reduce((n,b)=>n+(Number(b.contacts&&b.contacts.fat)||0),0),
     shots:copy
   };
   try{
@@ -2193,7 +2222,7 @@ function saveSession(){
 }
 
 function startNewPractice(){
-  shots=[];
+  shots=[];batches=[];
   saved=false;
   $('practiceDate').value=localDate();
   $('duration').value='60';
@@ -2471,7 +2500,7 @@ function savePlayerProfile(){
 
 function buildCoachAnalysis(){
   const practiceSessions=Array.isArray(sessions)?sessions:[];
-  const practiceShots=practiceSessions.flatMap(session=>Array.isArray(session.shots)?session.shots:[]);
+  const practiceShots=practiceSessions.flatMap(session=>{const individual=Array.isArray(session.shots)?session.shots:[];const batch=(Array.isArray(session.batches)?session.batches:[]).flatMap(b=>{const out=[];const c=b.contacts||{};Object.entries(c).forEach(([key,n])=>{for(let i=0;i<Math.min(500,Number(n)||0);i++)out.push({club:b.club,contact:key==='other'?'Other mishit':key[0].toUpperCase()+key.slice(1),carry:b.averageCarry,batchAverageCarry:b.averageCarry});});return out;});return individual.concat(batch);});
   const goodShots=practiceShots.filter(shot=>['excellent','good'].includes(normalizeContact(shot.contact))).length;
   const contactCount=practiceShots.filter(shot=>normalizeContact(shot.contact)).length;
   const goodRate=contactCount?goodShots/contactCount*100:null;
