@@ -2493,6 +2493,9 @@ function readPersonalRounds(){
     return Array.isArray(stored)?stored:[];
   }catch(e){return [];}
 }
+function getPersonalCompletedRoundCount(){
+  return readPersonalRounds().filter(r=>r&&r.completed===true&&Array.isArray(r.players)&&(r.players||[]).some(p=>p.id==='player-1')).length;
+}
 function getPersonalCompletedRounds(){
   return readPersonalRounds().filter(r=>{
     if(!r||r.completed!==true||!Array.isArray(r.holes)||r.holes.length!==18)return false;
@@ -2781,7 +2784,7 @@ function buildCoachAnalysis(){
   const breakdown='<div class="coach-breakdown-summary"><strong>'+totalBalls+'</strong><span>balls logged</span><strong>'+contactCount+'</strong><span>with contact data</span><strong>'+(goodRate===null?'—':goodRate.toFixed(0)+'%')+'</strong><span>Pure / Good</span></div>'+
     (clubRows.length?'<div class="coach-breakdown-clubs">'+clubRows.sort((a,b)=>b.total-a.total).map(item=>'<div class="coach-breakdown-club"><div><strong>'+escapeHTML(item.club)+'</strong><span>'+(item.total?item.total+' contact results':item.carryBalls+' balls; contact not recorded')+'</span></div><div class="coach-breakdown-rate">'+(item.rate===null?'—':item.rate.toFixed(0)+'%')+'</div></div>').join('')+'</div>':'')+
     (carryRows.length?'<p class="coach-breakdown-note">Carry references: '+carryRows.map(item=>escapeHTML(item.club)+' '+item.carry.toFixed(0)+'m ('+item.carryBalls+' balls)').join(' · ')+'</p>':'');
-  return {practiceShots:totalBalls,contactRecords:contactCount,rounds:rounds.length,average,headline,overview,strengths,weaknesses,nextTitle,nextStep,drill,confidence,breakdown};
+  return {practiceShots:totalBalls,contactRecords:contactCount,rounds:getPersonalCompletedRoundCount(),average,headline,overview,strengths,weaknesses,nextTitle,nextStep,drill,confidence,breakdown};
 }
 function renderAICoach(){
   const a=buildCoachAnalysis();
@@ -2808,8 +2811,9 @@ function renderDashboard(){
   const avg=rounds.length?rounds.reduce((sum,r)=>sum+r.score,0)/rounds.length:null;
   const best=rounds.length?Math.min(...rounds.map(r=>r.score)):null;
   $('dashboardAverage').textContent=avg===null?'—':avg.toFixed(1);
-  $('dashboardRoundCount').textContent=rounds.length?'Based on '+rounds.length+' completed '+(rounds.length===1?'round':'rounds'):'Complete your first 18-hole round to see your stats here.';
-  $('dashboardRoundTotal').textContent=rounds.length;
+  const completedRoundCount=getPersonalCompletedRoundCount();
+  $('dashboardRoundCount').textContent=completedRoundCount?'Based on '+completedRoundCount+' saved completed '+(completedRoundCount===1?'round':'rounds'):'Complete your first round to see your stats here.';
+  $('dashboardRoundTotal').textContent=completedRoundCount;
   $('dashboardBest').textContent=best===null?'—':best;
   const savedTarget=readSavedTarget();
   const action=$('dashboardGoalAction');
