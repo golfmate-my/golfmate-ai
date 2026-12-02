@@ -2060,7 +2060,7 @@ function addBatch(){
 }
 function deleteBatch(i){if(saved)return;batches.splice(i,1);update();}
 function batchTotal(list=batches){return list.reduce((n,b)=>n+(Number(b.count)||0),0);}
-function normalizedBatchContact(b){const keys=['excellent','good','fat','thin','topped','other'];const raw=b&&b.contactPercentages?b.contactPercentages:(b&&b.contacts)||{};const total=keys.reduce((n,k)=>n+(Number(raw[k])||0),0);const out={};keys.forEach(k=>out[k]=total?(Number(raw[k])||0)*(b&&b.contactPercentages?1:100/total):0);return out;}
+function normalizedBatchContact(b){const keys=['excellent','good','fat','thin','topped','other'];const isPercentage=!!(b&&b.contactPercentages);const raw=isPercentage?b.contactPercentages:(b&&b.contacts)||{};const total=keys.reduce((n,k)=>n+(Number(raw[k])||0),0);const out={};keys.forEach(k=>out[k]=isPercentage?(Number(raw[k])||0)/100:(Number(raw[k])||0));return out;}
 function batchContactSummary(list=batches){const c={excellent:0,good:0,fat:0,thin:0,topped:0,other:0};list.forEach(b=>{const source=normalizedBatchContact(b);Object.keys(c).forEach(k=>c[k]+=Number(source[k])||0);});const n=Object.values(c).reduce((a,v)=>a+v,0);return {counts:c,total:n,goodRate:n?Math.round((c.excellent+c.good)/n*100):null};}
 function getSessionContactMetrics(session){
   const shots=Array.isArray(session&&session.shots)?session.shots:[];
@@ -2670,13 +2670,13 @@ function buildCoachAnalysis(){
     const level=contactRecordCount<2?'early signal':contactRecordCount<5?'developing pattern':'established sample';
     if(goodRate>=70)strengths.push({title:'Good contact is leading',body:goodRate.toFixed(0)+'% Pure / Good in your combined practice contact profile ('+level+'). Check whether the pattern holds across more sessions.'});
     else if(goodRate>=55)strengths.push({title:'A workable contact base',body:goodRate.toFixed(0)+'% Pure / Good across your recorded practice sets and individual shots. Focus on improving the remaining contact categories.'});
-    else weaknesses.push({title:'Contact quality needs attention',body:goodRate.toFixed(0)+'% Pure / Good across your recorded practice data. The most common issue is '+(weakContacts[0]?weakContacts[0][0]+' ('+weakContacts[0][1]+' percentage points)':'not yet clear')+'. '+(contactRecordCount<3?'Treat this as an early signal, not a firm conclusion.':'This is a useful practice priority to monitor.')});
+    else weaknesses.push({title:'Contact quality needs attention',body:goodRate.toFixed(0)+'% Pure / Good across your recorded practice data. The most common issue is '+(weakContacts[0]?weakContacts[0][0]:'not yet clear')+'. '+(contactRecordCount<3?'Treat this as an early signal, not a firm conclusion.':'This is a useful practice priority to monitor.')});
   }
   if(clubRows.some(v=>v.total>0)){
     clubRows.filter(v=>v.total>0).sort((a,b)=>b.total-a.total).forEach(item=>{
       const weakest=Object.entries(item.counts).filter(([key,n])=>!['excellent','good'].includes(key)&&n>0).sort((a,b)=>b[1]-a[1])[0];
       if(item.sets>=2||(!item.sets&&item.total>=3)){
-        const detail=item.rate.toFixed(0)+'% Pure / Good'+(item.sets?' across '+item.sets+' percentage-based sets':' across '+item.total+' recorded shots')+(weakest?'; most common issue: '+weakest[0]+' ('+weakest[1]+' percentage points)':'')+'.';
+        const detail=item.rate.toFixed(0)+'% Pure / Good'+(item.sets?' across '+item.sets+' percentage-based sets':' across '+item.total+' recorded shots')+(weakest?'; most common issue: '+weakest[0]:'')+'.';
         if(item.rate<60)weaknesses.push({title:item.club+' contact pattern',body:detail+(item.sets<3?' Early sample—log another set before making a swing change.':' Use this club as a focused practice priority.')});
         else strengths.push({title:item.club+' contact',body:detail});
       }else{
