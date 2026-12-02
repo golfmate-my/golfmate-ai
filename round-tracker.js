@@ -1023,6 +1023,7 @@
       return;
     }
     try{localStorage.removeItem(DRAFT_KEY);}catch(e){}
+    window.dispatchEvent(new CustomEvent("golfmate:data-updated",{detail:{key:STORAGE_KEY}}));
     renderRoundSummary();
   }
 
