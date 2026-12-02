@@ -2591,13 +2591,11 @@ function buildCoachAnalysis(){
   const practiceSessions=Array.isArray(sessions)?sessions:[];
   const individualShots=practiceSessions.flatMap(session=>Array.isArray(session.shots)?session.shots:[]);
   const batchSets=practiceSessions.flatMap(session=>Array.isArray(session.batches)?session.batches:[]);
-  const batchBalls=batchSets.reduce((sum,b)=>sum+Math.max(0,Number(b.count)||(b.contactPercentages?1:0)),0);
-  const legacyBalls=practiceSessions.reduce((sum,session)=>{
+    const legacyBalls=practiceSessions.reduce((sum,session)=>{
     const hasShots=Array.isArray(session.shots)&&session.shots.length>0;
     const hasBatches=Array.isArray(session.batches)&&session.batches.length>0;
     return sum+(!hasShots&&!hasBatches?Math.max(0,Number(session.count)||0):0);
   },0);
-  const totalBalls=individualShots.length+batchBalls+legacyBalls;
   const practiceEntries=individualShots.length+batchSets.length+legacyBalls;
   const contactCounts={excellent:0,good:0,fat:0,thin:0,topped:0,other:0};
   const clubStats={};
@@ -2700,10 +2698,10 @@ function buildCoachAnalysis(){
   const strengths=[];
   const weaknesses=[];
   if(goodRate!==null){
-    const level=contactCount<5?'early signal':contactCount<12?'developing pattern':'established sample';
-    if(goodRate>=70)strengths.push({title:'Good contact is leading',body:goodRate.toFixed(0)+'% of '+contactCount+' contact-recorded balls were Pure or Good ('+level+'). Keep the same routine and check whether it holds across more sessions.'});
+    const level=practiceEntries<2?'early signal':practiceEntries<5?'developing pattern':'established sample';
+    if(goodRate>=70)strengths.push({title:'Good contact is leading',body:goodRate.toFixed(0)+'% of '+contactCount+' recorded contact data was Pure or Good ('+level+'). Keep the same routine and check whether it holds across more sessions.'});
     else if(goodRate>=55)strengths.push({title:'A workable contact base',body:goodRate.toFixed(0)+'% of '+contactCount+' contact-recorded balls were Pure or Good. There is a base to build on; the remaining '+(100-goodRate).toFixed(0)+'% is where practice can be more targeted.'});
-    else weaknesses.push({title:'Contact quality needs attention',body:goodRate.toFixed(0)+'% of '+contactCount+' contact-recorded balls were Pure or Good. The most common recorded issue is '+(weakContacts[0]?weakContacts[0][0]+' ('+weakContacts[0][1]+' balls)':'not yet clear')+'. '+(contactCount<8?'Treat this as an early signal, not a firm conclusion.':'This is a useful practice priority to monitor.')});
+    else weaknesses.push({title:'Contact quality needs attention',body:goodRate.toFixed(0)+'% of '+contactCount+' contact-recorded balls were Pure or Good. The most common recorded issue is '+(weakContacts[0]?weakContacts[0][0]+' ('+weakContacts[0][1]+' balls)':'not yet clear')+'. '+(practiceEntries<3?'Treat this as an early signal, not a firm conclusion.':'This is a useful practice priority to monitor.')});
   }
   if(clubRows.some(v=>v.total>0)){
     clubRows.filter(v=>v.total>0).sort((a,b)=>b.total-a.total).forEach(item=>{
@@ -2751,9 +2749,9 @@ function buildCoachAnalysis(){
   }else if(contactCount>0&&goodRate<70){
     nextTitle='Improve strike quality before chasing distance';
     nextStep='Use a mid-iron for 10–15 half-to-three-quarter swings. Keep the finish balanced and note whether contact is Pure, Good, Fat or Thin. Compare the next set with your current '+goodRate.toFixed(0)+'% Pure / Good rate.';
-  }else if(totalBalls>0&&contactCount===0){
+  }else if(practiceEntries>0&&contactCount===0){
     nextTitle='Add contact quality to your next range set';
-    nextStep='You have logged '+totalBalls+' balls, but no contact breakdown yet. For your next set, count how many were Pure, Good, Fat, Thin, Topped or Other. GolfMate can then show which strike pattern deserves attention.';
+    nextStep='You have logged '+practiceEntries+' balls, but no contact breakdown yet. For your next set, count how many were Pure, Good, Fat, Thin, Topped or Other. GolfMate can then show which strike pattern deserves attention.';
   }else if(directionPattern&&directionTotal>=3){
     nextTitle='Check whether your shot shape is intentional';
     nextStep='Choose one target line and hit a small set while recording the shape. If the ball starts on the intended line and curves as planned, keep it; if it starts offline, record that separately as a miss rather than changing your swing immediately.';
@@ -2765,21 +2763,21 @@ function buildCoachAnalysis(){
   }
 
   let headline='Your practice picture is developing';
-  let overview=totalBalls+' balls logged across '+practiceSessions.length+' saved practice sessions. '+contactCount+' balls have a recorded contact result'+(contactCount===1?'':'s')+'.';
-  if(!totalBalls&&!rounds.length){
+  let overview=practiceEntries+' practice records across '+practiceSessions.length+' saved practice sessions. Percentage-based sets are estimates, not individual shot counts.'
+  if(!practiceEntries&&!rounds.length){
     headline='Start by recording your game';
     overview='Save a practice session or complete a round. GolfMate will then show what your recorded data says, including early patterns with clear sample-size labels.';
-  }else if(rounds.length&&totalBalls){
+  }else if(rounds.length&&practiceEntries){
     headline='Practice and course data are connected';
-    overview='Your completed rounds average '+average.toFixed(1)+' across '+rounds.length+' rounds. Practice: '+totalBalls+' balls logged, with contact recorded for '+contactCount+'. These are separate signals until repeated patterns connect them.';
+    overview='Your completed rounds average '+average.toFixed(1)+' across '+rounds.length+' rounds. Practice includes '+practiceEntries+' saved records. GolfMate checks whether practice patterns are reflected in on-course results.';
   }else if(rounds.length){
     headline='Your round history is ready to analyse';
     overview='Your completed rounds average '+average.toFixed(1)+' across '+rounds.length+' rounds. Add range sets to connect practice habits with on-course results.';
-  }else if(totalBalls){
+  }else if(practiceEntries){
     headline='Your range data is being analysed';
-    overview=totalBalls+' balls logged across '+practiceSessions.length+' sessions. '+(contactCount?goodRate.toFixed(0)+'% of contact-recorded balls are Pure / Good.':'Contact quality has not been recorded yet, so strike-quality conclusions are not available.')+' Carry and typical shot shape are still included where entered.';
+    overview=practiceEntries+' practice records across '+practiceSessions.length+' sessions. '+(contactCount?goodRate.toFixed(0)+'% estimated Pure / Good.':'Contact quality has not been recorded yet, so strike-quality conclusions are not available.')+' Carry and typical shot shape are included where entered.'
   }
-  if(!weaknesses.length)weaknesses.push({title:'No clear weakness confirmed',body:totalBalls?'Your current recorded results do not show a strong enough weakness to call out. The club, carry and shot-shape readings above are still useful starting points.':'Keep recording practice and completed rounds to build a useful baseline.'});
+  if(!weaknesses.length)weaknesses.push({title:'No clear weakness confirmed',body:practiceEntries?'Your current recorded results do not show a strong enough weakness to call out. The club, carry and shot-shape readings above are still useful starting points.':'Keep recording practice and completed rounds to build a useful baseline.'});
   if(!strengths.length)strengths.push({title:'More performance detail will appear here',body:'Record contact breakdowns, average carry and typical shot shape by club. Each new set adds to the club-by-club picture.'});
   let drill={
     title:'Strike-point ladder',
@@ -2805,12 +2803,12 @@ function buildCoachAnalysis(){
     drill={title:'Fairway corridor challenge',how:'Choose a wide target corridor and hit 10 tee shots with a controlled tempo. Record each as inside or outside the corridor. Repeat with the club that gives you the best balance of distance and control.',dose:'10 tee shots',goal:'Finish at least 7 inside your corridor'};
   }else if(averagePutts!==null&&averagePutts>36){
     drill={title:'3–6–9 metre pace ladder',how:'Place tees or markers at 3m, 6m and 9m. Roll 3 balls from each distance, trying to finish inside a putter-length circle around the hole. Focus on pace first, not holing every putt.',dose:'3 balls from each distance',goal:'Leave 7 of 9 inside a putter-length'};
-  }else if(totalBalls===0&&!rounds.length){
+  }else if(practiceEntries===0&&!rounds.length){
     drill={title:'First-session contact baseline',how:'Choose a comfortable mid-iron. Hit a small set at an easy tempo and record each result as Pure, Good, Fat, Thin, Topped or Other. This gives the coach a starting point before suggesting a swing change.',dose:'15 balls',goal:'Record contact for all 15 shots'};
   }
   const incidentSummary=incidentLabels.length?'; round incidents: '+incidentLabels.map(([k,label])=>label+' '+incidentTotals[k]).join(', '):'';
-  const confidence='Based on '+totalBalls+' total practice balls, '+contactCount+' contact-recorded balls, '+practiceSessions.length+' saved practice sessions and '+rounds.length+' completed 18-hole rounds'+incidentSummary+'. Batch average carry is treated as a set-level average; no individual shot distances are invented. Small samples are shown as early signals. This is transparent on-device analysis, not a generative AI diagnosis.';
-  const breakdown='<div class="coach-breakdown-summary"><strong>'+totalBalls+'</strong><span>balls logged</span><strong>'+contactCount+'</strong><span>with contact data</span><strong>'+(goodRate===null?'—':goodRate.toFixed(0)+'%')+'</strong><span>Pure / Good</span></div>'+
+  const confidence='Based on '+practiceEntries+' total practice balls, '+contactCount+' contact-recorded balls, '+practiceSessions.length+' saved practice sessions and '+rounds.length+' completed 18-hole rounds'+incidentSummary+'. Batch average carry is treated as a set-level average; no individual shot distances are invented. Small samples are shown as early signals. This is transparent on-device analysis, not a generative AI diagnosis.';
+  const breakdown='<div class="coach-breakdown-summary"><strong>'+practiceEntries+'</strong><span>balls logged</span><strong>'+contactCount+'</strong><span>with contact data</span><strong>'+(goodRate===null?'—':goodRate.toFixed(0)+'%')+'</strong><span>Pure / Good</span></div>'+
     (clubRows.length?'<div class="coach-breakdown-clubs">'+clubRows.sort((a,b)=>b.total-a.total).map(item=>'<div class="coach-breakdown-club"><div><strong>'+escapeHTML(item.club)+'</strong><span>'+(item.total?item.total+' contact results':item.carryBalls+' balls; contact not recorded')+'</span></div><div class="coach-breakdown-rate">'+(item.rate===null?'—':item.rate.toFixed(0)+'%')+'</div></div>').join('')+'</div>':'')+
     (carryRows.length?'<p class="coach-breakdown-note">Carry references: '+carryRows.map(item=>escapeHTML(item.club)+' '+item.carry.toFixed(0)+'m ('+item.carryBalls+' balls)').join(' · ')+'</p>':'');
   const practiceInsights=[...strengths,...weaknesses].filter(x=>/contact|carry|club|shot shape|practice/i.test(x.title));
