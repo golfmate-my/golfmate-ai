@@ -1995,7 +1995,7 @@ function localDate(){
 $('practiceDate').value=localDate();
 
 function persistDraft(){
-  try{if(shots.length||saved)localStorage.setItem(DRAFT_KEY,JSON.stringify({date:$('practiceDate').value,duration:$('duration').value,shots:shots.map(s=>({...s})),batches:batches.map(b=>({...b,contacts:{...b.contacts}})),saved}));else localStorage.removeItem(DRAFT_KEY);}
+  try{if(shots.length||batches.length||saved)localStorage.setItem(DRAFT_KEY,JSON.stringify({date:$('practiceDate').value,duration:$('duration').value,shots:shots.map(s=>({...s})),batches:batches.map(b=>({...b,contacts:{...b.contacts}})),saved}));else localStorage.removeItem(DRAFT_KEY);}
   catch(e){console.warn('Could not save practice draft',e);}
 }
 function restoreDraft(){
@@ -2179,12 +2179,12 @@ function update(){
   $('practiceGoodRate').textContent=contactN?Math.round(goodContacts/contactN*100)+'%':'—';
   $('practiceShotNumber').textContent=balls+' BALLS';
   $('practiceBreakdown').innerHTML=renderContactByClub(shots,'practice')+renderBatchList(batches,'live');
-  const last=batches[0]||shots[0];
+  const lastIsBatch=batches.length>0;const last=lastIsBatch?batches[0]:shots[0];
   $('lastShot').innerHTML=last?`
     <div class="last-shot"><div class="last-shot-main">
-      <strong>${escapeHTML(last.club)} · ${last.carry!=null?escapeHTML(last.carry)+'m':last.batchAverageCarry!=null?'Avg '+escapeHTML(last.batchAverageCarry)+'m':'Carry not recorded'}</strong>
-      <small>${escapeHTML(last.contact||'Contact not recorded')} · ${escapeHTML(last.direction||'Direction not recorded')} · ${escapeHTML(last.time||'')}${last.notes?' · '+escapeHTML(last.notes):''}</small>
-    </div><button class="danger" style="padding:8px 10px;font-size:11px" onclick="deleteShot(0)" ${saved?'disabled':''}>Undo</button></div>`:
+      <strong>${escapeHTML(last.club)} · ${lastIsBatch?escapeHTML(last.count)+' balls · '+(last.averageCarry?escapeHTML(last.averageCarry)+'m avg':'carry not recorded'):last.carry!=null?escapeHTML(last.carry)+'m':'Carry not recorded'}</strong>
+      <small>${lastIsBatch?'Batch summary · '+(last.direction||'Direction not recorded'):escapeHTML(last.contact||'Contact not recorded')+' · '+escapeHTML(last.direction||'Direction not recorded')} · ${escapeHTML(last.time||'')}${last.notes?' · '+escapeHTML(last.notes):''}</small>
+    </div><button class="danger" style="padding:8px 10px;font-size:11px" onclick="${lastIsBatch?'deleteBatch(0)':'deleteShot(0)'}" ${saved?'disabled':''}>Undo</button></div>`:
     '<div class="last-shot-empty">Your latest shot will appear here after you log one.</div>';
   syncPracticeChoices();
   setPracticeState();persistDraft();
@@ -2262,7 +2262,10 @@ function renderSessions(){
     },0);
     const totalDuration=entries.reduce((sum,{session})=>sum+(Number(session.duration)||0),0);
     const legacyEntries=entries.filter(({session})=>!Array.isArray(session.shots)||session.shots.length===0);
-    const goodContactLabel=dayShots.length?dailyMetrics.goodRate+'%':'—';
+    const batchMetrics=batchContactSummary(dayBatches);
+    const allContactCount=dayShots.filter(x=>normalizeContact(x.contact)).length+batchMetrics.total;
+    const allGoodCount=dayShots.filter(x=>['excellent','good'].includes(normalizeContact(x.contact))).length+batchMetrics.counts.excellent+batchMetrics.counts.good;
+    const goodContactLabel=allContactCount?Math.round(allGoodCount/allContactCount*100)+'%':'—';
     const dataNote=legacyEntries.length&&dayShots.length?
       '<div class="note">Contact quality and shot details are based on recorded shot-level data; older sessions may only contain totals.</div>':
       legacyEntries.length&&!dayShots.length?
@@ -2270,10 +2273,12 @@ function renderSessions(){
 
     const practiceCards=entries.map(({session,index})=>{
       const hasShots=Array.isArray(session.shots)&&session.shots.length>0;
-      const count=hasShots?session.shots.length:Number(session.count)||0;
+      const hasBatches=Array.isArray(session.batches)&&session.batches.length>0;
+      const count=Number(session.count)||((hasShots?session.shots.length:0)+(hasBatches?session.batches.reduce((n,b)=>n+(Number(b.count)||0),0):0));
       const distances=hasShots?session.shots.map(s=>Number(s.carry)||Number(s.batchAverageCarry)||0).filter(v=>v>0):[];
-      const average=distances.length?Math.round(distances.reduce((sum,value)=>sum+value,0)/distances.length):(session.average==null?'—':session.average);
-      const contactLabel=hasShots?contactBreakdown(session.shots).goodRate+'%':'Not recorded';
+      const batchDistances=hasBatches?session.batches.filter(b=>Number(b.averageCarry)>0):[];const weightedN=batchDistances.reduce((n,b)=>n+Number(b.count),0);const weightedSum=batchDistances.reduce((n,b)=>n+Number(b.averageCarry)*Number(b.count),0);
+      const average=(distances.length+weightedN)?Math.round((distances.reduce((sum,value)=>sum+value,0)+weightedSum)/(distances.length+weightedN)):(session.average==null?'—':session.average);
+      const bc=hasBatches?batchContactSummary(session.batches):{total:0,counts:{excellent:0,good:0}};const cn=(hasShots?session.shots.filter(x=>normalizeContact(x.contact)).length:0)+bc.total;const gn=(hasShots?session.shots.filter(x=>['excellent','good'].includes(normalizeContact(x.contact))).length:0)+bc.counts.excellent+bc.counts.good;const contactLabel=cn?Math.round(gn/cn*100)+'%':'Not recorded';
       return `
         <button class="session-card" onclick="openSession(${index})">
           <span class="session-card-main">
@@ -2386,7 +2391,7 @@ function exportCSV(){
     const distances=hasShots?sessionShots.map(s=>Number(s.carry)||Number(s.batchAverageCarry)||0).filter(v=>v>0):[];
     const average=distances.length?Math.round(distances.reduce((sum,value)=>sum+value,0)/distances.length):(session.average==null?'':session.average);
     const goodContact=hasShots?contactBreakdown(sessionShots).goodRate:'Not recorded';
-    const total=hasShots?sessionShots.length:(Number(session.count)||0);
+    const total=Number(session.count)||sessionShots.length;
 
     rows.push([
       'Session Summary',
@@ -2419,9 +2424,13 @@ function exportCSV(){
         shot.time||''
       ]);
     });
+    (Array.isArray(session.batches)?session.batches:[]).forEach(batch=>{
+      rows.push(['Practice Batch',session.date||'',session.duration||'',total,average,goodContact,batch.club||'',batch.averageCarry==null?'':batch.averageCarry,'',batch.direction||'',batch.notes||'',batch.time||'']);
+      const c=batch.contacts||{};Object.entries(c).forEach(([quality,count])=>{if(Number(count)>0)rows.push(['Batch Contact Count',session.date||'',session.duration||'',total,average,goodContact,batch.club||'',batch.averageCarry==null?'':batch.averageCarry,quality,count,'',batch.time||'']);});
+    });
   });
 
-  const csv=rows.map(row=>row.map(csvCell).join(',')).join('\r\n');
+  const csv=rows.map(row=>row.map(csvCell).join(',' )).join('\r\n');
   const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'});
   const url=URL.createObjectURL(blob);
   const a=document.createElement('a');
@@ -2650,7 +2659,7 @@ function buildCoachAnalysis(){
   }
   if(!strengths.length)strengths.push({title:'More data needed',body:'As you record more shots and rounds, GolfMate will highlight reliable strengths instead of drawing conclusions from a small sample.'});
   if(!weaknesses.length)weaknesses.push({title:'No confirmed priority yet',body:'There is not enough consistent evidence to identify a clear weakness. Keep recording your normal practice and round statistics where convenient.'});
-  const confidence='Based on '+practiceShots.length+' shot-level practice entries and '+rounds.length+' completed 18-hole rounds. This first version uses transparent on-device rules, not generative AI, and does not claim that a practice pattern caused a scoring result. Optional round statistics are only analysed when explicitly recorded. Greens in Regulation is not used yet because the current tracker does not distinguish a confirmed miss from an unrecorded value.';
+  const confidence='Based on '+practiceShots.length+' individual or batch contact records and '+rounds.length+' completed 18-hole rounds. This first version uses transparent on-device rules, not generative AI, and does not claim that a practice pattern caused a scoring result. Optional round statistics are only analysed when explicitly recorded. Greens in Regulation is not used yet because the current tracker does not distinguish a confirmed miss from an unrecorded value.';
   return {practiceShots:practiceShots.length,rounds:rounds.length,average,headline,overview,strengths,weaknesses,nextTitle,nextStep,confidence};
 }
 function renderAICoach(){
