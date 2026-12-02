@@ -1433,6 +1433,26 @@ button,input,select,textarea,.dashboard-coach-link,
   }
 }
 
+
+/* Match Practice primary actions and saved status to Round Tracker fairway green */
+#practice #addShotButton,
+#practice #saveButton:disabled,
+#practice .confirmation{
+  background:var(--good)!important;
+  border:1px solid var(--good)!important;
+  color:#071A12!important;
+  font-weight:850!important;
+}
+#practice .confirmation{
+  display:inline-block;
+  padding:9px 12px;
+  border-radius:12px;
+  line-height:1.4;
+}
+#practice #addShotButton{
+  border-radius:12px!important;
+}
+
 </style>
 </head>
 <body>
