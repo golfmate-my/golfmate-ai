@@ -2324,10 +2324,8 @@ function renderSessions(){
     const dayShots=entries.flatMap(({session})=>Array.isArray(session.shots)?session.shots:[]);
     const dayBatches=entries.flatMap(({session})=>Array.isArray(session.batches)?session.batches:[]);
     const dailyMetrics=contactBreakdown(dayShots);
-    const totalShots=entries.reduce((sum,{session})=>{
-      const shotCount=Array.isArray(session.shots)?session.shots.length:0;
-      const recordedCount=Number(session.count); return sum+(Number.isFinite(recordedCount)&&recordedCount>0?recordedCount:shotCount);
-    },0);
+    const totalShots=entries.reduce((sum,{session})=>sum+(Number(session.count)||((Array.isArray(session.shots)?session.shots.length:0)+(Array.isArray(session.batches)?session.batches.length:0))),0);
+    const totalLabel=entries.every(({session})=>session.countMode==='practice-records')?'total practice records':'total shots / records';
     const totalDuration=entries.reduce((sum,{session})=>sum+(Number(session.duration)||0),0);
     const legacyEntries=entries.filter(({session})=>!Array.isArray(session.shots)||session.shots.length===0);
     const batchMetrics=batchContactSummary(dayBatches);
@@ -2372,7 +2370,7 @@ function renderSessions(){
             <span class="history-date-count">${entries.length} ${entries.length===1?'practice':'practices'}</span>
           </span>
           <span class="history-date-meta">
-            <span>${totalShots} total shots</span>
+            <span>${totalShots} ${totalLabel}</span>
             <span>${totalDuration} minutes total</span>
             <span class="session-card-rate">${goodContactLabel} good contact</span>
           </span>
@@ -2866,7 +2864,7 @@ function renderDashboard(){
   const practiceSessions=(()=>{try{const data=JSON.parse(localStorage.getItem('gm_sessions')||'[]');return Array.isArray(data)?data:[];}catch(e){return Array.isArray(sessions)?sessions:[];}})();
   const practiceRecords=practiceSessions.reduce((n,s)=>n+(Array.isArray(s.shots)?s.shots.length:0)+(Array.isArray(s.batches)?s.batches.length:0)+((!Array.isArray(s.shots)||!s.shots.length)&&(!Array.isArray(s.batches)||!s.batches.length)?1:0),0);
   $('dashboardShotTotal').textContent=practiceRecords;
-  const roundRow=r=>'<div class="dashboard-mini-row"><span>'+escapeHTML(r.course)+'<small style="display:block;color:var(--muted)">'+escapeHTML(r.date||'Date not set')+'</small></span><strong>'+r.score+' shots</strong></div>';
+  const roundRow=r=>'<div class="dashboard-mini-row"><span>'+escapeHTML(r.course)+'<small style="display:block;color:var(--muted)">'+escapeHTML(r.date||'Date not set')+'</small></span><strong>'+r.score+' strokes</strong></div>';
   const practiceRow=s=>{const n=(Array.isArray(s.shots)?s.shots.length:0)+(Array.isArray(s.batches)?s.batches.length:0)||1;return '<div class="dashboard-mini-row"><span>Practice session<small style="display:block;color:var(--muted)">'+escapeHTML(s.date||'Date not set')+'</small></span><strong>'+n+' records</strong></div>';};
   const recentRounds=rounds.slice(0,3),olderRounds=rounds.slice(3);
   const sortedPractice=practiceSessions.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
