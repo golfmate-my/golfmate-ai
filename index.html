@@ -2005,8 +2005,22 @@ function persistDraft(){
   catch(e){console.warn('Could not save practice draft',e);}
 }
 function restoreDraft(){
-  try{const draft=JSON.parse(localStorage.getItem(DRAFT_KEY)||'null');if(!draft||!Array.isArray(draft.shots))return;shots=draft.shots;if(draft.date)$('practiceDate').value=draft.date;if(draft.duration)$('duration').value=draft.duration;saved=Boolean(draft.saved);}
-  catch(e){console.warn('Could not restore practice draft',e);}
+  try{
+    const draft=JSON.parse(localStorage.getItem(DRAFT_KEY)||'null');
+    if(!draft||!Array.isArray(draft.shots))return;
+    // A saved draft is already safely stored in gm_sessions. Never reopen the
+    // logger in a locked state after a page refresh; start a fresh session.
+    if(draft.saved===true){
+      shots=[];
+      saved=false;
+      localStorage.removeItem(DRAFT_KEY);
+      return;
+    }
+    shots=draft.shots;
+    if(draft.date)$('practiceDate').value=draft.date;
+    if(draft.duration)$('duration').value=draft.duration;
+    saved=false;
+  }catch(e){console.warn('Could not restore practice draft',e);}
 }
 function setPracticeState(){
   const disabled=saved;$('practiceDate').disabled=disabled;$('duration').disabled=disabled;
