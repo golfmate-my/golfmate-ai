@@ -1536,6 +1536,7 @@ button,input,select,textarea,.dashboard-coach-link,
     <div id="savedConfirmation" class="confirmation hidden" role="status">Saved successfully. Your practice is safe in History.</div>
     <div class="saved-actions"><button class="secondary" id="saveButton" onclick="saveSession()">Save Session</button><button class="secondary hidden" id="newPracticeButton" onclick="startNewPractice()">Start New Practice</button></div>
   </div>
+  <div class="card"><div class="section-title">Latest Batch Recorded</div><div id="lastShot"><div class="last-shot-empty">Your latest batch will appear here after you add one.</div></div></div>
 </section><section id="history" class="hidden">
   <h1>Practice History</h1>
   <div class="sub">Your saved range sessions.</div>
@@ -1646,7 +1647,8 @@ function updateBatchTotal(){
 function resetBatchInputs(){batchCategories.forEach(c=>$(c.id).value='0');$('batchAverageCarry').value='';$('notes').value='';updateBatchTotal();}
 function persistDraft(){
   try{
-    if(shots.length||saved){
+    const hasPendingBatch= batchCategories.some(c=>Number($(c.id).value)>0)||$('batchAverageCarry').value||$('notes').value.trim();
+    if(shots.length||saved||hasPendingBatch){
       localStorage.setItem(DRAFT_KEY,JSON.stringify({
         date:$('practiceDate').value,
         duration:$('duration').value,
@@ -1768,7 +1770,7 @@ function renderContactByClub(list,prefix='club'){
           <strong>${escapeHTML(shot.contact||'Contact not recorded')} · ${escapeHTML(shot.direction||'Direction not recorded')}</strong>
           <small>${escapeHTML(shot.time||'Time not recorded')}${shot.notes?` · ${escapeHTML(shot.notes)}`:''}</small>
         </div>
-        <span class="club-shot-distance">${shot.carry==null||shot.carry===''?'—':escapeHTML(shot.carry)+'m'}</span>
+        <span class="club-shot-distance">${shot.carry!=null?escapeHTML(shot.carry)+'m':shot.batchAverageCarry!=null?'Avg '+escapeHTML(shot.batchAverageCarry)+'m':'—'}</span>
       </div>`).join('');
 
     return `
@@ -1808,10 +1810,10 @@ function update(){
   $('lastShot').innerHTML=last?`
     <div class="last-shot">
       <div class="last-shot-main">
-        <strong>${escapeHTML(last.club)} · ${escapeHTML(last.carry)}m</strong>
-        <small>${escapeHTML(last.batchCategory||last.contact)} · ${escapeHTML(last.time||'')}${last.notes?' · '+escapeHTML(last.notes):''}</small>
+        <strong>${escapeHTML(last.club)} · ${last.batchAverageCarry!=null?'Avg '+escapeHTML(last.batchAverageCarry)+'m':'Carry not recorded'}</strong>
+        <small>${escapeHTML(last.time||'')} · 10-ball batch</small>
       </div>
-      <button class="danger" style="padding:8px 10px;font-size:11px" onclick="deleteShot(0)" ${saved?'disabled':''}>Undo</button>
+      <button class="danger" style="padding:8px 10px;font-size:11px" onclick="deleteLastBatch()" ${saved?'disabled':''}>Undo batch</button>
     </div>`:
     '<div class="last-shot-empty">Your latest shot will appear here after you add one.</div>';
 
@@ -1819,9 +1821,11 @@ function update(){
   persistDraft();
 }
 
-function deleteShot(i){
-  if(saved)return;
-  shots.splice(i,1);
+function deleteLastBatch(){
+  if(saved||!shots.length)return;
+  const latest=shots[0];
+  if(latest.batchId)shots=shots.filter(shot=>shot.batchId!==latest.batchId);
+  else shots.shift();
   update();
 }
 
