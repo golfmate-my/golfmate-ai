@@ -2722,7 +2722,7 @@ function buildCoachAnalysis(){
   }
   if(directionPattern&&directionTotal>=2){
     const share=directionPattern[1]/directionTotal*100;
-    strengths.push({title:'Most recorded shot shape: '+directionPattern[0],body:directionPattern[1]+' of '+directionTotal+' balls with a recorded shape ('+share.toFixed(0)+'%). This describes the pattern you entered; it is not automatically a miss. Compare it with the shape you intended.'});
+    strengths.push({title:'Most recorded shot shape: '+directionPattern[0],body:directionPattern[1]+' of '+directionTotal+' practice records with a recorded shape ('+share.toFixed(0)+'%). This describes the pattern you entered; it is not automatically a miss. Compare it with the shape you intended.'});
   }
   const carryRows=clubRows.filter(v=>v.carry!==null).sort((a,b)=>b.carry-a.carry);
   carryRows.forEach(item=>{
@@ -2750,7 +2750,7 @@ function buildCoachAnalysis(){
   }else if(weakClub){
     const issue=Object.entries(weakClub.counts).filter(([key,n])=>!['excellent','good'].includes(key)&&n>0).sort((a,b)=>b[1]-a[1])[0];
     nextTitle='Build a better '+weakClub.club+' contact pattern';
-    nextStep='At your next range visit, hit a controlled set of 10–15 '+weakClub.club+' balls at a comfortable tempo. Record the Pure / Good / Fat / Thin / Topped split. Focus on centred contact and balance rather than distance. Your current recorded Pure / Good rate is '+weakClub.rate.toFixed(0)+'% from '+weakClub.total+' contacts'+(issue?'; '+issue[0]+' is the most frequent issue.':'.');
+    nextStep='At your next range visit, hit a controlled set with '+weakClub.club+' at a comfortable tempo. Estimate the Pure / Good / Fat / Thin / Topped split. Focus on centred contact and balance rather than distance. Your current Pure / Good estimate is '+weakClub.rate.toFixed(0)+'%'+(issue?'; '+issue[0]+' is the most common issue.':'.');
   }else if(contactCount>0&&goodRate<70){
     nextTitle='Improve strike quality before chasing distance';
     nextStep='Use a mid-iron for 10–15 half-to-three-quarter swings. Keep the finish balanced and note whether contact is Pure, Good, Fat or Thin. Compare the next set with your current '+goodRate.toFixed(0)+'% Pure / Good rate.';
@@ -2814,8 +2814,8 @@ function buildCoachAnalysis(){
   const incidentSummary=incidentLabels.length?'; round incidents: '+incidentLabels.map(([k,label])=>label+' '+incidentTotals[k]).join(', '):'';
   const confidence='Based on '+practiceEntries+' saved practice records, '+practiceSessions.length+' practice sessions and '+rounds.length+' completed 18-hole rounds'+incidentSummary+'. Percentage-based contact is estimated per set; individual shot entries remain individual records. Batch average carry is treated as a set-level average. Small samples are shown as early signals. This is transparent on-device analysis, not a generative AI diagnosis.';
   const breakdown='<div class="coach-breakdown-summary"><strong>'+practiceEntries+'</strong><span>practice records</span><strong>'+batchSets.length+'</strong><span>practice sets</span><strong>'+(goodRate===null?'—':goodRate.toFixed(0)+'%')+'</strong><span>Pure / Good</span></div>'+
-    (clubRows.length?'<div class="coach-breakdown-clubs">'+clubRows.sort((a,b)=>b.total-a.total).map(item=>'<div class="coach-breakdown-club"><div><strong>'+escapeHTML(item.club)+'</strong><span>'+(item.total?item.total+' contact results':item.carryBalls+' balls; contact not recorded')+'</span></div><div class="coach-breakdown-rate">'+(item.rate===null?'—':item.rate.toFixed(0)+'%')+'</div></div>').join('')+'</div>':'')+
-    (carryRows.length?'<p class="coach-breakdown-note">Carry references: '+carryRows.map(item=>escapeHTML(item.club)+' '+item.carry.toFixed(0)+'m ('+item.carryBalls+' balls)').join(' · ')+'</p>':'');
+    (clubRows.length?'<div class="coach-breakdown-clubs">'+clubRows.sort((a,b)=>b.total-a.total).map(item=>'<div class="coach-breakdown-club"><div><strong>'+escapeHTML(item.club)+'</strong><span>'+(item.sets?item.sets+' percentage-based sets':item.total?item.total+' recorded shots':item.carryBalls+' shot / set averages; contact not recorded')+'</span></div><div class="coach-breakdown-rate">'+(item.rate===null?'—':item.rate.toFixed(0)+'%')+'</div></div>').join('')+'</div>':'')+
+    (carryRows.length?'<p class="coach-breakdown-note">Carry references: '+carryRows.map(item=>escapeHTML(item.club)+' '+item.carry.toFixed(0)+'m ('+item.carryBalls+' shot / set averages)').join(' · ')+'</p>':'');
   const practiceInsights=[...strengths,...weaknesses].filter(x=>/contact|carry|club|shot shape|practice/i.test(x.title));
   const roundInsights=[...strengths,...weaknesses].filter(x=>/fairway|putt|penalt|incident|double bogey|course/i.test(x.title));
   const roundPriority=weaknesses.find(x=>/penalt|incident/i.test(x.title))||weaknesses.find(x=>/fairway|putt|double bogey/i.test(x.title))||strengths.find(x=>/fairway|putt|double bogey/i.test(x.title));
