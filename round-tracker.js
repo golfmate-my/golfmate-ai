@@ -222,6 +222,26 @@
     const s=document.createElement("style");
     s.id="gmRoundStyles";
     s.textContent=`
+
+      /* App-wide Round Tracker type, spacing and shape standards */
+      #roundTracker .gm-card,#roundTracker .gm-player,#roundTracker .gm-agreement,
+      #roundTracker .gm-hole-hero{
+        border-radius:12px!important;
+      }
+      #roundTracker .gm-player h3,
+      #roundTracker .gm-card>.section-title,
+      #roundTracker .section-title{
+        font-size:15px!important;line-height:1.3!important;font-weight:800!important;
+      }
+      #roundTracker button{
+        border-radius:12px!important;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;
+        font-size:13px!important;line-height:1.25!important;min-height:40px;
+      }
+      #roundTracker input,#roundTracker select,#roundTracker textarea{
+        border-radius:12px!important;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;
+        font-size:14px!important;min-height:44px;line-height:1.3!important;
+      }
+      #roundTracker label{font-size:12px!important;line-height:1.3!important;font-weight:650}
       /* Match the selected Round tab to the Home AI Coach green-and-gold theme */
       #roundTracker.gm-active-view .gm-card,
       #roundTracker.gm-active-view .gm-player,
