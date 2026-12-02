@@ -1614,7 +1614,16 @@ nav button:active:not(:disabled){transform:scale(.96)}
 .ai-coach-clean .coach-priority{border-color:rgba(216,189,123,.35);background:linear-gradient(135deg,rgba(216,189,123,.09),var(--panel) 72%)}
 .ai-coach-clean .coach-next{margin-top:0}
 .coach-brief-list .coach-item{padding-top:9px;margin-top:9px}
-.coach-brief-list .coach-item p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.coach-brief-list .coach-item p{display:block;overflow:visible}
+.coach-focus-details{margin-top:12px;border-top:1px solid var(--line)}
+.coach-focus-details summary{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 1px 2px;font-size:11px;font-weight:750;color:var(--gold);cursor:pointer;list-style:none}
+.coach-focus-details summary::-webkit-details-marker{display:none}
+.coach-focus-details[open] summary{padding-bottom:8px}
+.coach-focus-details[open] .coach-focus-chevron{transform:rotate(45deg)}
+.coach-focus-chevron{font-size:17px;line-height:1;transition:transform .15s}
+.coach-focus-detail-content{padding-top:4px}
+.coach-focus-detail-content .coach-practice-breakdown{margin:8px 0 4px}
+.coach-focus-detail-content .coach-brief-list{margin-top:8px}
 .coach-more{border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
 .coach-more summary{display:flex;justify-content:space-between;align-items:center;padding:15px;font-size:13px;font-weight:750;cursor:pointer;list-style:none}
 .coach-more summary::-webkit-details-marker{display:none}
@@ -1958,8 +1967,13 @@ nav button:active:not(:disabled){transform:scale(.96)}
     <div class="coach-label">YOUR MAIN FOCUS</div>
     <h2 id="coachHeadline">Your coaching insights will build as you record data.</h2>
     <p class="coach-highlight" id="coachOverview">Record practice shots and completed rounds to start building your performance picture.</p>
-    <div class="coach-practice-breakdown" id="coachPracticeBreakdown"></div>
-    <div class="coach-brief-list" id="coachWeaknesses"></div>
+    <details class="coach-focus-details">
+      <summary><span>View performance details</span><span class="coach-focus-chevron">＋</span></summary>
+      <div class="coach-focus-detail-content">
+        <div class="coach-practice-breakdown" id="coachPracticeBreakdown"></div>
+        <div class="coach-brief-list" id="coachWeaknesses"></div>
+      </div>
+    </details>
   </div>
   <div class="coach-panel coach-next">
     <div class="coach-label">ONE ACTION TO TAKE</div>
