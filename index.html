@@ -3038,8 +3038,8 @@ function loadGMSampleData(){
     gmMakeTestRound(2,'Forest','Hills','Red',2)
   ];
   const testSessions=gmMakeTestPracticeSessions();
-  const rounds=[...oldRounds,...testRounds.filter(r=>!oldRounds.some(x=>x&&x.id===r.id))];
-  const sessions=[...oldSessions,...testSessions.filter(s=>!oldSessions.some(x=>x&&x.id===s.id))];
+  const rounds=[...testRounds.filter(r=>!oldRounds.some(x=>x&&x.id===r.id)),...oldRounds];
+  const sessions=[...testSessions.filter(s=>!oldSessions.some(x=>x&&x.id===s.id)),...oldSessions];
   try{
     localStorage.setItem('gm_round_tracker_sessions_v1',JSON.stringify(rounds));
     localStorage.setItem('gm_sessions',JSON.stringify(sessions));
@@ -3061,7 +3061,11 @@ function removeGMSampleData(){
   try{
     localStorage.setItem('gm_round_tracker_sessions_v1',JSON.stringify(keptRounds));
     localStorage.setItem('gm_sessions',JSON.stringify(keptSessions));
-  }catch(e){alert('Could not remove the sample records. Your data has not been intentionally cleared.');return;}
+  }catch(e){
+    try{localStorage.setItem('gm_round_tracker_sessions_v1',JSON.stringify(rounds));localStorage.setItem('gm_sessions',JSON.stringify(sessions));}catch(restoreError){}
+    alert('Could not remove the sample records. Your existing data has been preserved as far as browser storage allows.');
+    return;
+  }
   refreshVisibleData('gm_round_tracker_sessions_v1');
   refreshVisibleData('gm_sessions');
   $('gmTestDataStatus').textContent='Sample test records removed. All non-test records were kept.';
