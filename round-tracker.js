@@ -51,20 +51,21 @@
       layouts: ["18-hole course"],
       nines: {
         "Menteri Besar": [
-          [1,4,null,360],[2,5,null,438],[3,4,null,350],
-          [4,3,null,155],[5,4,null,355],[6,4,null,340],
-          [7,3,null,145],[8,5,null,470],[9,4,null,350]
+          [1,4,1,yd(358),yd(335),yd(300)],[2,4,3,yd(439),yd(408),yd(387)],[3,3,5,yd(166),yd(145),yd(115)],
+          [4,4,7,yd(357),yd(333),yd(290)],[5,5,9,yd(474),yd(427),yd(400)],[6,5,11,yd(475),yd(455),yd(371)],
+          [7,4,13,yd(383),yd(348),yd(330)],[8,3,15,yd(151),yd(131),yd(120)],[9,4,17,yd(399),yd(379),yd(343)]
         ],
         "PKNS": [
-          [10,4,null,350],[11,4,null,293],[12,5,null,470],
-          [13,3,null,155],[14,3,null,167],[15,4,null,350],
-          [16,5,null,475],[17,4,null,350],[18,4,null,355]
+          [10,4,2,yd(357),yd(343),yd(289)],[11,4,4,yd(383),yd(278),yd(246)],[12,3,6,yd(144),yd(126),yd(108)],
+          [13,5,8,yd(510),yd(468),yd(393)],[14,3,10,yd(193),yd(167),yd(151)],[15,4,12,yd(390),yd(371),yd(306)],
+          [16,4,14,yd(384),yd(340),yd(302)],[17,4,16,yd(401),yd(360),yd(310)],[18,5,18,yd(490),yd(460),yd(405)]
         ]
       },
-      tees: ["Club tee"],
-      teeIndex: {"Club tee":3},
+      tees: ["Blue","White","Red"],
+      teeIndex: {Blue:3,White:4,Red:5},
       allowedSecondNines: {"Menteri Besar":["PKNS"],"PKNS":["Menteri Besar"]},
-      provisional: true
+      provisional: true,
+      verified: "Published scorecard data; confirm current tee placements with the club"
     },
 
     kgns: {
@@ -73,26 +74,26 @@
       ninesByLayout: {
         "Agong Course": {
           Agong: [
-            [1,5,7,508],[2,4,1,405],[3,4,13,331],
-            [4,3,15,184],[5,4,3,396],[6,5,9,445],
-            [7,3,11,170],[8,4,17,363],[9,4,5,394]
+            [1,5,9,508,486,457],[2,4,3,405,386,306],[3,4,11,331,319,299],
+            [4,3,13,184,171,159],[5,4,1,396,355,319],[6,5,17,445,431,418],
+            [7,3,15,170,150,136],[8,4,7,363,341,317],[9,4,5,394,371,358]
           ],
           Tunku: [
-            [10,4,10,384],[11,5,14,515],[12,4,4,335],
-            [13,3,18,166],[14,4,2,386],[15,4,null,380],
-            [16,5,null,480],[17,3,null,165],[18,4,null,370]
+            [10,4,4,384,361,336],[11,5,14,515,501,486],[12,4,12,335,321,306],
+            [13,3,16,166,136,124],[14,4,2,386,357,329],[15,3,10,180,162,128],
+            [16,4,8,329,310,291],[17,5,18,453,433,422],[18,4,6,387,363,344]
           ]
         },
         "Sultan Course": {
           Sultan: [
-            [1,4,5,394],[2,4,13,317],[3,4,1,382],
-            [4,3,15,188],[5,5,null,505],[6,4,11,340],
-            [7,4,9,304],[8,3,17,138],[9,4,7,364]
+            [1,4,5,yd(394),yd(366),yd(329)],[2,4,13,yd(317),yd(296),yd(265)],[3,4,3,yd(382),yd(361),yd(324)],
+            [4,3,15,yd(188),yd(176),yd(131)],[5,5,1,yd(505),yd(458),yd(415)],[6,4,11,yd(340),yd(321),yd(281)],
+            [7,4,9,yd(304),yd(281),yd(247)],[8,3,17,yd(138),yd(117),yd(97)],[9,4,7,yd(364),yd(332),yd(303)]
           ],
           Tun: [
-            [10,4,14,318],[11,3,18,154],[12,5,4,461],
-            [13,3,null,142],[14,4,null,293],[15,4,null,408],
-            [16,5,null,465],[17,3,null,194],[18,4,null,365]
+            [10,4,14,yd(318),yd(298),yd(269)],[11,3,18,yd(154),yd(129),yd(105)],[12,5,4,yd(461),yd(437),yd(387)],
+            [13,3,16,yd(142),yd(124),yd(91)],[14,4,10,yd(293),yd(274),yd(239)],[15,4,2,yd(408),yd(380),yd(339)],
+            [16,5,6,yd(465),yd(449),yd(441)],[17,3,12,yd(194),yd(170),yd(114)],[18,4,8,yd(365),yd(341),yd(300)]
           ]
         }
       },
@@ -100,9 +101,10 @@
         "Agong Course": {"Agong":["Tunku"],"Tunku":["Agong"]},
         "Sultan Course": {"Sultan":["Tun"],"Tun":["Sultan"]}
       },
-      tees: ["Club tee"],
-      teeIndex: {"Club tee":3},
-      provisional: true
+      tees: ["Blue","White","Red"],
+      teeIndex: {Blue:3,White:4,Red:5},
+      provisional: true,
+      verified: "Published scorecard data; confirm current tee placements with the club"
     }
   };
 
@@ -506,7 +508,7 @@
       b.type="button";
       b.textContent="Round";
       b.addEventListener("click",showRound);
-      nav.insertBefore(b,nav.lastElementChild);
+      nav.appendChild(b);
       nav.addEventListener("click",e=>{
         const clicked=e.target.closest("button");
         if(clicked&&clicked!==b){
@@ -730,7 +732,9 @@
   function readPlayerCard(c){return {name:c.querySelector("[data-player-name]").value,handicap:c.querySelector("[data-player-handicap]").value};}
 
   function renderPlayerSetup(values) {
-    const list=values||[{name:"",handicap:""}];
+    let savedProfile={};
+    try{savedProfile=JSON.parse(localStorage.getItem("gm_player_profile_v1")||"{}")||{};}catch(e){}
+    const list=values||[{name:savedProfile.name||"",handicap:savedProfile.handicap??""}];
     $("gmPlayersSetup").innerHTML=list.slice(0,4).map((p,i)=>`
       <div class="gm-agreement" data-player-card>
         <div class="gm-row"><strong>Player ${i+1}</strong>${i>0?'<button type="button" class="secondary" data-remove-player>Remove</button>':""}</div>
