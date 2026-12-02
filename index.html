@@ -483,6 +483,12 @@ nav{backdrop-filter:blur(14px);background:color-mix(in srgb,var(--panel) 94%,tra
 .dashboard-welcome-logo span{color:#e4c477}
 .dashboard-welcome-tag{font-size:8px;letter-spacing:1.45px;color:#c5d1d6;margin-top:4px}
 .dashboard-welcome-mark{width:45px;height:45px;border:1.5px solid #d8b978;border-radius:50%;display:grid;place-items:center;color:#e7c879;font-size:26px}
+.dashboard-welcome-mark{padding:0;background:rgba(8,19,33,.28);cursor:pointer;transition:transform .15s ease}
+.dashboard-welcome-mark:active{transform:scale(.94)}
+.dashboard-welcome-mark:focus-visible{outline:2px solid #f1ca76;outline-offset:3px}
+#profile .profile-player-card{border-color:color-mix(in srgb,var(--good) 45%,var(--line))}
+#profile .profile-player-card .section-title{color:var(--gold);letter-spacing:1px}
+
 .dashboard-welcome-copy{padding-top:24px}
 .dashboard-welcome-greeting{font-size:26px;font-weight:850;letter-spacing:-.7px;color:#fff}
 .dashboard-welcome-sub{font-size:16px;color:#c8d4d9;margin-top:5px}
@@ -1292,10 +1298,10 @@ nav button.active{
   <div class="dashboard-welcome">
     <div class="dashboard-welcome-brand">
       <div><div class="dashboard-welcome-logo">GolfMate <span>AI</span></div><div class="dashboard-welcome-tag">TRACK. IMPROVE. PLAY BETTER.</div></div>
-      <div class="dashboard-welcome-mark" aria-hidden="true">♙</div>
+      <button type="button" class="dashboard-welcome-mark" id="profileShortcut" aria-label="Open player profile" onclick="openPlayerProfile()">♙</button>
     </div>
     <div class="dashboard-welcome-copy">
-      <div class="dashboard-welcome-greeting">Welcome back, Golfer.</div>
+      <div class="dashboard-welcome-greeting" id="dashboardGreeting">Welcome back, Golfer.</div>
       <div class="dashboard-welcome-sub">Let’s keep improving.</div>
     </div>
   </div>
@@ -1465,11 +1471,22 @@ nav button.active{
 </section>
 
 <section id="profile" class="hidden">
-  <h1>My GolfMate</h1>
-  <div class="sub">Your golfing journey starts here.</div>
-
+  <button type="button" class="secondary back-button" onclick="showTab('dashboard')">← Back Home</button>
+  <h1>Player Profile</h1>
+  <div class="sub">Your details personalise your GolfMate experience.</div>
+  <div class="card profile-player-card">
+    <div class="section-title">PLAYER DETAILS</div>
+    <label for="profilePlayerName">Player name</label>
+    <input id="profilePlayerName" type="text" maxlength="30" autocomplete="given-name" placeholder="Enter your name">
+    <label for="profileHandicap">Handicap</label>
+    <input id="profileHandicap" type="number" min="0" max="54" step="0.1" placeholder="e.g. 28">
+    <label for="profileHomeCourse">Home course (optional)</label>
+    <input id="profileHomeCourse" type="text" maxlength="60" placeholder="e.g. KGPA">
+    <button type="button" class="full" id="savePlayerProfile">Save Profile</button>
+    <div id="profileSaveStatus" class="confirmation hidden" role="status">Profile saved.</div>
+  </div>
   <div class="card">
-    <h2>About GolfMate AI</h2>
+    <div class="section-title">ABOUT GOLFMATE AI</div>
     <p class="note">Track. Improve. Play Better.</p>
     <p class="note">Your personal golf improvement companion.</p>
     <p class="note">Prototype version 1.0</p>
@@ -1481,7 +1498,6 @@ nav button.active{
   <button class="active" onclick="showTab('dashboard',this)">Home</button>
   <button onclick="showTab('practice',this)">Practice</button>
   <button onclick="showTab('history',this)">History</button>
-  <button onclick="showTab('profile',this)">Profile</button>
 </nav>
 
 <script src="round-tracker.js"></script>
@@ -1950,6 +1966,37 @@ function getPersonalCompletedRounds(){
     return {date:r.date||'',course:r.course||'Golf round',score:total,completedAt:r.completedAt||r.date||''};
   });
 }
+const PROFILE_KEY='gm_player_profile_v1';
+function readPlayerProfile(){
+  try{const p=JSON.parse(localStorage.getItem(PROFILE_KEY)||'{}');return p&&typeof p==='object'?p:{};}
+  catch(e){return {};}
+}
+function openPlayerProfile(){showTab('profile');}
+function renderPlayerProfile(){
+  const p=readPlayerProfile();
+  $('profilePlayerName').value=p.name||'';
+  $('profileHandicap').value=p.handicap??'';
+  $('profileHomeCourse').value=p.homeCourse||'';
+  updateDashboardGreeting();
+}
+function updateDashboardGreeting(){
+  const first=String(readPlayerProfile().name||'').trim().split(/\s+/)[0];
+  $('dashboardGreeting').textContent=first?'Welcome back, '+first+'.':'Welcome back, Golfer.';
+}
+function savePlayerProfile(){
+  const name=$('profilePlayerName').value.trim();
+  const handicap=$('profileHandicap').value.trim();
+  const homeCourse=$('profileHomeCourse').value.trim();
+  if(handicap!==''&&(!Number.isFinite(Number(handicap))||Number(handicap)<0||Number(handicap)>54)){
+    $('profileSaveStatus').textContent='Please enter a handicap between 0 and 54.';
+    $('profileSaveStatus').classList.remove('hidden');return;
+  }
+  try{localStorage.setItem(PROFILE_KEY,JSON.stringify({name,handicap:handicap===''?'':Number(handicap),homeCourse}));}
+  catch(e){$('profileSaveStatus').textContent='Could not save profile on this device.';$('profileSaveStatus').classList.remove('hidden');return;}
+  $('profileSaveStatus').textContent='Profile saved.';
+  $('profileSaveStatus').classList.remove('hidden');
+  updateDashboardGreeting();
+}
 function renderDashboard(){
   const rounds=getPersonalCompletedRounds();
   const avg=rounds.length?rounds.reduce((sum,r)=>sum+r.score,0)/rounds.length:null;
@@ -2042,13 +2089,16 @@ function showTab(tab,button){
   if(active)active.classList.add('active');
   if(tab==='history')renderSessions();
   if(tab==='dashboard')renderDashboard();
+  if(tab==='profile')renderPlayerProfile();
   window.scrollTo(0,0);
 }
 
+$('savePlayerProfile').addEventListener('click',savePlayerProfile);
 $('practiceDate').addEventListener('change',persistDraft);
 $('duration').addEventListener('change',persistDraft);
 
 restoreDraft();
+renderPlayerProfile();
 update();
 renderSessions();
 renderDashboard();
