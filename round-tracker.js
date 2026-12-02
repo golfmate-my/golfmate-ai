@@ -1051,7 +1051,11 @@
       box.innerHTML='<div class="gm-muted">No completed rounds saved yet.</div>';
       return;
     }
-    box.innerHTML=rounds.slice(0,15).map((r,i)=>{
+    const sorted=rounds.slice().sort((a,b)=>String(b.completedAt||b.date||"").localeCompare(String(a.completedAt||a.date||"")));
+    const expanded=box.dataset.showAll==="true";
+    const visible=expanded?sorted:sorted.slice(0,3);
+    box.innerHTML=visible.map(r=>{
+      const i=rounds.indexOf(r);
       const players=(r.players||[]).map(p=>{
         let strokes=0,holes=0;
         (r.holes||[]).forEach((h,hi)=>{
@@ -1062,6 +1066,13 @@
       });
       return `<div class="gm-agreement"><strong>${esc(r.date)}</strong><div class="gm-muted">${esc(r.course||"")} · ${esc(r.layout||"")} · ${esc(r.tee)} Tee${r.isTestData?" · TEST DATA":""}</div><div class="gm-small">${players.join(" · ")}</div><button class="secondary gm-action" data-view-round="${i}">View Summary</button></div>`;
     }).join("");
+    if(sorted.length>3){
+      const toggle=document.createElement("button");
+      toggle.type="button";toggle.className="secondary gm-action";
+      toggle.textContent=expanded?"Show recent 3":"View more rounds";
+      toggle.addEventListener("click",()=>{box.dataset.showAll=expanded?"false":"true";renderPreviousRounds();});
+      box.appendChild(toggle);
+    }
     box.querySelectorAll("[data-view-round]").forEach(b=>b.addEventListener("click",()=>{
       round=rounds[Number(b.dataset.viewRound)];
       renderRoundSummary();
