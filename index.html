@@ -1855,16 +1855,14 @@ nav button:active:not(:disabled){transform:scale(.96)}
   </div>
 
   <div class="card practice-log-card">
-    <div class="practice-card-heading"><div><div class="practice-eyebrow">RANGE SET</div><div class="section-title">Log a group of shots</div></div><div class="shot-number" id="practiceShotNumber">0 BALLS</div></div>
-    <p class="practice-helper">Choose a club and record any number of balls. Add another set when you change clubs or focus.</p>
+    <div class="practice-card-heading"><div><div class="practice-eyebrow">RANGE SET</div><div class="section-title">Log a practice set</div></div><div class="shot-number" id="practiceShotNumber">0 SETS</div></div>
+    <p class="practice-helper">Choose a club and estimate the contact percentages for the set. No need to count individual shots.</p>
     <label for="batchClub">Club</label><select id="batchClub"><option>Driver</option><option>3 Wood</option><option>5 Wood</option><option>Hybrid</option><option>4 Iron</option><option>5 Iron</option><option>6 Iron</option><option>7 Iron</option><option>8 Iron</option><option>9 Iron</option><option>PW</option><option>GW</option><option>SW</option><option>LW</option></select>
-    <div class="practice-field-heading"><label for="batchCount">Number of balls</label><span>FLEXIBLE SET SIZE</span></div>
-    <div class="carry-stepper"><button type="button" class="stepper-button" onclick="adjustBatchCount(-1)">−</button><div class="carry-value-wrap"><input type="number" id="batchCount" min="1" max="500" step="1" inputmode="numeric" placeholder="e.g. 12"><span>balls</span></div><button type="button" class="stepper-button" onclick="adjustBatchCount(1)">+</button></div>
     <div class="practice-distance-heading"><label for="batchCarry">Average carry</label><span>METRES · OPTIONAL</span></div>
     <div class="carry-stepper"><button type="button" class="stepper-button" onclick="adjustBatchCarry(-1)">−</button><div class="carry-value-wrap"><input type="number" id="batchCarry" min="1" max="400" inputmode="decimal" placeholder="—"><span>m</span></div><button type="button" class="stepper-button" onclick="adjustBatchCarry(1)">+</button></div>
-    <div class="practice-field-heading"><label>Contact breakdown</label><span>HOW MANY OF EACH?</span></div>
-    <div class="batch-contact-grid"><label>Pure<input type="number" id="batchExcellent" min="0" step="1" inputmode="numeric"></label><label>Good<input type="number" id="batchGood" min="0" step="1" inputmode="numeric"></label><label>Fat<input type="number" id="batchFat" min="0" step="1" inputmode="numeric"></label><label>Thin<input type="number" id="batchThin" min="0" step="1" inputmode="numeric"></label><label>Topped<input type="number" id="batchTopped" min="0" step="1" inputmode="numeric"></label><label>Other<input type="number" id="batchOther" min="0" step="1" inputmode="numeric"></label></div>
-    <div class="practice-helper" id="batchContactHint">Contact counts should add up to your ball count. Leave all at zero if you did not track contact.</div>
+    <div class="practice-field-heading"><label>Estimated contact breakdown</label><span>PERCENTAGES · NO BALL COUNT</span></div>
+    <div class="batch-contact-grid"><label>Pure<select id="batchExcellent" onchange="updateBatchPercentages()"><option value="0">0%</option><option value="5">5%</option><option value="10">10%</option><option value="15">15%</option><option value="20">20%</option><option value="25">25%</option><option value="30">30%</option><option value="35">35%</option><option value="40">40%</option><option value="45">45%</option><option value="50">50%</option><option value="55">55%</option><option value="60">60%</option><option value="65">65%</option><option value="70">70%</option><option value="75">75%</option><option value="80">80%</option><option value="85">85%</option><option value="90">90%</option><option value="95">95%</option><option value="100">100%</option></select></label><label>Good<select id="batchGood" onchange="updateBatchPercentages()"><option value="0">0%</option><option value="5">5%</option><option value="10">10%</option><option value="15">15%</option><option value="20">20%</option><option value="25">25%</option><option value="30">30%</option><option value="35">35%</option><option value="40">40%</option><option value="45">45%</option><option value="50">50%</option><option value="55">55%</option><option value="60">60%</option><option value="65">65%</option><option value="70">70%</option><option value="75">75%</option><option value="80">80%</option><option value="85">85%</option><option value="90">90%</option><option value="95">95%</option><option value="100">100%</option></select></label><label>Fat<select id="batchFat" onchange="updateBatchPercentages()"><option value="0">0%</option><option value="5">5%</option><option value="10">10%</option><option value="15">15%</option><option value="20">20%</option><option value="25">25%</option><option value="30">30%</option><option value="35">35%</option><option value="40">40%</option><option value="45">45%</option><option value="50">50%</option><option value="55">55%</option><option value="60">60%</option><option value="65">65%</option><option value="70">70%</option><option value="75">75%</option><option value="80">80%</option><option value="85">85%</option><option value="90">90%</option><option value="95">95%</option><option value="100">100%</option></select></label><label>Thin<select id="batchThin" onchange="updateBatchPercentages()"><option value="0">0%</option><option value="5">5%</option><option value="10">10%</option><option value="15">15%</option><option value="20">20%</option><option value="25">25%</option><option value="30">30%</option><option value="35">35%</option><option value="40">40%</option><option value="45">45%</option><option value="50">50%</option><option value="55">55%</option><option value="60">60%</option><option value="65">65%</option><option value="70">70%</option><option value="75">75%</option><option value="80">80%</option><option value="85">85%</option><option value="90">90%</option><option value="95">95%</option><option value="100">100%</option></select></label><label>Topped<select id="batchTopped" onchange="updateBatchPercentages()"><option value="0">0%</option><option value="5">5%</option><option value="10">10%</option><option value="15">15%</option><option value="20">20%</option><option value="25">25%</option><option value="30">30%</option><option value="35">35%</option><option value="40">40%</option><option value="45">45%</option><option value="50">50%</option><option value="55">55%</option><option value="60">60%</option><option value="65">65%</option><option value="70">70%</option><option value="75">75%</option><option value="80">80%</option><option value="85">85%</option><option value="90">90%</option><option value="95">95%</option><option value="100">100%</option></select></label><label>Other <span id="batchOtherDisplay" class="practice-optional">100% remaining</span></label></div>
+    <div class="practice-helper" id="batchContactHint">Select percentages in 5% steps. Other is calculated automatically as the remaining percentage, so you only adjust the categories you want to track.</div>
     <label for="batchDirection">Typical shot shape <span class="practice-optional">OPTIONAL</span></label><select id="batchDirection"><option value="">Not recorded</option><option>Straight</option><option>Draw</option><option>Push-draw</option><option>Fade</option><option>Slice</option><option>Push</option><option>Pull</option><option>Hook</option><option>Pull-hook</option><option>Mixed</option></select>
     <details class="practice-notes"><summary>＋ Add a note <span>OPTIONAL</span></summary><label for="batchNotes">Set notes</label><textarea id="batchNotes" placeholder="What were you working on?"></textarea></details>
     <button class="full practice-add-shot" id="addBatchButton" onclick="addBatch()">＋ Add Set to Session</button>
@@ -1883,7 +1881,7 @@ nav button:active:not(:disabled){transform:scale(.96)}
   <div class="card practice-live-summary">
     <div class="practice-card-heading"><div><div class="practice-eyebrow">LIVE SESSION</div><div class="section-title">Your progress</div></div><span class="practice-live-indicator">● LIVE</span></div>
     <div class="practice-live-stats">
-      <div><strong id="total">0</strong><small>SHOTS LOGGED</small></div>
+      <div><strong id="total">0</strong><small>SHOTS / SETS</small></div>
       <div><strong id="average">—</strong><small>AVG CARRY</small></div>
       <div><strong id="practiceGoodRate">—</strong><small>GOOD CONTACT</small></div>
     </div>
@@ -1899,7 +1897,7 @@ nav button:active:not(:disabled){transform:scale(.96)}
   </div>
 
   <div class="card practice-last-shot-card">
-    <div class="practice-card-heading"><div><div class="practice-eyebrow">MOST RECENT</div><div class="section-title">Last shot</div></div></div>
+    <div class="practice-card-heading"><div><div class="practice-eyebrow">MOST RECENT</div><div class="section-title">Latest entry</div></div></div>
     <div id="lastShot"><div class="last-shot-empty">Your latest shot will appear here after you log one.</div></div>
   </div>
 </section>
@@ -1959,7 +1957,7 @@ nav button:active:not(:disabled){transform:scale(.96)}
 <section id="aiCoach" class="hidden ai-coach-clean">
   <button type="button" class="coach-back" onclick="showTab('dashboard')">← Home</button>
   <div class="coach-page-heading"><div class="coach-label">GOLFMATE PERFORMANCE</div><h1>AI Coach</h1><p>Your next best step to play better.</p></div>
-  <div class="coach-data-line"><span><strong id="coachPracticeShots">0</strong> balls logged</span><i></i><span><strong id="coachContactRecords">0</strong> with contact data</span><i></i><span><strong id="coachRounds">0</strong> rounds</span><i></i><span>Avg <strong id="coachAverage">—</strong></span></div>
+  <div class="coach-data-line"><span><strong id="coachPracticeShots">0</strong> practice records</span><i></i><span><strong id="coachContactRecords">0</strong> with contact data</span><i></i><span><strong id="coachRounds">0</strong> rounds</span><i></i><span>Avg <strong id="coachAverage">—</strong></span></div>
   <div class="coach-panel coach-priority">
     <div class="coach-label">YOUR MAIN FOCUS</div>
     <h2 id="coachHeadline">Your coaching insights will build as you record data.</h2>
@@ -1982,6 +1980,18 @@ nav button:active:not(:disabled){transform:scale(.96)}
       <p id="coachDrillHow">Record a few focused practice sets to unlock a targeted drill.</p>
       <div class="coach-drill-meta"><span id="coachDrillDose">10–15 balls</span><span id="coachDrillGoal">Focus on repeatable contact</span></div>
     </div>
+  </div>
+  <div class="coach-panel coach-practice-analysis">
+    <div class="coach-label">PRACTICE ANALYSIS</div><h2>Improve your technique</h2>
+    <p class="coach-highlight" id="coachPracticeOverview"></p>
+    <div class="coach-brief-list" id="coachPracticeInsights"></div>
+    <div class="coach-drill"><div class="coach-drill-kicker">PRACTICE RECOMMENDATION</div><h3 id="coachPracticeActionTitle"></h3><p id="coachPracticeAction"></p></div>
+  </div>
+  <div class="coach-panel coach-round-analysis">
+    <div class="coach-label">ROUND ANALYSIS</div><h2>Improve your course performance</h2>
+    <p class="coach-highlight" id="coachRoundOverview"></p>
+    <div class="coach-brief-list" id="coachRoundInsights"></div>
+    <div class="coach-drill"><div class="coach-drill-kicker">ON-COURSE RECOMMENDATION</div><h3 id="coachRoundActionTitle"></h3><p id="coachRoundAction"></p></div>
   </div>
   <details class="coach-more">
     <summary>More insights <span>＋</span></summary>
@@ -2032,6 +2042,7 @@ function localDate(){
   return new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
 }
 $('practiceDate').value=localDate();
+if($('batchOtherDisplay'))updateBatchPercentages();
 
 function persistDraft(){
   try{if(shots.length||batches.length||saved)localStorage.setItem(DRAFT_KEY,JSON.stringify({date:$('practiceDate').value,duration:$('duration').value,shots:shots.map(s=>({...s})),batches:batches.map(b=>({...b,contacts:{...b.contacts}})),saved}));else localStorage.removeItem(DRAFT_KEY);}
@@ -2057,32 +2068,30 @@ function restoreDraft(){
 }
 function setPracticeState(){
   const disabled=saved;
-  ['batchClub','batchCount','batchCarry','batchExcellent','batchGood','batchFat','batchThin','batchTopped','batchOther','batchDirection','batchNotes','addBatchButton'].forEach(id=>{if($(id))$(id).disabled=disabled;});$('practiceDate').disabled=disabled;$('duration').disabled=disabled;
+  ['batchClub','batchCarry','batchExcellent','batchGood','batchFat','batchThin','batchTopped','batchOther','batchDirection','batchNotes','addBatchButton'].forEach(id=>{if($(id))$(id).disabled=disabled;});$('practiceDate').disabled=disabled;$('duration').disabled=disabled;
   ['club','carry','contact','direction','notes','addShotButton'].forEach(id=>$(id).disabled=disabled);
   document.querySelectorAll('.stepper-button,.practice-choice').forEach(button=>button.disabled=disabled);
   $('saveButton').disabled=disabled;$('saveButton').textContent=disabled?'Saved successfully':'Save Session';
   $('savedConfirmation').classList.toggle('hidden',!saved);$('newPracticeButton').classList.toggle('hidden',!saved);
 }
 function toggleIndividualLogger(){ $('individualLogger').classList.toggle('hidden'); }
-function adjustBatchCount(amount){if(saved)return;const el=$('batchCount');el.value=String(Math.max(1,Math.min(500,(Number(el.value)||0)+amount)));persistDraft();}
 function adjustBatchCarry(amount){if(saved)return;const el=$('batchCarry');el.value=String(Math.max(0,Math.min(400,(Number(el.value)||0)+amount)));persistDraft();}
-function batchContactCounts(){return {excellent:Number($('batchExcellent').value)||0,good:Number($('batchGood').value)||0,fat:Number($('batchFat').value)||0,thin:Number($('batchThin').value)||0,topped:Number($('batchTopped').value)||0,other:Number($('batchOther').value)||0};}
+function batchContactPercentages(){const p={excellent:Number($('batchExcellent').value)||0,good:Number($('batchGood').value)||0,fat:Number($('batchFat').value)||0,thin:Number($('batchThin').value)||0,topped:Number($('batchTopped').value)||0};p.other=100-Object.values(p).reduce((a,b)=>a+b,0);return p;}
+function updateBatchPercentages(){const p=batchContactPercentages();const total=100-p.other;$('batchOtherDisplay').textContent=p.other>=0?p.other+'% remaining':'Over 100% — adjust values';$('batchOtherDisplay').style.color=p.other>=0?'':'#ff8585';}
 function addBatch(){
  if(saved)return;
- const count=Number($('batchCount').value), contacts=batchContactCounts(), contactTotal=Object.values(contacts).reduce((a,b)=>a+b,0);
- if(!Number.isInteger(count)||count<1||count>500){alert('Enter a valid number of balls (1–500).');return;}
- if(Object.values(contacts).some(v=>!Number.isInteger(v)||v<0)){alert('Contact counts must be whole numbers.');return;}
- if(contactTotal!==0&&contactTotal!==count){alert('Your contact counts must add up to the number of balls, or leave all contact counts at zero.');return;}
+ const percentages=batchContactPercentages(),total=Object.values(percentages).reduce((a,b)=>a+b,0);
+ if(total!==100||percentages.other<0){alert('Your selected percentages cannot exceed 100%. Other is calculated automatically as the remainder.');return;}
  const carry=$('batchCarry').value===''?null:Number($('batchCarry').value);
  if(carry!==null&&(!Number.isFinite(carry)||carry<1||carry>400)){alert('Enter a valid average carry in metres.');return;}
- batches.unshift({club:$('batchClub').value,count,averageCarry:carry,contacts,direction:$('batchDirection').value,notes:$('batchNotes').value.trim(),time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})});
- $('batchCount').value='';$('batchCarry').value='';$('batchNotes').value='';
- ['batchExcellent','batchGood','batchFat','batchThin','batchTopped','batchOther'].forEach(id=>$(id).value='');
- $('batchDirection').value='';update();
+ batches.unshift({club:$('batchClub').value,contactPercentages:percentages,averageCarry:carry,direction:$('batchDirection').value,notes:$('batchNotes').value.trim(),time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})});
+ $('batchCarry').value='';$('batchNotes').value='';
+ ['batchExcellent','batchGood','batchFat','batchThin','batchTopped'].forEach(id=>$(id).value='0');
+ updateBatchPercentages();$('batchDirection').value='';update();
 }
 function deleteBatch(i){if(saved)return;batches.splice(i,1);update();}
 function batchTotal(list=batches){return list.reduce((n,b)=>n+(Number(b.count)||0),0);}
-function batchContactSummary(list=batches){const c={excellent:0,good:0,fat:0,thin:0,topped:0,other:0};list.forEach(b=>Object.keys(c).forEach(k=>c[k]+=Number(b.contacts&&b.contacts[k])||0));const n=Object.values(c).reduce((a,v)=>a+v,0);return {counts:c,total:n,goodRate:n?Math.round((c.excellent+c.good)/n*100):null};}
+function batchContactSummary(list=batches){const c={excellent:0,good:0,fat:0,thin:0,topped:0,other:0};list.forEach(b=>{const source=b.contactPercentages||b.contacts||{};Object.keys(c).forEach(k=>c[k]+=Number(source[k])||0);});const n=Object.values(c).reduce((a,v)=>a+v,0);return {counts:c,total:n,goodRate:n?Math.round((c.excellent+c.good)/n*100):null};}
 function getSessionContactMetrics(session){
   const shots=Array.isArray(session&&session.shots)?session.shots:[];
   const batches=Array.isArray(session&&session.batches)?session.batches:[];
@@ -2094,7 +2103,7 @@ function getSessionContactMetrics(session){
 }
 function renderBatchList(list,prefix='batch'){
  if(!list.length)return '';
- return '<div class="batch-history-list">'+list.map((b,i)=>{const c=b.contacts||{},tracked=Object.values(c).reduce((a,v)=>a+(Number(v)||0),0);return '<div class="club-shot-row"><div class="club-shot-main"><strong>'+escapeHTML(b.club)+' · '+b.count+' balls</strong><small>'+(tracked?'Contact: '+['excellent','good','fat','thin','topped','other'].filter(k=>Number(c[k])>0).map(k=>k+' '+c[k]).join(', '):'Contact not recorded')+(b.direction?' · '+escapeHTML(b.direction):'')+(b.notes?' · '+escapeHTML(b.notes):'')+'</small></div><span class="club-shot-distance">'+(b.averageCarry?escapeHTML(b.averageCarry)+'m avg':'—')+'</span>'+(prefix==='live'?'<button class="danger" onclick="deleteBatch('+i+')" '+(saved?'disabled':'')+'>Undo</button>':'')+'</div>';}).join('')+'</div>';
+ return '<div class="batch-history-list">'+list.map((b,i)=>{const c=b.contactPercentages||b.contacts||{},tracked=Object.values(c).reduce((a,v)=>a+(Number(v)||0),0);const detail=b.contactPercentages?['excellent','good','fat','thin','topped','other'].filter(k=>Number(c[k])>0).map(k=>k+' '+c[k]+'%').join(', '):['excellent','good','fat','thin','topped','other'].filter(k=>Number(c[k])>0).map(k=>k+' '+c[k]).join(', ');return '<div class="club-shot-row"><div class="club-shot-main"><strong>'+escapeHTML(b.club)+' · '+(b.contactPercentages?'Practice set':(b.count||'Legacy')+' balls')+'</strong><small>'+(tracked?'Contact: '+detail:'Contact not recorded')+(b.direction?' · '+escapeHTML(b.direction):'')+(b.notes?' · '+escapeHTML(b.notes):'')+'</small></div><span class="club-shot-distance">'+(b.averageCarry?escapeHTML(b.averageCarry)+'m avg':'—')+'</span>'+(prefix==='live'?'<button class="danger" onclick="deleteBatch('+i+')" '+(saved?'disabled':'')+'>Undo</button>':'')+'</div>';}).join('')+'</div>';
 }
 function adjustCarry(amount){
   if(saved)return;
@@ -2221,17 +2230,17 @@ function renderContactByClub(list,prefix='club'){
 
 function update(){
   const balls=shots.length+batchTotal();
-  $('total').textContent=balls;
-  const distances=shots.map(s=>Number(s.carry)||Number(s.batchAverageCarry)||0).filter(v=>v>0);const bcarries=batches.filter(b=>Number(b.averageCarry)>0);const bN=bcarries.reduce((n,b)=>n+Number(b.count),0);const bSum=bcarries.reduce((n,b)=>n+Number(b.averageCarry)*Number(b.count),0);
+  $('total').textContent=shots.length+batches.length;
+  const distances=shots.map(s=>Number(s.carry)||Number(s.batchAverageCarry)||0).filter(v=>v>0);const bcarries=batches.filter(b=>Number(b.averageCarry)>0);const bN=bcarries.length;const bSum=bcarries.reduce((n,b)=>n+Number(b.averageCarry),0);
   $('average').textContent=(distances.length+bN)?Math.round((distances.reduce((a,b)=>a+b,0)+bSum)/(distances.length+bN))+'m':'—';
   const recordedContacts=shots.filter(s=>normalizeContact(s.contact));const bc=batchContactSummary();const contactN=recordedContacts.length+bc.total;const goodContacts=recordedContacts.filter(s=>['excellent','good'].includes(normalizeContact(s.contact))).length+bc.counts.excellent+bc.counts.good;
   $('practiceGoodRate').textContent=contactN?Math.round(goodContacts/contactN*100)+'%':'—';
-  $('practiceShotNumber').textContent=balls+' BALLS';
+  $('practiceShotNumber').textContent=batches.length+' SETS';
   $('practiceBreakdown').innerHTML=renderContactByClub(shots,'practice')+renderBatchList(batches,'live');
   const lastIsBatch=batches.length>0;const last=lastIsBatch?batches[0]:shots[0];
   $('lastShot').innerHTML=last?`
     <div class="last-shot"><div class="last-shot-main">
-      <strong>${escapeHTML(last.club)} · ${lastIsBatch?escapeHTML(last.count)+' balls · '+(last.averageCarry?escapeHTML(last.averageCarry)+'m avg':'carry not recorded'):last.carry!=null?escapeHTML(last.carry)+'m':'Carry not recorded'}</strong>
+      <strong>${escapeHTML(last.club)} · ${lastIsBatch?(last.contactPercentages?'Practice set':escapeHTML(last.count)+' balls')+' · '+(last.averageCarry?escapeHTML(last.averageCarry)+'m avg':'carry not recorded'):last.carry!=null?escapeHTML(last.carry)+'m':'Carry not recorded'}</strong>
       <small>${lastIsBatch?'Batch summary · '+(last.direction||'Direction not recorded'):escapeHTML(last.contact||'Contact not recorded')+' · '+escapeHTML(last.direction||'Direction not recorded')} · ${escapeHTML(last.time||'')}${last.notes?' · '+escapeHTML(last.notes):''}</small>
     </div><button class="danger" style="padding:8px 10px;font-size:11px" onclick="${lastIsBatch?'deleteBatch(0)':'deleteShot(0)'}" ${saved?'disabled':''}>Undo</button></div>`:
     '<div class="last-shot-empty">Your latest shot will appear here after you log one.</div>';
@@ -2249,14 +2258,14 @@ function saveSession(){
   const copy=shots.map(s=>({...s}));
   const batchCopy=batches.map(b=>({...b,contacts:{...b.contacts}}));
   const distances=copy.map(s=>Number(s.carry)||Number(s.batchAverageCarry)||0).filter(v=>v>0);
-  const batchN=batchCopy.reduce((n,b)=>n+(Number(b.count)||0),0), batchCarryN=batchCopy.filter(b=>Number(b.averageCarry)>0).reduce((n,b)=>n+(Number(b.count)||0),0), batchCarrySum=batchCopy.reduce((n,b)=>n+(Number(b.averageCarry)>0?Number(b.averageCarry)*Number(b.count):0),0);
+  const batchN=batchCopy.length, batchCarryN=batchCopy.filter(b=>Number(b.averageCarry)>0).length, batchCarrySum=batchCopy.reduce((n,b)=>n+(Number(b.averageCarry)>0?Number(b.averageCarry):0),0);
   const session={
     date:$('practiceDate').value,
     duration:$('duration').value,
-    count:copy.length+batchN,
+    count:copy.length+batchCopy.length,
     average:(distances.length+batchCarryN)?Math.round((distances.reduce((a,b)=>a+b,0)+batchCarrySum)/(distances.length+batchCarryN)):null,
     batches:batchCopy,
-    fat:copy.filter(s=>normalizeContact(s.contact)==='fat').length+batchCopy.reduce((n,b)=>n+(Number(b.contacts&&b.contacts.fat)||0),0),
+    fat:copy.filter(s=>normalizeContact(s.contact)==='fat').length+batchCopy.reduce((n,b)=>n+(Number((b.contactPercentages||b.contacts||{}).fat)||0),0),
     shots:copy
   };
   try{
@@ -2280,8 +2289,8 @@ function startNewPractice(){
   $('duration').value='60';
   $('carry').value='';
   $('notes').value='';
-  if($('batchCount'))$('batchCount').value='';if($('batchCarry'))$('batchCarry').value='';if($('batchNotes'))$('batchNotes').value='';
-  ['batchExcellent','batchGood','batchFat','batchThin','batchTopped','batchOther'].forEach(id=>{if($(id))$(id).value='';});
+  if($('batchCarry'))$('batchCarry').value='';if($('batchNotes'))$('batchNotes').value='';
+  ['batchExcellent','batchGood','batchFat','batchThin','batchTopped'].forEach(id=>{if($(id))$(id).value='0';});if($('batchOtherDisplay'))updateBatchPercentages();
   try{
     localStorage.removeItem(DRAFT_KEY);
   }catch(e){}
@@ -2328,9 +2337,9 @@ function renderSessions(){
     const practiceCards=entries.map(({session,index})=>{
       const hasShots=Array.isArray(session.shots)&&session.shots.length>0;
       const hasBatches=Array.isArray(session.batches)&&session.batches.length>0;
-      const count=Number(session.count)||((hasShots?session.shots.length:0)+(hasBatches?session.batches.reduce((n,b)=>n+(Number(b.count)||0),0):0));
+      const count=Number(session.count)||((hasShots?session.shots.length:0)+(hasBatches?session.batches.length:0));
       const distances=hasShots?session.shots.map(s=>Number(s.carry)||Number(s.batchAverageCarry)||0).filter(v=>v>0):[];
-      const batchDistances=hasBatches?session.batches.filter(b=>Number(b.averageCarry)>0):[];const weightedN=batchDistances.reduce((n,b)=>n+Number(b.count),0);const weightedSum=batchDistances.reduce((n,b)=>n+Number(b.averageCarry)*Number(b.count),0);
+      const batchDistances=hasBatches?session.batches.filter(b=>Number(b.averageCarry)>0):[];const weightedN=batchDistances.reduce((n,b)=>n+(Number(b.count)||1),0);const weightedSum=batchDistances.reduce((n,b)=>n+Number(b.averageCarry)*(Number(b.count)||1),0);
       const average=(distances.length+weightedN)?Math.round((distances.reduce((sum,value)=>sum+value,0)+weightedSum)/(distances.length+weightedN)):(session.average==null?'—':session.average);
       const contactMetrics=getSessionContactMetrics(session);const contactLabel=contactMetrics.total?contactMetrics.rate+'%':'Not recorded';
       return `
@@ -2338,7 +2347,7 @@ function renderSessions(){
           <span class="session-card-main">
             <span class="session-card-title">${session.isTestData?'SAMPLE TEST SESSION':'Practice Session'}</span>
             <span class="session-card-meta">
-              <span>${count} shots</span>
+              <span>${count} ${session.countMode==='practice-records'?'records':'shots'}</span>
               <span>${escapeHTML(session.duration||'—')} minutes</span>
               <span>Avg carry: ${average==='—'?'—':escapeHTML(average)+'m'}</span>
               <span class="session-card-rate">${contactLabel} good contact</span>
@@ -2402,9 +2411,9 @@ function renderSessionDetail(session){
     <div class="card">
       <div class="section-title">Practice Overview</div>
       <div class="stats detail-stats">
-        <div class="stat"><strong>${escapeHTML(Number(session.count)||(sessionShots.length+sessionBatches.reduce((n,b)=>n+(Number(b.count)||0),0)))}</strong><small>TOTAL SHOTS</small></div>
+        <div class="stat"><strong>${escapeHTML(Number(session.count)||(sessionShots.length+sessionBatches.reduce((n,b)=>n+(Number(b.count)||0),0)))}</strong><small>${session.countMode==='practice-records'?'PRACTICE RECORDS':'TOTAL SHOTS'}</small></div>
         <div class="stat"><strong>${escapeHTML(session.duration||'—')}</strong><small>MINUTES</small></div>
-        <div class="stat"><strong class="good-rate">${contactMetrics.total?contactMetrics.rate+'% ('+contactMetrics.total+' recorded)':'Not recorded'}</strong><small>GOOD CONTACT</small></div>
+        <div class="stat"><strong class="good-rate">${contactMetrics.total?contactMetrics.rate+'% ('+(session.countMode==='practice-records'?'estimated set percentages':contactMetrics.total+' recorded')+')':'Not recorded'}</strong><small>GOOD CONTACT</small></div>
       </div>
     </div>
     <div class="card">
@@ -2443,7 +2452,7 @@ function exportCSV(){
   sessions.forEach(session=>{
     const sessionShots=Array.isArray(session.shots)?session.shots:[];
     const hasShots=sessionShots.length>0;
-    const distances=hasShots?sessionShots.map(s=>Number(s.carry)||Number(s.batchAverageCarry)||0).filter(v=>v>0):[];const exportBatches=Array.isArray(session.batches)?session.batches:[];const batchCarryN=exportBatches.filter(b=>Number(b.averageCarry)>0).reduce((n,b)=>n+Number(b.count),0);const batchCarrySum=exportBatches.reduce((n,b)=>n+(Number(b.averageCarry)>0?Number(b.averageCarry)*Number(b.count):0),0);
+    const distances=hasShots?sessionShots.map(s=>Number(s.carry)||Number(s.batchAverageCarry)||0).filter(v=>v>0):[];const exportBatches=Array.isArray(session.batches)?session.batches:[];const batchCarryN=exportBatches.filter(b=>Number(b.averageCarry)>0).reduce((n,b)=>n+(Number(b.count)||1),0);const batchCarrySum=exportBatches.reduce((n,b)=>n+(Number(b.averageCarry)>0?Number(b.averageCarry)*(Number(b.count)||1):0),0);
     const average=(distances.length+batchCarryN)?Math.round((distances.reduce((sum,value)=>sum+value,0)+batchCarrySum)/(distances.length+batchCarryN)):(session.average==null?'':session.average);
     const contactMetrics=getSessionContactMetrics(session);
     const goodContact=contactMetrics.total?contactMetrics.rate:'Not recorded';
@@ -2482,7 +2491,7 @@ function exportCSV(){
     });
     (Array.isArray(session.batches)?session.batches:[]).forEach(batch=>{
       rows.push([session.isTestData?'TEST - Practice Batch':'Practice Batch',session.date||'',session.duration||'',total,average,goodContact,batch.club||'',batch.averageCarry==null?'':batch.averageCarry,'',batch.direction||'',batch.notes||'',batch.time||'']);
-      const c=batch.contacts||{};Object.entries(c).forEach(([quality,count])=>{if(Number(count)>0)rows.push([session.isTestData?'TEST - Batch Contact Count':'Batch Contact Count',session.date||'',session.duration||'',total,average,goodContact,batch.club||'',batch.averageCarry==null?'':batch.averageCarry,quality,count,'',batch.time||'']);});
+      const c=batch.contactPercentages||batch.contacts||{};Object.entries(c).forEach(([quality,value])=>{if(Number(value)>0)rows.push([session.isTestData?'TEST - Contact Percentage':'Contact Percentage',session.date||'',session.duration||'',total,average,goodContact,batch.club||'',batch.averageCarry==null?'':batch.averageCarry,quality,Number(value)+(batch.contactPercentages?'%':''),'',batch.time||'']);});
     });
   });
 
@@ -2584,19 +2593,18 @@ function buildCoachAnalysis(){
   const practiceSessions=Array.isArray(sessions)?sessions:[];
   const individualShots=practiceSessions.flatMap(session=>Array.isArray(session.shots)?session.shots:[]);
   const batchSets=practiceSessions.flatMap(session=>Array.isArray(session.batches)?session.batches:[]);
-  const batchBalls=batchSets.reduce((sum,b)=>sum+Math.max(0,Number(b.count)||0),0);
-  const legacyBalls=practiceSessions.reduce((sum,session)=>{
+    const legacyBalls=practiceSessions.reduce((sum,session)=>{
     const hasShots=Array.isArray(session.shots)&&session.shots.length>0;
     const hasBatches=Array.isArray(session.batches)&&session.batches.length>0;
     return sum+(!hasShots&&!hasBatches?Math.max(0,Number(session.count)||0):0);
   },0);
-  const totalBalls=individualShots.length+batchBalls+legacyBalls;
+  const practiceEntries=individualShots.length+batchSets.length+legacyBalls;
   const contactCounts={excellent:0,good:0,fat:0,thin:0,topped:0,other:0};
   const clubStats={};
   const directionCounts={};
   function ensureClub(name){
     const club=String(name||'Unknown');
-    if(!clubStats[club])clubStats[club]={total:0,good:0,counts:{excellent:0,good:0,fat:0,thin:0,topped:0,other:0},carryTotal:0,carryBalls:0,directions:{}};
+    if(!clubStats[club])clubStats[club]={total:0,good:0,sets:0,counts:{excellent:0,good:0,fat:0,thin:0,topped:0,other:0},carryTotal:0,carryBalls:0,directions:{}};
     return clubStats[club];
   }
   function addContact(clubName,key,count){
@@ -2626,10 +2634,12 @@ function buildCoachAnalysis(){
   });
   batchSets.forEach(batch=>{
     const club=String(batch.club||'Unknown');
-    const count=Math.max(0,Number(batch.count)||0);
+    const count=Math.max(0,Number(batch.count)||(batch.contactPercentages?1:0));
     const contacts=batch.contacts||{};
     ensureClub(club);
-    Object.keys(contactCounts).forEach(key=>addContact(club,key,contacts[key]));
+    const source=batch.contactPercentages||contacts;
+    if(batch.contactPercentages)ensureClub(club).sets++;
+    Object.keys(contactCounts).forEach(key=>addContact(club,key,source[key]));
     const direction=String(batch.direction||'').trim();
     if(direction&&count){
       directionCounts[direction]=(directionCounts[direction]||0)+count;
@@ -2639,20 +2649,21 @@ function buildCoachAnalysis(){
     const carry=Number(batch.averageCarry);
     if(Number.isFinite(carry)&&carry>0&&count){
       const stats=ensureClub(club);
-      stats.carryTotal+=carry*count;
-      stats.carryBalls+=count;
+      stats.carryTotal+=carry*(batch.contactPercentages?1:count);
+      stats.carryBalls+=batch.contactPercentages?1:count;
     }
   });
   const contactCount=Object.values(contactCounts).reduce((sum,n)=>sum+n,0);
+  const contactRecordCount=individualShots.filter(shot=>normalizeContact(shot.contact)).length+batchSets.reduce((sum,b)=>sum+(b.contactPercentages?1:Object.values(b.contacts||{}).reduce((n,v)=>n+(Number(v)||0),0)),0);
   const goodShots=contactCounts.excellent+contactCounts.good;
   const goodRate=contactCount?goodShots/contactCount*100:null;
   const weakContacts=Object.entries(contactCounts).filter(([key,n])=>!['excellent','good'].includes(key)&&n>0).sort((a,b)=>b[1]-a[1]);
   const clubRows=Object.entries(clubStats).map(([club,v])=>({
-    club,total:v.total,good:v.good,rate:v.total?v.good/v.total*100:null,
+    club,total:v.total,good:v.good,sets:v.sets||0,rate:v.total?v.good/v.total*100:null,
     counts:v.counts,carry:v.carryBalls?v.carryTotal/v.carryBalls:null,
     carryBalls:v.carryBalls,directions:v.directions
   }));
-  const clubWeakness=clubRows.filter(v=>v.total>=3&&v.rate!==null&&v.rate<60).sort((a,b)=>a.rate-b.rate);
+  const clubWeakness=clubRows.filter(v=>(v.sets>=2||(!v.sets&&v.total>=3))&&v.rate!==null&&v.rate<60).sort((a,b)=>a.rate-b.rate);
   const directionTotal=Object.values(directionCounts).reduce((sum,n)=>sum+n,0);
   const directionPattern=Object.entries(directionCounts).sort((a,b)=>b[1]-a[1])[0]||null;
 
@@ -2691,20 +2702,20 @@ function buildCoachAnalysis(){
   const strengths=[];
   const weaknesses=[];
   if(goodRate!==null){
-    const level=contactCount<5?'early signal':contactCount<12?'developing pattern':'established sample';
-    if(goodRate>=70)strengths.push({title:'Good contact is leading',body:goodRate.toFixed(0)+'% of '+contactCount+' contact-recorded balls were Pure or Good ('+level+'). Keep the same routine and check whether it holds across more sessions.'});
-    else if(goodRate>=55)strengths.push({title:'A workable contact base',body:goodRate.toFixed(0)+'% of '+contactCount+' contact-recorded balls were Pure or Good. There is a base to build on; the remaining '+(100-goodRate).toFixed(0)+'% is where practice can be more targeted.'});
-    else weaknesses.push({title:'Contact quality needs attention',body:goodRate.toFixed(0)+'% of '+contactCount+' contact-recorded balls were Pure or Good. The most common recorded issue is '+(weakContacts[0]?weakContacts[0][0]+' ('+weakContacts[0][1]+' balls)':'not yet clear')+'. '+(contactCount<8?'Treat this as an early signal, not a firm conclusion.':'This is a useful practice priority to monitor.')});
+    const level=practiceEntries<2?'early signal':practiceEntries<5?'developing pattern':'established sample';
+    if(goodRate>=70)strengths.push({title:'Good contact is leading',body:goodRate.toFixed(0)+'% Pure / Good in your combined practice contact profile ('+level+'). Check whether the pattern holds across more sessions.'});
+    else if(goodRate>=55)strengths.push({title:'A workable contact base',body:goodRate.toFixed(0)+'% Pure / Good across your recorded practice sets and individual shots. Focus on improving the remaining contact categories.'});
+    else weaknesses.push({title:'Contact quality needs attention',body:goodRate.toFixed(0)+'% Pure / Good across your recorded practice data. The most common issue is '+(weakContacts[0]?weakContacts[0][0]+' ('+weakContacts[0][1]+' percentage points)':'not yet clear')+'. '+(practiceEntries<3?'Treat this as an early signal, not a firm conclusion.':'This is a useful practice priority to monitor.')});
   }
   if(clubRows.some(v=>v.total>0)){
     clubRows.filter(v=>v.total>0).sort((a,b)=>b.total-a.total).forEach(item=>{
       const weakest=Object.entries(item.counts).filter(([key,n])=>!['excellent','good'].includes(key)&&n>0).sort((a,b)=>b[1]-a[1])[0];
-      if(item.total>=3){
-        const detail=item.rate.toFixed(0)+'% Pure / Good across '+item.total+' recorded contacts'+(weakest?'; most common issue: '+weakest[0]+' ('+weakest[1]+')':'')+'.';
+      if(item.sets>=2||(!item.sets&&item.total>=3)){
+        const detail=item.rate.toFixed(0)+'% Pure / Good'+(item.sets?' across '+item.sets+' percentage-based sets':' across '+item.total+' recorded shots')+(weakest?'; most common issue: '+weakest[0]+' ('+weakest[1]+' percentage points)':'')+'.';
         if(item.rate<60)weaknesses.push({title:item.club+' contact pattern',body:detail+(item.total<8?' Early sample—log another set before making a swing change.':' Use this club as a focused practice priority.')});
         else strengths.push({title:item.club+' contact',body:detail});
       }else{
-        strengths.push({title:item.club+' — first reading',body:item.total+' contact results recorded. '+(item.rate===null?'No contact breakdown available yet.':'Pure / Good rate: '+item.rate.toFixed(0)+'%.')+' More balls will make this club reading more reliable.'});
+        strengths.push({title:item.club+' — first reading',body:'First set recorded. '+(item.rate===null?'No contact breakdown available yet.':'Pure / Good estimate: '+item.rate.toFixed(0)+'%.')+' Record another set to confirm this early reading.'});
       }
     });
   }
@@ -2714,7 +2725,7 @@ function buildCoachAnalysis(){
   }
   const carryRows=clubRows.filter(v=>v.carry!==null).sort((a,b)=>b.carry-a.carry);
   carryRows.forEach(item=>{
-    strengths.push({title:item.club+' carry reference',body:'Recorded average carry: '+item.carry.toFixed(0)+'m, based on '+item.carryBalls+' balls. Batch carry is an average for the set, not individual shot measurements.'});
+    strengths.push({title:item.club+' carry reference',body:'Recorded average carry: '+item.carry.toFixed(0)+'m. Batch carry is an average for the set, not individual shot measurements.'});
   });
   if(fairwayHitRate!==null&&fairways.length>=4){
     const body='You hit '+fairwayHitRate.toFixed(0)+'% of '+fairways.length+' fairways explicitly marked Hit or Miss.';
@@ -2742,9 +2753,9 @@ function buildCoachAnalysis(){
   }else if(contactCount>0&&goodRate<70){
     nextTitle='Improve strike quality before chasing distance';
     nextStep='Use a mid-iron for 10–15 half-to-three-quarter swings. Keep the finish balanced and note whether contact is Pure, Good, Fat or Thin. Compare the next set with your current '+goodRate.toFixed(0)+'% Pure / Good rate.';
-  }else if(totalBalls>0&&contactCount===0){
+  }else if(practiceEntries>0&&contactCount===0){
     nextTitle='Add contact quality to your next range set';
-    nextStep='You have logged '+totalBalls+' balls, but no contact breakdown yet. For your next set, count how many were Pure, Good, Fat, Thin, Topped or Other. GolfMate can then show which strike pattern deserves attention.';
+    nextStep='You have logged '+practiceEntries+' balls, but no contact breakdown yet. For your next set, count how many were Pure, Good, Fat, Thin, Topped or Other. GolfMate can then show which strike pattern deserves attention.';
   }else if(directionPattern&&directionTotal>=3){
     nextTitle='Check whether your shot shape is intentional';
     nextStep='Choose one target line and hit a small set while recording the shape. If the ball starts on the intended line and curves as planned, keep it; if it starts offline, record that separately as a miss rather than changing your swing immediately.';
@@ -2756,21 +2767,21 @@ function buildCoachAnalysis(){
   }
 
   let headline='Your practice picture is developing';
-  let overview=totalBalls+' balls logged across '+practiceSessions.length+' saved practice sessions. '+contactCount+' balls have a recorded contact result'+(contactCount===1?'':'s')+'.';
-  if(!totalBalls&&!rounds.length){
+  let overview=practiceEntries+' practice records across '+practiceSessions.length+' saved practice sessions. Percentage-based sets are estimates, not individual shot counts.'
+  if(!practiceEntries&&!rounds.length){
     headline='Start by recording your game';
     overview='Save a practice session or complete a round. GolfMate will then show what your recorded data says, including early patterns with clear sample-size labels.';
-  }else if(rounds.length&&totalBalls){
+  }else if(rounds.length&&practiceEntries){
     headline='Practice and course data are connected';
-    overview='Your completed rounds average '+average.toFixed(1)+' across '+rounds.length+' rounds. Practice: '+totalBalls+' balls logged, with contact recorded for '+contactCount+'. These are separate signals until repeated patterns connect them.';
+    overview='Your completed rounds average '+average.toFixed(1)+' across '+rounds.length+' rounds. Practice includes '+practiceEntries+' saved records. GolfMate checks whether practice patterns are reflected in on-course results.';
   }else if(rounds.length){
     headline='Your round history is ready to analyse';
     overview='Your completed rounds average '+average.toFixed(1)+' across '+rounds.length+' rounds. Add range sets to connect practice habits with on-course results.';
-  }else if(totalBalls){
+  }else if(practiceEntries){
     headline='Your range data is being analysed';
-    overview=totalBalls+' balls logged across '+practiceSessions.length+' sessions. '+(contactCount?goodRate.toFixed(0)+'% of contact-recorded balls are Pure / Good.':'Contact quality has not been recorded yet, so strike-quality conclusions are not available.')+' Carry and typical shot shape are still included where entered.';
+    overview=practiceEntries+' practice records across '+practiceSessions.length+' sessions. '+(contactCount?goodRate.toFixed(0)+'% estimated Pure / Good.':'Contact quality has not been recorded yet, so strike-quality conclusions are not available.')+' Carry and typical shot shape are included where entered.'
   }
-  if(!weaknesses.length)weaknesses.push({title:'No clear weakness confirmed',body:totalBalls?'Your current recorded results do not show a strong enough weakness to call out. The club, carry and shot-shape readings above are still useful starting points.':'Keep recording practice and completed rounds to build a useful baseline.'});
+  if(!weaknesses.length)weaknesses.push({title:'No clear weakness confirmed',body:practiceEntries?'Your current recorded results do not show a strong enough weakness to call out. The club, carry and shot-shape readings above are still useful starting points.':'Keep recording practice and completed rounds to build a useful baseline.'});
   if(!strengths.length)strengths.push({title:'More performance detail will appear here',body:'Record contact breakdowns, average carry and typical shot shape by club. Each new set adds to the club-by-club picture.'});
   let drill={
     title:'Strike-point ladder',
@@ -2778,7 +2789,7 @@ function buildCoachAnalysis(){
     dose:'3 sets of 5 balls',
     goal:'Build a repeatable contact baseline'
   };
-  if(recordedPenalties>=2){
+  if(false&&recordedPenalties>=2){
     drill={title:'Fairway-finder tee drill',how:'Pick a generous fairway corridor. Hit 8 tee shots with the club you trust most, using a smooth, controlled swing. Count how many finish inside your chosen corridor; prioritise a playable next shot over maximum distance.',dose:'8 tee shots',goal:'Aim for 6 of 8 in your corridor'};
   }else if(weakClub){
     const issue=Object.entries(weakClub.counts).filter(([key,n])=>!['excellent','good'].includes(key)&&n>0).sort((a,b)=>b[1]-a[1])[0];
@@ -2792,19 +2803,24 @@ function buildCoachAnalysis(){
     }
   }else if(contactCount>0&&goodRate<70){
     drill={title:'Towel-free strike-point drill',how:'Use a mid-iron for short half-swings. Place a line on the turf just ahead of the ball and practise brushing the ground near that line after impact. Track Pure / Good / Fat / Thin / Topped results; keep the motion comfortable and balanced.',dose:'3 sets of 5 balls',goal:'Improve Pure / Good rate from '+goodRate.toFixed(0)+'%'};
-  }else if(fairwayHitRate!==null&&fairways.length>=4&&fairwayHitRate<60){
+  }else if(false&&fairwayHitRate!==null&&fairways.length>=4&&fairwayHitRate<60){
     drill={title:'Fairway corridor challenge',how:'Choose a wide target corridor and hit 10 tee shots with a controlled tempo. Record each as inside or outside the corridor. Repeat with the club that gives you the best balance of distance and control.',dose:'10 tee shots',goal:'Finish at least 7 inside your corridor'};
-  }else if(averagePutts!==null&&averagePutts>36){
+  }else if(false&&averagePutts!==null&&averagePutts>36){
     drill={title:'3–6–9 metre pace ladder',how:'Place tees or markers at 3m, 6m and 9m. Roll 3 balls from each distance, trying to finish inside a putter-length circle around the hole. Focus on pace first, not holing every putt.',dose:'3 balls from each distance',goal:'Leave 7 of 9 inside a putter-length'};
-  }else if(totalBalls===0&&!rounds.length){
+  }else if(practiceEntries===0&&!rounds.length){
     drill={title:'First-session contact baseline',how:'Choose a comfortable mid-iron. Hit a small set at an easy tempo and record each result as Pure, Good, Fat, Thin, Topped or Other. This gives the coach a starting point before suggesting a swing change.',dose:'15 balls',goal:'Record contact for all 15 shots'};
   }
   const incidentSummary=incidentLabels.length?'; round incidents: '+incidentLabels.map(([k,label])=>label+' '+incidentTotals[k]).join(', '):'';
-  const confidence='Based on '+totalBalls+' total practice balls, '+contactCount+' contact-recorded balls, '+practiceSessions.length+' saved practice sessions and '+rounds.length+' completed 18-hole rounds'+incidentSummary+'. Batch average carry is treated as a set-level average; no individual shot distances are invented. Small samples are shown as early signals. This is transparent on-device analysis, not a generative AI diagnosis.';
-  const breakdown='<div class="coach-breakdown-summary"><strong>'+totalBalls+'</strong><span>balls logged</span><strong>'+contactCount+'</strong><span>with contact data</span><strong>'+(goodRate===null?'—':goodRate.toFixed(0)+'%')+'</strong><span>Pure / Good</span></div>'+
+  const confidence='Based on '+practiceEntries+' saved practice records, '+practiceSessions.length+' practice sessions and '+rounds.length+' completed 18-hole rounds'+incidentSummary+'. Percentage-based contact is estimated per set; individual shot entries remain individual records. Batch average carry is treated as a set-level average. Small samples are shown as early signals. This is transparent on-device analysis, not a generative AI diagnosis.';
+  const breakdown='<div class="coach-breakdown-summary"><strong>'+practiceEntries+'</strong><span>practice records</span><strong>'+batchSets.length+'</strong><span>practice sets</span><strong>'+(goodRate===null?'—':goodRate.toFixed(0)+'%')+'</strong><span>Pure / Good</span></div>'+
     (clubRows.length?'<div class="coach-breakdown-clubs">'+clubRows.sort((a,b)=>b.total-a.total).map(item=>'<div class="coach-breakdown-club"><div><strong>'+escapeHTML(item.club)+'</strong><span>'+(item.total?item.total+' contact results':item.carryBalls+' balls; contact not recorded')+'</span></div><div class="coach-breakdown-rate">'+(item.rate===null?'—':item.rate.toFixed(0)+'%')+'</div></div>').join('')+'</div>':'')+
     (carryRows.length?'<p class="coach-breakdown-note">Carry references: '+carryRows.map(item=>escapeHTML(item.club)+' '+item.carry.toFixed(0)+'m ('+item.carryBalls+' balls)').join(' · ')+'</p>':'');
-  return {practiceShots:totalBalls,contactRecords:contactCount,rounds:getPersonalCompletedRoundCount(),average,headline,overview,strengths,weaknesses,nextTitle,nextStep,drill,confidence,breakdown};
+  const practiceInsights=[...strengths,...weaknesses].filter(x=>/contact|carry|club|shot shape|practice/i.test(x.title));
+  const roundInsights=[...strengths,...weaknesses].filter(x=>/fairway|putt|penalt|incident|double bogey|course/i.test(x.title));
+  const roundPriority=weaknesses.find(x=>/fairway|putt|penalt|incident|double bogey/i.test(x.title));
+  const practiceOverview=practiceEntries?practiceEntries+' practice entries analysed. Percentage sets are compared as estimates per set; individual-shot records remain separate.':'Save a practice set to unlock club-by-club contact analysis.';
+  const roundOverview=rounds.length?rounds.length+' completed rounds analysed, averaging '+average.toFixed(1)+'. Round recommendations use recorded scoring, fairways, putts and penalties.':'Complete an 18-hole round to unlock scoring and course-management analysis.';
+  return {practiceShots:practiceEntries,contactRecords:contactRecordCount,rounds:getPersonalCompletedRoundCount(),average,headline,overview,strengths,weaknesses,nextTitle,nextStep,drill,confidence,breakdown,practiceInsights,roundInsights,practiceOverview,roundOverview,roundPriority};
 }
 function renderAICoach(){
   const a=buildCoachAnalysis();
@@ -2824,6 +2840,14 @@ function renderAICoach(){
   $('coachDrillDose').textContent=a.drill.dose;
   $('coachDrillGoal').textContent=a.drill.goal;
   $('coachConfidence').textContent=a.confidence;
+  $('coachPracticeOverview').textContent=a.practiceOverview;
+  $('coachRoundOverview').textContent=a.roundOverview;
+  $('coachPracticeInsights').innerHTML=a.practiceInsights.length?a.practiceInsights.map(x=>'<div class="coach-item"><strong>'+escapeHTML(x.title)+'</strong><p>'+escapeHTML(x.body)+'</p></div>').join(''):'<div class="coach-item"><p>Not enough practice data yet to identify a reliable trend.</p></div>';
+  $('coachRoundInsights').innerHTML=a.roundInsights.length?a.roundInsights.map(x=>'<div class="coach-item"><strong>'+escapeHTML(x.title)+'</strong><p>'+escapeHTML(x.body)+'</p></div>').join(''):'<div class="coach-item"><p>Not enough completed-round data yet to identify a reliable trend.</p></div>';
+  $('coachPracticeActionTitle').textContent=a.drill.title;
+  $('coachPracticeAction').textContent=a.drill.how+' '+a.drill.dose+'. Goal: '+a.drill.goal+'.';
+  $('coachRoundActionTitle').textContent=a.roundPriority?a.roundPriority.title:'Build your on-course baseline';
+  $('coachRoundAction').textContent=a.roundPriority?a.roundPriority.body:(a.rounds?'Continue recording fairways, putts and penalties so GolfMate can identify your next course-management priority.':'Save a completed round with hole-by-hole scores and any available fairway, putt and penalty details.');
 }
 
 function renderDashboard(){
