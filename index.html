@@ -1725,6 +1725,30 @@ nav button:active:not(:disabled){transform:scale(.96)}
   #practice .practice-choice{font-size:10px;padding:10px 3px}
 }
 
+
+/* Compact, better-spaced iPhone bottom navigation */
+@media(max-width:600px){
+  nav{
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:9px;
+    padding:5px 10px calc(5px + env(safe-area-inset-bottom));
+  }
+  nav button{
+    min-width:0;
+    min-height:47px;
+    padding:3px 2px;
+    gap:2px;
+    font-size:10px;
+    letter-spacing:0;
+    border-radius:9px;
+  }
+  nav button .nav-icon{
+    width:25px;
+    height:22px;
+    font-size:18px;
+  }
+  nav button::before{top:-5px}
+}
 </style>
 </head>
 <body>
