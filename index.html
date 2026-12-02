@@ -1855,16 +1855,14 @@ nav button:active:not(:disabled){transform:scale(.96)}
   </div>
 
   <div class="card practice-log-card">
-    <div class="practice-card-heading"><div><div class="practice-eyebrow">RANGE SET</div><div class="section-title">Log a group of shots</div></div><div class="shot-number" id="practiceShotNumber">0 BALLS</div></div>
-    <p class="practice-helper">Choose a club and record any number of balls. Add another set when you change clubs or focus.</p>
+    <div class="practice-card-heading"><div><div class="practice-eyebrow">RANGE SET</div><div class="section-title">Log a practice set</div></div><div class="shot-number" id="practiceShotNumber">0 SETS</div></div>
+    <p class="practice-helper">Choose a club and estimate the contact percentages for the set. No need to count individual shots.</p>
     <label for="batchClub">Club</label><select id="batchClub"><option>Driver</option><option>3 Wood</option><option>5 Wood</option><option>Hybrid</option><option>4 Iron</option><option>5 Iron</option><option>6 Iron</option><option>7 Iron</option><option>8 Iron</option><option>9 Iron</option><option>PW</option><option>GW</option><option>SW</option><option>LW</option></select>
-    <div class="practice-field-heading"><label for="batchCount">Number of balls</label><span>FLEXIBLE SET SIZE</span></div>
-    <div class="carry-stepper"><button type="button" class="stepper-button" onclick="adjustBatchCount(-1)">−</button><div class="carry-value-wrap"><input type="number" id="batchCount" min="1" max="500" step="1" inputmode="numeric" placeholder="e.g. 12"><span>balls</span></div><button type="button" class="stepper-button" onclick="adjustBatchCount(1)">+</button></div>
     <div class="practice-distance-heading"><label for="batchCarry">Average carry</label><span>METRES · OPTIONAL</span></div>
     <div class="carry-stepper"><button type="button" class="stepper-button" onclick="adjustBatchCarry(-1)">−</button><div class="carry-value-wrap"><input type="number" id="batchCarry" min="1" max="400" inputmode="decimal" placeholder="—"><span>m</span></div><button type="button" class="stepper-button" onclick="adjustBatchCarry(1)">+</button></div>
-    <div class="practice-field-heading"><label>Contact breakdown</label><span>HOW MANY OF EACH?</span></div>
-    <div class="batch-contact-grid"><label>Pure<input type="number" id="batchExcellent" min="0" step="1" inputmode="numeric"></label><label>Good<input type="number" id="batchGood" min="0" step="1" inputmode="numeric"></label><label>Fat<input type="number" id="batchFat" min="0" step="1" inputmode="numeric"></label><label>Thin<input type="number" id="batchThin" min="0" step="1" inputmode="numeric"></label><label>Topped<input type="number" id="batchTopped" min="0" step="1" inputmode="numeric"></label><label>Other<input type="number" id="batchOther" min="0" step="1" inputmode="numeric"></label></div>
-    <div class="practice-helper" id="batchContactHint">Contact counts should add up to your ball count. Leave all at zero if you did not track contact.</div>
+    <div class="practice-field-heading"><label>Estimated contact breakdown</label><span>PERCENTAGES · NO BALL COUNT</span></div>
+    <div class="batch-contact-grid"><label>Pure<select id="batchExcellent"><option value="0">0%</option><option value="5">5%</option><option value="10">10%</option><option value="15">15%</option><option value="20">20%</option><option value="25">25%</option><option value="30">30%</option><option value="35">35%</option><option value="40">40%</option><option value="45">45%</option><option value="50">50%</option><option value="55">55%</option><option value="60">60%</option><option value="65">65%</option><option value="70">70%</option><option value="75">75%</option><option value="80">80%</option><option value="85">85%</option><option value="90">90%</option><option value="95">95%</option><option value="100">100%</option></select></label><label>Good<select id="batchGood"><option value="0">0%</option><option value="5">5%</option><option value="10">10%</option><option value="15">15%</option><option value="20">20%</option><option value="25">25%</option><option value="30">30%</option><option value="35">35%</option><option value="40">40%</option><option value="45">45%</option><option value="50">50%</option><option value="55">55%</option><option value="60">60%</option><option value="65">65%</option><option value="70">70%</option><option value="75">75%</option><option value="80">80%</option><option value="85">85%</option><option value="90">90%</option><option value="95">95%</option><option value="100">100%</option></select></label><label>Fat<select id="batchFat"><option value="0">0%</option><option value="5">5%</option><option value="10">10%</option><option value="15">15%</option><option value="20">20%</option><option value="25">25%</option><option value="30">30%</option><option value="35">35%</option><option value="40">40%</option><option value="45">45%</option><option value="50">50%</option><option value="55">55%</option><option value="60">60%</option><option value="65">65%</option><option value="70">70%</option><option value="75">75%</option><option value="80">80%</option><option value="85">85%</option><option value="90">90%</option><option value="95">95%</option><option value="100">100%</option></select></label><label>Thin<select id="batchThin"><option value="0">0%</option><option value="5">5%</option><option value="10">10%</option><option value="15">15%</option><option value="20">20%</option><option value="25">25%</option><option value="30">30%</option><option value="35">35%</option><option value="40">40%</option><option value="45">45%</option><option value="50">50%</option><option value="55">55%</option><option value="60">60%</option><option value="65">65%</option><option value="70">70%</option><option value="75">75%</option><option value="80">80%</option><option value="85">85%</option><option value="90">90%</option><option value="95">95%</option><option value="100">100%</option></select></label><label>Topped<select id="batchTopped"><option value="0">0%</option><option value="5">5%</option><option value="10">10%</option><option value="15">15%</option><option value="20">20%</option><option value="25">25%</option><option value="30">30%</option><option value="35">35%</option><option value="40">40%</option><option value="45">45%</option><option value="50">50%</option><option value="55">55%</option><option value="60">60%</option><option value="65">65%</option><option value="70">70%</option><option value="75">75%</option><option value="80">80%</option><option value="85">85%</option><option value="90">90%</option><option value="95">95%</option><option value="100">100%</option></select></label><label>Other<select id="batchOther"><option value="0">0%</option><option value="5">5%</option><option value="10">10%</option><option value="15">15%</option><option value="20">20%</option><option value="25">25%</option><option value="30">30%</option><option value="35">35%</option><option value="40">40%</option><option value="45">45%</option><option value="50">50%</option><option value="55">55%</option><option value="60">60%</option><option value="65">65%</option><option value="70">70%</option><option value="75">75%</option><option value="80">80%</option><option value="85">85%</option><option value="90">90%</option><option value="95">95%</option><option value="100">100%</option></select></label></div>
+    <div class="practice-helper" id="batchContactHint">Use the dropdowns to estimate each category. The total must equal 100%. No keyboard needed.</div>
     <label for="batchDirection">Typical shot shape <span class="practice-optional">OPTIONAL</span></label><select id="batchDirection"><option value="">Not recorded</option><option>Straight</option><option>Draw</option><option>Push-draw</option><option>Fade</option><option>Slice</option><option>Push</option><option>Pull</option><option>Hook</option><option>Pull-hook</option><option>Mixed</option></select>
     <details class="practice-notes"><summary>＋ Add a note <span>OPTIONAL</span></summary><label for="batchNotes">Set notes</label><textarea id="batchNotes" placeholder="What were you working on?"></textarea></details>
     <button class="full practice-add-shot" id="addBatchButton" onclick="addBatch()">＋ Add Set to Session</button>
@@ -2057,32 +2055,29 @@ function restoreDraft(){
 }
 function setPracticeState(){
   const disabled=saved;
-  ['batchClub','batchCount','batchCarry','batchExcellent','batchGood','batchFat','batchThin','batchTopped','batchOther','batchDirection','batchNotes','addBatchButton'].forEach(id=>{if($(id))$(id).disabled=disabled;});$('practiceDate').disabled=disabled;$('duration').disabled=disabled;
+  ['batchClub','batchCarry','batchExcellent','batchGood','batchFat','batchThin','batchTopped','batchOther','batchDirection','batchNotes','addBatchButton'].forEach(id=>{if($(id))$(id).disabled=disabled;});$('practiceDate').disabled=disabled;$('duration').disabled=disabled;
   ['club','carry','contact','direction','notes','addShotButton'].forEach(id=>$(id).disabled=disabled);
   document.querySelectorAll('.stepper-button,.practice-choice').forEach(button=>button.disabled=disabled);
   $('saveButton').disabled=disabled;$('saveButton').textContent=disabled?'Saved successfully':'Save Session';
   $('savedConfirmation').classList.toggle('hidden',!saved);$('newPracticeButton').classList.toggle('hidden',!saved);
 }
 function toggleIndividualLogger(){ $('individualLogger').classList.toggle('hidden'); }
-function adjustBatchCount(amount){if(saved)return;const el=$('batchCount');el.value=String(Math.max(1,Math.min(500,(Number(el.value)||0)+amount)));persistDraft();}
 function adjustBatchCarry(amount){if(saved)return;const el=$('batchCarry');el.value=String(Math.max(0,Math.min(400,(Number(el.value)||0)+amount)));persistDraft();}
-function batchContactCounts(){return {excellent:Number($('batchExcellent').value)||0,good:Number($('batchGood').value)||0,fat:Number($('batchFat').value)||0,thin:Number($('batchThin').value)||0,topped:Number($('batchTopped').value)||0,other:Number($('batchOther').value)||0};}
+function batchContactPercentages(){return {excellent:Number($('batchExcellent').value)||0,good:Number($('batchGood').value)||0,fat:Number($('batchFat').value)||0,thin:Number($('batchThin').value)||0,topped:Number($('batchTopped').value)||0,other:Number($('batchOther').value)||0};}
 function addBatch(){
  if(saved)return;
- const count=Number($('batchCount').value), contacts=batchContactCounts(), contactTotal=Object.values(contacts).reduce((a,b)=>a+b,0);
- if(!Number.isInteger(count)||count<1||count>500){alert('Enter a valid number of balls (1–500).');return;}
- if(Object.values(contacts).some(v=>!Number.isInteger(v)||v<0)){alert('Contact counts must be whole numbers.');return;}
- if(contactTotal!==0&&contactTotal!==count){alert('Your contact counts must add up to the number of balls, or leave all contact counts at zero.');return;}
+ const percentages=batchContactPercentages(),total=Object.values(percentages).reduce((a,b)=>a+b,0);
+ if(total!==100){alert('Contact percentages must add up to exactly 100%.');return;}
  const carry=$('batchCarry').value===''?null:Number($('batchCarry').value);
  if(carry!==null&&(!Number.isFinite(carry)||carry<1||carry>400)){alert('Enter a valid average carry in metres.');return;}
- batches.unshift({club:$('batchClub').value,count,averageCarry:carry,contacts,direction:$('batchDirection').value,notes:$('batchNotes').value.trim(),time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})});
- $('batchCount').value='';$('batchCarry').value='';$('batchNotes').value='';
- ['batchExcellent','batchGood','batchFat','batchThin','batchTopped','batchOther'].forEach(id=>$(id).value='');
+ batches.unshift({club:$('batchClub').value,contactPercentages:percentages,averageCarry:carry,direction:$('batchDirection').value,notes:$('batchNotes').value.trim(),time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})});
+ $('batchCarry').value='';$('batchNotes').value='';
+ ['batchExcellent','batchGood','batchFat','batchThin','batchTopped','batchOther'].forEach(id=>$(id).value='0');
  $('batchDirection').value='';update();
 }
 function deleteBatch(i){if(saved)return;batches.splice(i,1);update();}
 function batchTotal(list=batches){return list.reduce((n,b)=>n+(Number(b.count)||0),0);}
-function batchContactSummary(list=batches){const c={excellent:0,good:0,fat:0,thin:0,topped:0,other:0};list.forEach(b=>Object.keys(c).forEach(k=>c[k]+=Number(b.contacts&&b.contacts[k])||0));const n=Object.values(c).reduce((a,v)=>a+v,0);return {counts:c,total:n,goodRate:n?Math.round((c.excellent+c.good)/n*100):null};}
+function batchContactSummary(list=batches){const c={excellent:0,good:0,fat:0,thin:0,topped:0,other:0};list.forEach(b=>{const source=b.contactPercentages||b.contacts||{};Object.keys(c).forEach(k=>c[k]+=Number(source[k])||0);});const n=Object.values(c).reduce((a,v)=>a+v,0);return {counts:c,total:n,goodRate:n?Math.round((c.excellent+c.good)/n*100):null};}
 function getSessionContactMetrics(session){
   const shots=Array.isArray(session&&session.shots)?session.shots:[];
   const batches=Array.isArray(session&&session.batches)?session.batches:[];
@@ -2221,12 +2216,12 @@ function renderContactByClub(list,prefix='club'){
 
 function update(){
   const balls=shots.length+batchTotal();
-  $('total').textContent=balls;
+  $('total').textContent=shots.length+batches.length;
   const distances=shots.map(s=>Number(s.carry)||Number(s.batchAverageCarry)||0).filter(v=>v>0);const bcarries=batches.filter(b=>Number(b.averageCarry)>0);const bN=bcarries.reduce((n,b)=>n+Number(b.count),0);const bSum=bcarries.reduce((n,b)=>n+Number(b.averageCarry)*Number(b.count),0);
   $('average').textContent=(distances.length+bN)?Math.round((distances.reduce((a,b)=>a+b,0)+bSum)/(distances.length+bN))+'m':'—';
   const recordedContacts=shots.filter(s=>normalizeContact(s.contact));const bc=batchContactSummary();const contactN=recordedContacts.length+bc.total;const goodContacts=recordedContacts.filter(s=>['excellent','good'].includes(normalizeContact(s.contact))).length+bc.counts.excellent+bc.counts.good;
   $('practiceGoodRate').textContent=contactN?Math.round(goodContacts/contactN*100)+'%':'—';
-  $('practiceShotNumber').textContent=balls+' BALLS';
+  $('practiceShotNumber').textContent=batches.length+' SETS';
   $('practiceBreakdown').innerHTML=renderContactByClub(shots,'practice')+renderBatchList(batches,'live');
   const lastIsBatch=batches.length>0;const last=lastIsBatch?batches[0]:shots[0];
   $('lastShot').innerHTML=last?`
@@ -2249,11 +2244,11 @@ function saveSession(){
   const copy=shots.map(s=>({...s}));
   const batchCopy=batches.map(b=>({...b,contacts:{...b.contacts}}));
   const distances=copy.map(s=>Number(s.carry)||Number(s.batchAverageCarry)||0).filter(v=>v>0);
-  const batchN=batchCopy.reduce((n,b)=>n+(Number(b.count)||0),0), batchCarryN=batchCopy.filter(b=>Number(b.averageCarry)>0).reduce((n,b)=>n+(Number(b.count)||0),0), batchCarrySum=batchCopy.reduce((n,b)=>n+(Number(b.averageCarry)>0?Number(b.averageCarry)*Number(b.count):0),0);
+  const batchN=batchCopy.length, batchCarryN=batchCopy.filter(b=>Number(b.averageCarry)>0).length, batchCarrySum=batchCopy.reduce((n,b)=>n+(Number(b.averageCarry)>0?Number(b.averageCarry):0),0);
   const session={
     date:$('practiceDate').value,
     duration:$('duration').value,
-    count:copy.length+batchN,
+    count:copy.length+batchCopy.length,
     average:(distances.length+batchCarryN)?Math.round((distances.reduce((a,b)=>a+b,0)+batchCarrySum)/(distances.length+batchCarryN)):null,
     batches:batchCopy,
     fat:copy.filter(s=>normalizeContact(s.contact)==='fat').length+batchCopy.reduce((n,b)=>n+(Number(b.contacts&&b.contacts.fat)||0),0),
@@ -2280,8 +2275,8 @@ function startNewPractice(){
   $('duration').value='60';
   $('carry').value='';
   $('notes').value='';
-  if($('batchCount'))$('batchCount').value='';if($('batchCarry'))$('batchCarry').value='';if($('batchNotes'))$('batchNotes').value='';
-  ['batchExcellent','batchGood','batchFat','batchThin','batchTopped','batchOther'].forEach(id=>{if($(id))$(id).value='';});
+  if($('batchCarry'))$('batchCarry').value='';if($('batchNotes'))$('batchNotes').value='';
+  ['batchExcellent','batchGood','batchFat','batchThin','batchTopped','batchOther'].forEach(id=>{if($(id))$(id).value='0';});
   try{
     localStorage.removeItem(DRAFT_KEY);
   }catch(e){}
@@ -2328,9 +2323,9 @@ function renderSessions(){
     const practiceCards=entries.map(({session,index})=>{
       const hasShots=Array.isArray(session.shots)&&session.shots.length>0;
       const hasBatches=Array.isArray(session.batches)&&session.batches.length>0;
-      const count=Number(session.count)||((hasShots?session.shots.length:0)+(hasBatches?session.batches.reduce((n,b)=>n+(Number(b.count)||0),0):0));
+      const count=Number(session.count)||((hasShots?session.shots.length:0)+(hasBatches?session.batches.length:0));
       const distances=hasShots?session.shots.map(s=>Number(s.carry)||Number(s.batchAverageCarry)||0).filter(v=>v>0):[];
-      const batchDistances=hasBatches?session.batches.filter(b=>Number(b.averageCarry)>0):[];const weightedN=batchDistances.reduce((n,b)=>n+Number(b.count),0);const weightedSum=batchDistances.reduce((n,b)=>n+Number(b.averageCarry)*Number(b.count),0);
+      const batchDistances=hasBatches?session.batches.filter(b=>Number(b.averageCarry)>0):[];const weightedN=batchDistances.reduce((n,b)=>n+(Number(b.count)||1),0);const weightedSum=batchDistances.reduce((n,b)=>n+Number(b.averageCarry)*(Number(b.count)||1),0);
       const average=(distances.length+weightedN)?Math.round((distances.reduce((sum,value)=>sum+value,0)+weightedSum)/(distances.length+weightedN)):(session.average==null?'—':session.average);
       const contactMetrics=getSessionContactMetrics(session);const contactLabel=contactMetrics.total?contactMetrics.rate+'%':'Not recorded';
       return `
@@ -2443,7 +2438,7 @@ function exportCSV(){
   sessions.forEach(session=>{
     const sessionShots=Array.isArray(session.shots)?session.shots:[];
     const hasShots=sessionShots.length>0;
-    const distances=hasShots?sessionShots.map(s=>Number(s.carry)||Number(s.batchAverageCarry)||0).filter(v=>v>0):[];const exportBatches=Array.isArray(session.batches)?session.batches:[];const batchCarryN=exportBatches.filter(b=>Number(b.averageCarry)>0).reduce((n,b)=>n+Number(b.count),0);const batchCarrySum=exportBatches.reduce((n,b)=>n+(Number(b.averageCarry)>0?Number(b.averageCarry)*Number(b.count):0),0);
+    const distances=hasShots?sessionShots.map(s=>Number(s.carry)||Number(s.batchAverageCarry)||0).filter(v=>v>0):[];const exportBatches=Array.isArray(session.batches)?session.batches:[];const batchCarryN=exportBatches.filter(b=>Number(b.averageCarry)>0).reduce((n,b)=>n+(Number(b.count)||1),0);const batchCarrySum=exportBatches.reduce((n,b)=>n+(Number(b.averageCarry)>0?Number(b.averageCarry)*(Number(b.count)||1):0),0);
     const average=(distances.length+batchCarryN)?Math.round((distances.reduce((sum,value)=>sum+value,0)+batchCarrySum)/(distances.length+batchCarryN)):(session.average==null?'':session.average);
     const contactMetrics=getSessionContactMetrics(session);
     const goodContact=contactMetrics.total?contactMetrics.rate:'Not recorded';
@@ -2482,7 +2477,7 @@ function exportCSV(){
     });
     (Array.isArray(session.batches)?session.batches:[]).forEach(batch=>{
       rows.push([session.isTestData?'TEST - Practice Batch':'Practice Batch',session.date||'',session.duration||'',total,average,goodContact,batch.club||'',batch.averageCarry==null?'':batch.averageCarry,'',batch.direction||'',batch.notes||'',batch.time||'']);
-      const c=batch.contacts||{};Object.entries(c).forEach(([quality,count])=>{if(Number(count)>0)rows.push([session.isTestData?'TEST - Batch Contact Count':'Batch Contact Count',session.date||'',session.duration||'',total,average,goodContact,batch.club||'',batch.averageCarry==null?'':batch.averageCarry,quality,count,'',batch.time||'']);});
+      const c=batch.contactPercentages||batch.contacts||{};Object.entries(c).forEach(([quality,value])=>{if(Number(value)>0)rows.push([session.isTestData?'TEST - Contact Percentage':'Contact Percentage',session.date||'',session.duration||'',total,average,goodContact,batch.club||'',batch.averageCarry==null?'':batch.averageCarry,quality,Number(value)+(batch.contactPercentages?'%':''),'',batch.time||'']);});
     });
   });
 
@@ -2584,7 +2579,7 @@ function buildCoachAnalysis(){
   const practiceSessions=Array.isArray(sessions)?sessions:[];
   const individualShots=practiceSessions.flatMap(session=>Array.isArray(session.shots)?session.shots:[]);
   const batchSets=practiceSessions.flatMap(session=>Array.isArray(session.batches)?session.batches:[]);
-  const batchBalls=batchSets.reduce((sum,b)=>sum+Math.max(0,Number(b.count)||0),0);
+  const batchBalls=batchSets.reduce((sum,b)=>sum+Math.max(0,Number(b.count)||(b.contactPercentages?1:0)),0);
   const legacyBalls=practiceSessions.reduce((sum,session)=>{
     const hasShots=Array.isArray(session.shots)&&session.shots.length>0;
     const hasBatches=Array.isArray(session.batches)&&session.batches.length>0;
@@ -2626,10 +2621,11 @@ function buildCoachAnalysis(){
   });
   batchSets.forEach(batch=>{
     const club=String(batch.club||'Unknown');
-    const count=Math.max(0,Number(batch.count)||0);
+    const count=Math.max(0,Number(batch.count)||(batch.contactPercentages?1:0));
     const contacts=batch.contacts||{};
     ensureClub(club);
-    Object.keys(contactCounts).forEach(key=>addContact(club,key,contacts[key]));
+    const source=batch.contactPercentages||contacts;
+    Object.keys(contactCounts).forEach(key=>addContact(club,key,source[key]));
     const direction=String(batch.direction||'').trim();
     if(direction&&count){
       directionCounts[direction]=(directionCounts[direction]||0)+count;
@@ -2639,8 +2635,8 @@ function buildCoachAnalysis(){
     const carry=Number(batch.averageCarry);
     if(Number.isFinite(carry)&&carry>0&&count){
       const stats=ensureClub(club);
-      stats.carryTotal+=carry*count;
-      stats.carryBalls+=count;
+      stats.carryTotal+=carry*(batch.contactPercentages?1:count);
+      stats.carryBalls+=batch.contactPercentages?1:count;
     }
   });
   const contactCount=Object.values(contactCounts).reduce((sum,n)=>sum+n,0);
