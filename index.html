@@ -2602,7 +2602,7 @@ function buildCoachAnalysis(){
   const directionCounts={};
   function ensureClub(name){
     const club=String(name||'Unknown');
-    if(!clubStats[club])clubStats[club]={total:0,good:0,counts:{excellent:0,good:0,fat:0,thin:0,topped:0,other:0},carryTotal:0,carryBalls:0,directions:{}};
+    if(!clubStats[club])clubStats[club]={total:0,good:0,sets:0,counts:{excellent:0,good:0,fat:0,thin:0,topped:0,other:0},carryTotal:0,carryBalls:0,directions:{}};
     return clubStats[club];
   }
   function addContact(clubName,key,count){
@@ -2636,6 +2636,7 @@ function buildCoachAnalysis(){
     const contacts=batch.contacts||{};
     ensureClub(club);
     const source=batch.contactPercentages||contacts;
+    if(batch.contactPercentages)ensureClub(club).sets++;
     Object.keys(contactCounts).forEach(key=>addContact(club,key,source[key]));
     const direction=String(batch.direction||'').trim();
     if(direction&&count){
@@ -2655,11 +2656,11 @@ function buildCoachAnalysis(){
   const goodRate=contactCount?goodShots/contactCount*100:null;
   const weakContacts=Object.entries(contactCounts).filter(([key,n])=>!['excellent','good'].includes(key)&&n>0).sort((a,b)=>b[1]-a[1]);
   const clubRows=Object.entries(clubStats).map(([club,v])=>({
-    club,total:v.total,good:v.good,rate:v.total?v.good/v.total*100:null,
+    club,total:v.total,good:v.good,sets:v.sets||0,rate:v.total?v.good/v.total*100:null,
     counts:v.counts,carry:v.carryBalls?v.carryTotal/v.carryBalls:null,
     carryBalls:v.carryBalls,directions:v.directions
   }));
-  const clubWeakness=clubRows.filter(v=>v.total>=3&&v.rate!==null&&v.rate<60).sort((a,b)=>a.rate-b.rate);
+  const clubWeakness=clubRows.filter(v=>(v.sets>=2||(!v.sets&&v.total>=3))&&v.rate!==null&&v.rate<60).sort((a,b)=>a.rate-b.rate);
   const directionTotal=Object.values(directionCounts).reduce((sum,n)=>sum+n,0);
   const directionPattern=Object.entries(directionCounts).sort((a,b)=>b[1]-a[1])[0]||null;
 
@@ -2706,8 +2707,8 @@ function buildCoachAnalysis(){
   if(clubRows.some(v=>v.total>0)){
     clubRows.filter(v=>v.total>0).sort((a,b)=>b.total-a.total).forEach(item=>{
       const weakest=Object.entries(item.counts).filter(([key,n])=>!['excellent','good'].includes(key)&&n>0).sort((a,b)=>b[1]-a[1])[0];
-      if(item.total>=3){
-        const detail=item.rate.toFixed(0)+'% Pure / Good across '+item.total+' recorded contacts'+(weakest?'; most common issue: '+weakest[0]+' ('+weakest[1]+')':'')+'.';
+      if(item.sets>=2||(!item.sets&&item.total>=3)){
+        const detail=item.rate.toFixed(0)+'% Pure / Good'+(item.sets?' across '+item.sets+' percentage-based sets':' across '+item.total+' recorded shots')+(weakest?'; most common issue: '+weakest[0]+' ('+weakest[1]+')':'')+'.';
         if(item.rate<60)weaknesses.push({title:item.club+' contact pattern',body:detail+(item.total<8?' Early sample—log another set before making a swing change.':' Use this club as a focused practice priority.')});
         else strengths.push({title:item.club+' contact',body:detail});
       }else{
