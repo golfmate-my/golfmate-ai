@@ -2095,7 +2095,8 @@ function addBatch(){
 }
 function deleteBatch(i){if(saved)return;batches.splice(i,1);update();}
 function batchTotal(list=batches){return list.reduce((n,b)=>n+(Number(b.count)||0),0);}
-function batchContactSummary(list=batches){const c={excellent:0,good:0,fat:0,thin:0,topped:0,other:0};list.forEach(b=>{const source=b.contactPercentages||b.contacts||{};Object.keys(c).forEach(k=>c[k]+=Number(source[k])||0);});const n=Object.values(c).reduce((a,v)=>a+v,0);return {counts:c,total:n,goodRate:n?Math.round((c.excellent+c.good)/n*100):null};}
+function normalizedBatchContact(b){const keys=['excellent','good','fat','thin','topped','other'];const raw=b&&b.contactPercentages?b.contactPercentages:(b&&b.contacts)||{};const total=keys.reduce((n,k)=>n+(Number(raw[k])||0),0);const out={};keys.forEach(k=>out[k]=total?(Number(raw[k])||0)*(b&&b.contactPercentages?1:100/total):0);return out;}
+function batchContactSummary(list=batches){const c={excellent:0,good:0,fat:0,thin:0,topped:0,other:0};list.forEach(b=>{const source=normalizedBatchContact(b);Object.keys(c).forEach(k=>c[k]+=Number(source[k])||0);});const n=Object.values(c).reduce((a,v)=>a+v,0);return {counts:c,total:n,goodRate:n?Math.round((c.excellent+c.good)/n*100):null};}
 function getSessionContactMetrics(session){
   const shots=Array.isArray(session&&session.shots)?session.shots:[];
   const batches=Array.isArray(session&&session.batches)?session.batches:[];
@@ -2267,6 +2268,7 @@ function saveSession(){
     date:$('practiceDate').value,
     duration:$('duration').value,
     count:copy.length+batchCopy.length,
+    countMode:'practice-records',
     average:(distances.length+batchCarryN)?Math.round((distances.reduce((a,b)=>a+b,0)+batchCarrySum)/(distances.length+batchCarryN)):null,
     batches:batchCopy,
     fat:copy.filter(s=>normalizeContact(s.contact)==='fat').length+batchCopy.reduce((n,b)=>n+(Number((b.contactPercentages||b.contacts||{}).fat)||0),0),
@@ -2597,12 +2599,8 @@ function buildCoachAnalysis(){
   const practiceSessions=Array.isArray(sessions)?sessions:[];
   const individualShots=practiceSessions.flatMap(session=>Array.isArray(session.shots)?session.shots:[]);
   const batchSets=practiceSessions.flatMap(session=>Array.isArray(session.batches)?session.batches:[]);
-    const legacyBalls=practiceSessions.reduce((sum,session)=>{
-    const hasShots=Array.isArray(session.shots)&&session.shots.length>0;
-    const hasBatches=Array.isArray(session.batches)&&session.batches.length>0;
-    return sum+(!hasShots&&!hasBatches?Math.max(0,Number(session.count)||0):0);
-  },0);
-  const practiceEntries=individualShots.length+batchSets.length+legacyBalls;
+    const legacySessions=practiceSessions.filter(session=>(!Array.isArray(session.shots)||!session.shots.length)&&(!Array.isArray(session.batches)||!session.batches.length)).length;
+  const practiceEntries=individualShots.length+batchSets.length+legacySessions;
   const contactCounts={excellent:0,good:0,fat:0,thin:0,topped:0,other:0};
   const clubStats={};
   const directionCounts={};
@@ -2638,27 +2636,27 @@ function buildCoachAnalysis(){
   });
   batchSets.forEach(batch=>{
     const club=String(batch.club||'Unknown');
-    const count=Math.max(0,Number(batch.count)||(batch.contactPercentages?1:0));
+    const count=1;
     const contacts=batch.contacts||{};
     ensureClub(club);
-    const source=batch.contactPercentages||contacts;
-    if(batch.contactPercentages)ensureClub(club).sets++;
+    const source=normalizedBatchContact(batch);
+    ensureClub(club).sets++;
     Object.keys(contactCounts).forEach(key=>addContact(club,key,source[key]));
     const direction=String(batch.direction||'').trim();
-    if(direction&&count){
+    if(direction){
       directionCounts[direction]=(directionCounts[direction]||0)+count;
       const stats=ensureClub(club);
       stats.directions[direction]=(stats.directions[direction]||0)+count;
     }
     const carry=Number(batch.averageCarry);
-    if(Number.isFinite(carry)&&carry>0&&count){
+    if(Number.isFinite(carry)&&carry>0){
       const stats=ensureClub(club);
-      stats.carryTotal+=carry*(batch.contactPercentages?1:count);
-      stats.carryBalls+=batch.contactPercentages?1:count;
+      stats.carryTotal+=carry;
+      stats.carryBalls++;
     }
   });
   const contactCount=Object.values(contactCounts).reduce((sum,n)=>sum+n,0);
-  const contactRecordCount=individualShots.filter(shot=>normalizeContact(shot.contact)).length+batchSets.reduce((sum,b)=>sum+(b.contactPercentages?1:Object.values(b.contacts||{}).reduce((n,v)=>n+(Number(v)||0),0)),0);
+  const contactRecordCount=individualShots.filter(shot=>normalizeContact(shot.contact)).length+batchSets.filter(b=>Object.values(normalizedBatchContact(b)).some(v=>v>0)).length;
   const goodShots=contactCounts.excellent+contactCounts.good;
   const goodRate=contactCount?goodShots/contactCount*100:null;
   const weakContacts=Object.entries(contactCounts).filter(([key,n])=>!['excellent','good'].includes(key)&&n>0).sort((a,b)=>b[1]-a[1]);
@@ -2706,17 +2704,17 @@ function buildCoachAnalysis(){
   const strengths=[];
   const weaknesses=[];
   if(goodRate!==null){
-    const level=practiceEntries<2?'early signal':practiceEntries<5?'developing pattern':'established sample';
+    const level=contactRecordCount<2?'early signal':contactRecordCount<5?'developing pattern':'established sample';
     if(goodRate>=70)strengths.push({title:'Good contact is leading',body:goodRate.toFixed(0)+'% Pure / Good in your combined practice contact profile ('+level+'). Check whether the pattern holds across more sessions.'});
     else if(goodRate>=55)strengths.push({title:'A workable contact base',body:goodRate.toFixed(0)+'% Pure / Good across your recorded practice sets and individual shots. Focus on improving the remaining contact categories.'});
-    else weaknesses.push({title:'Contact quality needs attention',body:goodRate.toFixed(0)+'% Pure / Good across your recorded practice data. The most common issue is '+(weakContacts[0]?weakContacts[0][0]+' ('+weakContacts[0][1]+' percentage points)':'not yet clear')+'. '+(practiceEntries<3?'Treat this as an early signal, not a firm conclusion.':'This is a useful practice priority to monitor.')});
+    else weaknesses.push({title:'Contact quality needs attention',body:goodRate.toFixed(0)+'% Pure / Good across your recorded practice data. The most common issue is '+(weakContacts[0]?weakContacts[0][0]+' ('+weakContacts[0][1]+' percentage points)':'not yet clear')+'. '+(contactRecordCount<3?'Treat this as an early signal, not a firm conclusion.':'This is a useful practice priority to monitor.')});
   }
   if(clubRows.some(v=>v.total>0)){
     clubRows.filter(v=>v.total>0).sort((a,b)=>b.total-a.total).forEach(item=>{
       const weakest=Object.entries(item.counts).filter(([key,n])=>!['excellent','good'].includes(key)&&n>0).sort((a,b)=>b[1]-a[1])[0];
       if(item.sets>=2||(!item.sets&&item.total>=3)){
         const detail=item.rate.toFixed(0)+'% Pure / Good'+(item.sets?' across '+item.sets+' percentage-based sets':' across '+item.total+' recorded shots')+(weakest?'; most common issue: '+weakest[0]+' ('+weakest[1]+' percentage points)':'')+'.';
-        if(item.rate<60)weaknesses.push({title:item.club+' contact pattern',body:detail+(item.total<8?' Early sample—log another set before making a swing change.':' Use this club as a focused practice priority.')});
+        if(item.rate<60)weaknesses.push({title:item.club+' contact pattern',body:detail+(item.sets<3?' Early sample—log another set before making a swing change.':' Use this club as a focused practice priority.')});
         else strengths.push({title:item.club+' contact',body:detail});
       }else{
         strengths.push({title:item.club+' — first reading',body:'First set recorded. '+(item.rate===null?'No contact breakdown available yet.':'Pure / Good estimate: '+item.rate.toFixed(0)+'%.')+' Record another set to confirm this early reading.'});
@@ -2821,7 +2819,7 @@ function buildCoachAnalysis(){
     (carryRows.length?'<p class="coach-breakdown-note">Carry references: '+carryRows.map(item=>escapeHTML(item.club)+' '+item.carry.toFixed(0)+'m ('+item.carryBalls+' balls)').join(' · ')+'</p>':'');
   const practiceInsights=[...strengths,...weaknesses].filter(x=>/contact|carry|club|shot shape|practice/i.test(x.title));
   const roundInsights=[...strengths,...weaknesses].filter(x=>/fairway|putt|penalt|incident|double bogey|course/i.test(x.title));
-  const roundPriority=weaknesses.find(x=>/fairway|putt|penalt|incident|double bogey/i.test(x.title));
+  const roundPriority=weaknesses.find(x=>/penalt|incident/i.test(x.title))||weaknesses.find(x=>/fairway|putt|double bogey/i.test(x.title))||strengths.find(x=>/fairway|putt|double bogey/i.test(x.title));
   const practiceOverview=practiceEntries?practiceEntries+' practice entries analysed. Percentage sets are compared as estimates per set; individual-shot records remain separate.':'Save a practice set to unlock club-by-club contact analysis.';
   const roundOverview=rounds.length?rounds.length+' completed rounds analysed, averaging '+average.toFixed(1)+'. Round recommendations use recorded scoring, fairways, putts and penalties.':'Complete an 18-hole round to unlock scoring and course-management analysis.';
   return {practiceShots:practiceEntries,contactRecords:contactRecordCount,rounds:getPersonalCompletedRoundCount(),average,headline,overview,strengths,weaknesses,nextTitle,nextStep,drill,confidence,breakdown,practiceInsights,roundInsights,practiceOverview,roundOverview,roundPriority};
