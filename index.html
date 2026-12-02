@@ -1290,6 +1290,18 @@ nav button.active{
   :root[data-theme="system"] main>section.gm-active-view .dashboard-approved-goal input,
   :root[data-theme="system"] main>section.gm-active-view .dashboard-approved-goal select{color:#263b30!important;background:#f1f4f0!important;border-color:#9db9a5!important}
 }
+
+/* GolfMate component standardisation: consistent rounded rectangles across the app */
+:root{--gm-box-radius:12px}
+.card,.dashboard-approved-performance,.dashboard-approved-goal,.dashboard-approved-coach,.history-date,.club-card,.last-shot,.daily-breakdown,.session-card,.profile-goal-card,.stat{border-radius:var(--gm-box-radius)!important}
+button:not(.dashboard-welcome-mark),input,select,textarea{border-radius:var(--gm-box-radius)!important}
+.dashboard-coach-link,.dashboard-goal-edit{border:1px solid #d8b978!important;border-radius:var(--gm-box-radius)!important;background:transparent!important;color:#f0d18b!important;padding:9px 12px!important;box-shadow:none!important}
+.dashboard-approved-goal{border:1px solid #d8b978!important}
+.dashboard-goal-edit{margin-top:10px}
+.dashboard-goal-progress,.dashboard-goal-progress-fill{border-radius:var(--gm-box-radius)!important}
+.profile-goal-card .section-title{color:var(--gold);letter-spacing:1px}
+.profile-goal-card .note{line-height:1.55}
+.profile-goal-card button.full{margin-top:14px}
 </style>
 </head>
 <body>
@@ -1321,20 +1333,8 @@ nav button.active{
     <div class="dashboard-goal-content">
       <div class="dashboard-goal-heading"><span>Your Goal: <strong id="dashboardGoalTitle">Set a target</strong></span><span class="dashboard-goal-gap"><strong id="dashboardGoalGap">—</strong><small>strokes to go</small></span></div>
       <div class="dashboard-goal-progress"><div class="dashboard-goal-progress-fill" id="dashboardGoalProgress"></div></div>
-      <div class="dashboard-goal-controls">
-        <label for="personalTarget">Scoring target</label>
-        <select id="personalTarget" aria-label="Personal scoring target">
-          <option value="">Set a target</option>
-          <option value="120">Break 120</option>
-          <option value="110">Break 110</option>
-          <option value="100">Break 100</option>
-          <option value="90">Break 90</option>
-          <option value="80">Break 80</option>
-          <option value="custom">Custom</option>
-        </select>
-        <input id="customTarget" type="number" min="50" max="150" step="1" placeholder="Score" class="hidden" aria-label="Custom score target">
-      </div>
-      <div class="dashboard-approved-note" id="dashboardGoalMessage">Choose a scoring target to track your progress.</div>
+      <div class="dashboard-approved-note" id="dashboardGoalMessage">Choose your scoring goal in Player Profile to track your progress.</div>
+      <button type="button" class="dashboard-coach-link dashboard-goal-edit" id="dashboardGoalAction" onclick="openPlayerProfile()">Set Your Target <span>→</span></button>
     </div>
   </div>
 
@@ -1484,6 +1484,23 @@ nav button.active{
     <input id="profileHomeCourse" type="text" maxlength="60" placeholder="e.g. KGPA">
     <button type="button" class="full" id="savePlayerProfile">Save Profile</button>
     <div id="profileSaveStatus" class="confirmation hidden" role="status">Profile saved.</div>
+  </div>
+  <div class="card profile-goal-card">
+    <div class="section-title">YOUR SCORING GOAL</div>
+    <p class="note">Choose the score you are working towards. GolfMate will track your progress as you record completed rounds.</p>
+    <label for="personalTarget">Scoring target</label>
+    <select id="personalTarget" aria-label="Personal scoring target">
+      <option value="">Choose a target</option>
+      <option value="120">Break 120</option>
+      <option value="110">Break 110</option>
+      <option value="100">Break 100</option>
+      <option value="90">Break 90</option>
+      <option value="80">Break 80</option>
+      <option value="custom">Custom score</option>
+    </select>
+    <input id="customTarget" type="number" min="50" max="150" step="1" placeholder="Enter a score (50–150)" class="hidden" aria-label="Custom score target">
+    <button type="button" class="full" id="savePersonalTargetButton">Save Scoring Goal</button>
+    <div id="targetSaveStatus" class="confirmation hidden" role="status"></div>
   </div>
   <div class="card">
     <div class="section-title">ABOUT GOLFMATE AI</div>
@@ -1967,9 +1984,21 @@ function getPersonalCompletedRounds(){
   });
 }
 const PROFILE_KEY='gm_player_profile_v1';
+const TARGET_KEY='gm_personal_target_v1';
+const TARGET_BASELINE_KEY='gm_personal_target_baseline_v1';
 function readPlayerProfile(){
   try{const p=JSON.parse(localStorage.getItem(PROFILE_KEY)||'{}');return p&&typeof p==='object'?p:{};}
   catch(e){return {};}
+}
+function readSavedTarget(){
+  let target='',custom='';
+  try{target=localStorage.getItem(TARGET_KEY)||'';custom=localStorage.getItem(TARGET_KEY+'_custom')||'';}catch(e){}
+  const goal=target==='custom'?Number(custom):Number(target);
+  return {target,custom,goal,valid:!!target&&Number.isInteger(goal)&&goal>=50&&goal<=150};
+}
+function currentAverageScore(){
+  const rounds=getPersonalCompletedRounds();
+  return rounds.length?rounds.reduce((sum,r)=>sum+r.score,0)/rounds.length:null;
 }
 function openPlayerProfile(){showTab('profile');}
 function renderPlayerProfile(){
@@ -1977,6 +2006,11 @@ function renderPlayerProfile(){
   $('profilePlayerName').value=p.name||'';
   $('profileHandicap').value=p.handicap??'';
   $('profileHomeCourse').value=p.homeCourse||'';
+  const savedTarget=readSavedTarget();
+  $('personalTarget').value=savedTarget.valid?savedTarget.target:'';
+  $('customTarget').value=savedTarget.target==='custom'?savedTarget.custom:'';
+  $('customTarget').classList.toggle('hidden',savedTarget.target!=='custom');
+  $('targetSaveStatus').classList.add('hidden');
   updateDashboardGreeting();
 }
 function updateDashboardGreeting(){
@@ -2002,80 +2036,71 @@ function renderDashboard(){
   const avg=rounds.length?rounds.reduce((sum,r)=>sum+r.score,0)/rounds.length:null;
   const best=rounds.length?Math.min(...rounds.map(r=>r.score)):null;
   $('dashboardAverage').textContent=avg===null?'—':avg.toFixed(1);
-  $('dashboardRoundCount').textContent=rounds.length
-    ?'Based on '+rounds.length+' completed '+(rounds.length===1?'round':'rounds')
-    :'Complete your first 18-hole round to see your stats here.';
+  $('dashboardRoundCount').textContent=rounds.length?'Based on '+rounds.length+' completed '+(rounds.length===1?'round':'rounds'):'Complete your first 18-hole round to see your stats here.';
   $('dashboardRoundTotal').textContent=rounds.length;
   $('dashboardBest').textContent=best===null?'—':best;
-  let target='';
-  try{target=localStorage.getItem(TARGET_KEY)||'';}catch(e){}
-  const targetSelect=$('personalTarget');
-  const custom=$('customTarget');
-  if(target==='custom'){
-    targetSelect.value='custom';
-    custom.classList.remove('hidden');
-    try{custom.value=localStorage.getItem(TARGET_KEY+'_custom')||'';}catch(e){}
-  }else if(['80','90','100','110','120'].includes(target)){
-    targetSelect.value=target;
-    custom.classList.add('hidden');
-  }else{
-    target='';
-    targetSelect.value='';
-    custom.classList.add('hidden');
-  }
-  const goal=Number(target==='custom'?custom.value:target);
-  const validGoal=!!target&&Number.isInteger(goal)&&goal>=50&&goal<=150;
+  const savedTarget=readSavedTarget();
+  const action=$('dashboardGoalAction');
   $('dashboardGoalProgress').style.width='0%';
-  if(!validGoal){
-    $('dashboardGoalTitle').textContent='Set a target';
+  if(!savedTarget.valid){
+    $('dashboardGoalTitle').textContent='Not set';
     $('dashboardGoalGap').textContent='—';
-    $('dashboardGoalMessage').textContent='Choose a scoring target to track your progress.';
+    $('dashboardGoalMessage').textContent='Choose your scoring goal in Player Profile to track your progress.';
+    action.textContent='Set Your Target →';
   }else{
+    const goal=savedTarget.goal;
     $('dashboardGoalTitle').textContent='Break '+goal;
+    action.textContent='Edit Your Target →';
     if(avg===null){
       $('dashboardGoalGap').textContent='—';
-      $('dashboardGoalMessage').textContent='Your first completed round will set your starting point.';
-    }else if(avg<=goal){
-      $('dashboardGoalGap').textContent='On target';
-      $('dashboardGoalMessage').textContent='You have reached this scoring milestone. Keep building consistency.';
-      $('dashboardGoalProgress').style.width='100%';
+      $('dashboardGoalMessage').textContent='Your first completed round will establish your starting point.';
     }else{
-      const gap=avg-goal;
-      $('dashboardGoalGap').textContent=Number.isInteger(gap)?gap.toString():gap.toFixed(1);
-      $('dashboardGoalMessage').textContent='You are '+(Number.isInteger(gap)?gap:gap.toFixed(1))+' strokes above your target.';
-      const baseline=Math.max(goal+20,avg);
-      const progress=Math.max(0,Math.min(100,((baseline-avg)/(baseline-goal))*100));
-      $('dashboardGoalProgress').style.width=progress.toFixed(0)+'%';
+      let baseline=null;
+      try{const stored=localStorage.getItem(TARGET_BASELINE_KEY);if(stored!==null&&Number.isFinite(Number(stored)))baseline=Number(stored);}catch(e){}
+      if(baseline===null){baseline=avg;try{localStorage.setItem(TARGET_BASELINE_KEY,String(baseline));}catch(e){}}
+      if(avg<=goal){
+        $('dashboardGoalGap').textContent='On target';
+        $('dashboardGoalMessage').textContent='You have reached your scoring goal. Keep building consistency.';
+        $('dashboardGoalProgress').style.width='100%';
+      }else{
+        const gap=avg-goal;
+        $('dashboardGoalGap').textContent=Number.isInteger(gap)?gap.toString():gap.toFixed(1);
+        const progress=baseline<=goal?0:Math.max(0,Math.min(100,((baseline-avg)/(baseline-goal))*100));
+        $('dashboardGoalProgress').style.width=progress.toFixed(0)+'%';
+        $('dashboardGoalMessage').textContent=progress>0?'You have completed '+progress.toFixed(0)+'% of the improvement from your starting average.':'Your progress will appear as your scoring average improves from '+baseline.toFixed(1)+'.';
+      }
     }
   }
-  if(rounds.length){
-    $('dashboardInsight').textContent='Your average is '+avg.toFixed(1)+'. Focus on course management and avoiding unnecessary penalty strokes to lower your scores.';
-  }else{
-    $('dashboardInsight').textContent='Start tracking your rounds hole by hole. As your scores build, your AI Coach can help identify where you can save strokes.';
-  }
+  if(rounds.length)$('dashboardInsight').textContent='Your average is '+avg.toFixed(1)+'. Focus on course management and avoiding unnecessary penalty strokes to lower your scores.';
+  else $('dashboardInsight').textContent='Start tracking your rounds hole by hole. As your scores build, your AI Coach can help identify where you can save strokes.';
 }
 function openDashboardDestination(label){
   const button=[...document.querySelectorAll('nav button')].find(b=>b.textContent.trim()===label);
   if(button)button.click();
 }
 function savePersonalTarget(){
-  const choice=$('personalTarget').value;
+  const choice=$('personalTarget').value,status=$('targetSaveStatus');
+  if(!choice){status.textContent='Please choose a scoring target.';status.classList.remove('hidden');return;}
+  let goal=Number(choice);
   if(choice==='custom'){
     $('customTarget').classList.remove('hidden');
-    const n=Number($('customTarget').value);
-    if(!Number.isInteger(n)||n<50||n>150)return;
-    try{localStorage.setItem(TARGET_KEY,'custom');localStorage.setItem(TARGET_KEY+'_custom',String(n));}catch(e){}
-  }else{
-    $('customTarget').classList.add('hidden');
-    try{
-      if(choice){localStorage.setItem(TARGET_KEY,choice);}
-      else{localStorage.removeItem(TARGET_KEY);localStorage.removeItem(TARGET_KEY+'_custom');}
-    }catch(e){}
+    goal=Number($('customTarget').value);
+    if(!Number.isInteger(goal)||goal<50||goal>150){status.textContent='Enter a whole-number target between 50 and 150.';status.classList.remove('hidden');return;}
   }
+  try{
+    localStorage.setItem(TARGET_KEY,choice);
+    if(choice==='custom')localStorage.setItem(TARGET_KEY+'_custom',String(goal));
+    else localStorage.removeItem(TARGET_KEY+'_custom');
+    const avg=currentAverageScore();
+    if(avg===null)localStorage.removeItem(TARGET_BASELINE_KEY);
+    else localStorage.setItem(TARGET_BASELINE_KEY,String(avg));
+  }catch(e){status.textContent='Could not save your scoring goal on this device.';status.classList.remove('hidden');return;}
+  status.textContent='Scoring goal saved.';
+  status.classList.remove('hidden');
   renderDashboard();
 }
-$('personalTarget').addEventListener('change',savePersonalTarget);
-$('customTarget').addEventListener('change',savePersonalTarget);
+$('personalTarget').addEventListener('change',()=>{$('customTarget').classList.toggle('hidden',$('personalTarget').value!=='custom');});
+$('savePersonalTargetButton').addEventListener('click',savePersonalTarget);
 function showTab(tab,button){
   ['dashboard','practice','history','sessionDetail','profile','roundTracker'].forEach(id=>{
     const section=$(id);
