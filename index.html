@@ -1829,7 +1829,7 @@ nav button:active:not(:disabled){transform:scale(.96)}
   <div class="dashboard-approved-quick">
     <div class="dashboard-quick-heading"><span></span> QUICK ACCESS <span></span></div>
     <div class="dashboard-quick-actions">
-      <button type="button" onclick="openDashboardDestination('Round')"><i>⚑</i><strong>Start Round</strong></button>
+      <button type="button" onclick="showTab('roundTracker')"><i>⚑</i><strong>Start Round</strong></button>
       <button type="button" onclick="openDashboardDestination('Practice')"><i>♧</i><strong>Practice</strong></button>
       <button type="button" onclick="openDashboardDestination('History')"><i>▥</i><strong>History</strong></button>
     </div>
@@ -2647,14 +2647,17 @@ function buildCoachAnalysis(){
     const total=holes.reduce((sum,x)=>sum+Number(x.score.strokes),0);
     const penalties=holes.reduce((sum,x)=>sum+Math.max(0,Number(x.score.penalties)||0),0);
     const penaltyRecorded=holes.some(x=>Number(x.score.penalties)>0);
+    const incidents={ob:0,water:0,hazard:0,lostBall:0,unplayable:0};
+    holes.forEach(x=>Object.keys(incidents).forEach(k=>incidents[k]+=Math.max(0,Number(x.score[k])||0)));
     const putts=holes.filter(x=>x.score.putts!==''&&x.score.putts!=null&&Number.isFinite(Number(x.score.putts))).map(x=>Number(x.score.putts));
     const fairways=holes.map(x=>x.score.fairway).filter(v=>v==='Hit'||v==='Miss');
     const bigNumbers=holes.filter(x=>Number(x.score.strokes)-Number(x.hole.par)>=2).length;
-    return {date:r.date||'',course:r.course||'Golf round',total,penalties,penaltyRecorded,putts,puttTotal:putts.reduce((a,b)=>a+b,0),fairways,bigNumbers};
+    return {date:r.date||'',course:r.course||'Golf round',total,penalties,penaltyRecorded,incidents,putts,puttTotal:putts.reduce((a,b)=>a+b,0),fairways,bigNumbers};
   });
   const average=rounds.length?rounds.reduce((sum,r)=>sum+r.total,0)/rounds.length:null;
   const penaltyRounds=rounds.filter(r=>r.penaltyRecorded);
   const recordedPenalties=penaltyRounds.reduce((sum,r)=>sum+r.penalties,0);
+  const incidentTotals=rounds.reduce((t,r)=>{Object.keys(t).forEach(k=>t[k]+=Number(r.incidents&&r.incidents[k])||0);return t;},{ob:0,water:0,hazard:0,lostBall:0,unplayable:0});
   const fairways=rounds.flatMap(r=>r.fairways);
   const fairwayHitRate=fairways.length?fairways.filter(v=>v==='Hit').length/fairways.length*100:null;
   const puttRounds=rounds.filter(r=>r.putts.length===18);
@@ -2695,6 +2698,8 @@ function buildCoachAnalysis(){
     (fairwayHitRate>=60?strengths:weaknesses).push({title:'Tee-shot fairway record',body:body+(fairways.length<8?' Early sample; keep recording fairways.':fairwayHitRate<50?' Consider a wider target or a club that keeps more tee shots in play.':' Keep prioritising a playable tee shot.')});
   }
   if(recordedPenalties>0)weaknesses.push({title:'Penalty strokes recorded',body:recordedPenalties+' penalty strokes were entered across '+penaltyRounds.length+' rounds. Review the specific holes and identify whether the safer option was available.'});
+  const incidentLabels=[['ob','OB'],['water','Water'],['hazard','Hazard'],['lostBall','Lost ball'],['unplayable','Unplayable lie']].filter(([k])=>incidentTotals[k]>0);
+  if(incidentLabels.length)weaknesses.push({title:'On-course incident pattern',body:incidentLabels.map(([k,label])=>label+': '+incidentTotals[k]).join(' · ')+'. Recorded across '+rounds.length+' completed rounds; review the holes to identify avoidable risks.'});
   if(averagePutts!==null) {
     const puttInsight='Average '+averagePutts.toFixed(1)+' putts across '+puttRounds.length+' complete putting rounds.';
     (averagePutts>36?weaknesses:strengths).push({title:'Putting snapshot',body:puttInsight+(puttRounds.length<2?' Treat this as a starting point.':averagePutts>36?' A pace-control and short-putt practice block may help.':' Keep tracking to confirm the pattern.')});
@@ -2771,7 +2776,8 @@ function buildCoachAnalysis(){
   }else if(totalBalls===0&&!rounds.length){
     drill={title:'First-session contact baseline',how:'Choose a comfortable mid-iron. Hit a small set at an easy tempo and record each result as Pure, Good, Fat, Thin, Topped or Other. This gives the coach a starting point before suggesting a swing change.',dose:'15 balls',goal:'Record contact for all 15 shots'};
   }
-  const confidence='Based on '+totalBalls+' total practice balls, '+contactCount+' contact-recorded balls, '+practiceSessions.length+' saved practice sessions and '+rounds.length+' completed 18-hole rounds. Batch average carry is treated as a set-level average; no individual shot distances are invented. Small samples are shown as early signals. This is transparent on-device analysis, not a generative AI diagnosis.';
+  const incidentSummary=incidentLabels.length?'; round incidents: '+incidentLabels.map(([k,label])=>label+' '+incidentTotals[k]).join(', '):'';
+  const confidence='Based on '+totalBalls+' total practice balls, '+contactCount+' contact-recorded balls, '+practiceSessions.length+' saved practice sessions and '+rounds.length+' completed 18-hole rounds'+incidentSummary+'. Batch average carry is treated as a set-level average; no individual shot distances are invented. Small samples are shown as early signals. This is transparent on-device analysis, not a generative AI diagnosis.';
   const breakdown='<div class="coach-breakdown-summary"><strong>'+totalBalls+'</strong><span>balls logged</span><strong>'+contactCount+'</strong><span>with contact data</span><strong>'+(goodRate===null?'—':goodRate.toFixed(0)+'%')+'</strong><span>Pure / Good</span></div>'+
     (clubRows.length?'<div class="coach-breakdown-clubs">'+clubRows.sort((a,b)=>b.total-a.total).map(item=>'<div class="coach-breakdown-club"><div><strong>'+escapeHTML(item.club)+'</strong><span>'+(item.total?item.total+' contact results':item.carryBalls+' balls; contact not recorded')+'</span></div><div class="coach-breakdown-rate">'+(item.rate===null?'—':item.rate.toFixed(0)+'%')+'</div></div>').join('')+'</div>':'')+
     (carryRows.length?'<p class="coach-breakdown-note">Carry references: '+carryRows.map(item=>escapeHTML(item.club)+' '+item.carry.toFixed(0)+'m ('+item.carryBalls+' balls)').join(' · ')+'</p>':'');
@@ -2890,7 +2896,7 @@ function showTab(tab,button){
     const seen=new Set();
     nav.querySelectorAll('button').forEach(b=>{
       const key=b.dataset.navTab||'';
-      if(seen.has(key)){b.remove();return;}
+      if(!key||seen.has(key)){b.remove();return;}
       seen.add(key);
     });
   }
