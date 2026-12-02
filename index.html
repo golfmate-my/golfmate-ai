@@ -1826,62 +1826,29 @@ nav button:active:not(:disabled){transform:scale(.96)}
   </div>
 
   <div class="card practice-log-card">
-    <div class="practice-card-heading">
-      <div><div class="practice-eyebrow">SHOT TRACKER</div><div class="section-title">Log your shot</div></div>
-      <div class="shot-number" id="practiceShotNumber">SHOT 01</div>
+    <div class="practice-card-heading"><div><div class="practice-eyebrow">RANGE SET</div><div class="section-title">Log a group of shots</div></div><div class="shot-number" id="practiceShotNumber">0 BALLS</div></div>
+    <p class="practice-helper">Choose a club and record any number of balls. Add another set when you change clubs or focus.</p>
+    <label for="batchClub">Club</label><select id="batchClub"><option>Driver</option><option>3 Wood</option><option>5 Wood</option><option>Hybrid</option><option>4 Iron</option><option>5 Iron</option><option>6 Iron</option><option>7 Iron</option><option>8 Iron</option><option>9 Iron</option><option>PW</option><option>GW</option><option>SW</option><option>LW</option></select>
+    <div class="practice-field-heading"><label for="batchCount">Number of balls</label><span>FLEXIBLE SET SIZE</span></div>
+    <div class="carry-stepper"><button type="button" class="stepper-button" onclick="adjustBatchCount(-1)">−</button><div class="carry-value-wrap"><input type="number" id="batchCount" min="1" max="500" step="1" inputmode="numeric" placeholder="e.g. 12"><span>balls</span></div><button type="button" class="stepper-button" onclick="adjustBatchCount(1)">+</button></div>
+    <div class="practice-distance-heading"><label for="batchCarry">Average carry</label><span>METRES · OPTIONAL</span></div>
+    <div class="carry-stepper"><button type="button" class="stepper-button" onclick="adjustBatchCarry(-1)">−</button><div class="carry-value-wrap"><input type="number" id="batchCarry" min="1" max="400" inputmode="decimal" placeholder="—"><span>m</span></div><button type="button" class="stepper-button" onclick="adjustBatchCarry(1)">+</button></div>
+    <div class="practice-field-heading"><label>Contact breakdown</label><span>HOW MANY OF EACH?</span></div>
+    <div class="batch-contact-grid"><label>Pure<input type="number" id="batchExcellent" min="0" step="1" value="0"></label><label>Good<input type="number" id="batchGood" min="0" step="1" value="0"></label><label>Fat<input type="number" id="batchFat" min="0" step="1" value="0"></label><label>Thin<input type="number" id="batchThin" min="0" step="1" value="0"></label><label>Topped<input type="number" id="batchTopped" min="0" step="1" value="0"></label><label>Other<input type="number" id="batchOther" min="0" step="1" value="0"></label></div>
+    <div class="practice-helper" id="batchContactHint">Contact counts should add up to your ball count. Leave all at zero if you did not track contact.</div>
+    <label for="batchDirection">Typical shot shape <span class="practice-optional">OPTIONAL</span></label><select id="batchDirection"><option value="">Not recorded</option><option>Straight</option><option>Draw</option><option>Push-draw</option><option>Fade</option><option>Slice</option><option>Push</option><option>Pull</option><option>Hook</option><option>Pull-hook</option><option>Mixed</option></select>
+    <details class="practice-notes"><summary>＋ Add a note <span>OPTIONAL</span></summary><label for="batchNotes">Set notes</label><textarea id="batchNotes" placeholder="What were you working on?"></textarea></details>
+    <button class="full practice-add-shot" id="addBatchButton" onclick="addBatch()">＋ Add Set to Session</button>
+    <div class="practice-helper">Prefer detailed tracking? <button type="button" class="text-button" onclick="toggleIndividualLogger()">Use individual shot logging</button></div>
+    <div id="individualLogger" class="hidden"><div class="practice-field-heading"><label>Individual shot logging</label><span>ONE AT A TIME</span></div>
+      <label for="club">Club</label><select id="club"><option>Driver</option><option>3 Wood</option><option>5 Wood</option><option>Hybrid</option><option>4 Iron</option><option>5 Iron</option><option>6 Iron</option><option>7 Iron</option><option>8 Iron</option><option>9 Iron</option><option>PW</option><option>GW</option><option>SW</option><option>LW</option></select>
+      <label for="carry">Carry (metres)</label><div class="carry-stepper"><button type="button" class="stepper-button" onclick="adjustCarry(-1)">−</button><div class="carry-value-wrap"><input type="number" id="carry" min="1" max="400" inputmode="decimal" placeholder="—"><span>m</span></div><button type="button" class="stepper-button" onclick="adjustCarry(1)">+</button></div>
+      <div class="practice-field-heading"><label>Contact quality</label></div><div class="practice-choice-grid contact-choices" id="contactChoices"><button type="button" class="practice-choice selected" data-field="contact" data-value="Good" onclick="selectPracticeOption('contact','Good',this)">Good</button><button type="button" class="practice-choice" data-field="contact" data-value="Excellent" onclick="selectPracticeOption('contact','Excellent',this)">Pure</button><button type="button" class="practice-choice" data-field="contact" data-value="Fat" onclick="selectPracticeOption('contact','Fat',this)">Fat</button><button type="button" class="practice-choice" data-field="contact" data-value="Thin" onclick="selectPracticeOption('contact','Thin',this)">Thin</button><button type="button" class="practice-choice" data-field="contact" data-value="Topped" onclick="selectPracticeOption('contact','Topped',this)">Topped</button><button type="button" class="practice-choice" data-field="contact" data-value="Other mishit" onclick="selectPracticeOption('contact','Other mishit',this)">Other</button></div>
+      <label for="contact" class="visually-hidden">Contact quality</label><select id="contact" class="practice-data-select" aria-hidden="true" tabindex="-1"><option>Excellent</option><option selected>Good</option><option>Fat</option><option>Thin</option><option>Topped</option><option>Other mishit</option></select>
+      <div class="practice-field-heading"><label>Direction / shot shape</label></div><div class="practice-direction-grid" id="directionChoices"><button type="button" class="practice-choice selected" data-field="direction" data-value="Straight" onclick="selectPracticeOption('direction','Straight',this)">Straight</button><button type="button" class="practice-choice" data-field="direction" data-value="Draw" onclick="selectPracticeOption('direction','Draw',this)">Draw</button><button type="button" class="practice-choice" data-field="direction" data-value="Push-draw" onclick="selectPracticeOption('direction','Push-draw',this)">Push-draw</button><button type="button" class="practice-choice" data-field="direction" data-value="Fade" onclick="selectPracticeOption('direction','Fade',this)">Fade</button><button type="button" class="practice-choice" data-field="direction" data-value="Slice" onclick="selectPracticeOption('direction','Slice',this)">Slice</button><button type="button" class="practice-choice" data-field="direction" data-value="Push" onclick="selectPracticeOption('direction','Push',this)">Push</button><button type="button" class="practice-choice" data-field="direction" data-value="Pull" onclick="selectPracticeOption('direction','Pull',this)">Pull</button><button type="button" class="practice-choice" data-field="direction" data-value="Hook" onclick="selectPracticeOption('direction','Hook',this)">Hook</button><button type="button" class="practice-choice" data-field="direction" data-value="Pull-hook" onclick="selectPracticeOption('direction','Pull-hook',this)">Pull-hook</button></div>
+      <label for="direction" class="visually-hidden">Direction</label><select id="direction" class="practice-data-select" aria-hidden="true" tabindex="-1"><option>Straight</option><option>Draw</option><option>Push-draw</option><option>Fade</option><option>Slice</option><option>Push</option><option>Pull</option><option>Hook</option><option>Pull-hook</option></select>
+      <label for="notes">Shot notes (optional)</label><textarea id="notes" placeholder="Anything worth remembering…"></textarea><button class="secondary full" id="addShotButton" onclick="addShot()">＋ Save Individual Shot</button>
     </div>
-    <label for="club">Club</label>
-    <select id="club">
-      <option>Driver</option><option>3 Wood</option><option>5 Wood</option><option>Hybrid</option>
-      <option>4 Iron</option><option>5 Iron</option><option>6 Iron</option><option>7 Iron</option>
-      <option>8 Iron</option><option>9 Iron</option><option>PW</option><option>GW</option><option>SW</option><option>LW</option>
-    </select>
-
-    <div class="practice-distance-heading"><label for="carry">Carry distance</label><span>METRES</span></div>
-    <div class="carry-stepper">
-      <button type="button" class="stepper-button" aria-label="Decrease carry by one metre" onclick="adjustCarry(-1)">−</button>
-      <div class="carry-value-wrap"><input type="number" id="carry" min="1" max="400" inputmode="decimal" placeholder="—"><span>m</span></div>
-      <button type="button" class="stepper-button" aria-label="Increase carry by one metre" onclick="adjustCarry(1)">+</button>
-    </div>
-    <div class="practice-helper">Tap + / − or enter the distance manually.</div>
-
-    <div class="practice-field-heading"><label>Contact quality</label><span>HOW DID IT FEEL?</span></div>
-    <div class="practice-choice-grid contact-choices" id="contactChoices">
-      <button type="button" class="practice-choice selected" data-field="contact" data-value="Good" onclick="selectPracticeOption('contact','Good',this)">Good</button>
-      <button type="button" class="practice-choice" data-field="contact" data-value="Excellent" onclick="selectPracticeOption('contact','Excellent',this)">Pure</button>
-      <button type="button" class="practice-choice" data-field="contact" data-value="Fat" onclick="selectPracticeOption('contact','Fat',this)">Fat</button>
-      <button type="button" class="practice-choice" data-field="contact" data-value="Thin" onclick="selectPracticeOption('contact','Thin',this)">Thin</button>
-      <button type="button" class="practice-choice" data-field="contact" data-value="Topped" onclick="selectPracticeOption('contact','Topped',this)">Topped</button>
-      <button type="button" class="practice-choice" data-field="contact" data-value="Other mishit" onclick="selectPracticeOption('contact','Other mishit',this)">Other</button>
-    </div>
-    <label for="contact" class="visually-hidden">Contact quality value</label>
-    <select id="contact" class="practice-data-select" aria-hidden="true" tabindex="-1">
-      <option>Excellent</option><option selected>Good</option><option>Fat</option><option>Thin</option><option>Topped</option><option>Other mishit</option>
-    </select>
-
-    <div class="practice-field-heading"><label>Direction / shot shape</label><span>FLIGHT PATTERN</span></div>
-    <div class="practice-direction-grid" id="directionChoices">
-      <button type="button" class="practice-choice selected" data-field="direction" data-value="Straight" onclick="selectPracticeOption('direction','Straight',this)">Straight</button>
-      <button type="button" class="practice-choice" data-field="direction" data-value="Draw" onclick="selectPracticeOption('direction','Draw',this)">Draw</button>
-      <button type="button" class="practice-choice" data-field="direction" data-value="Push-draw" onclick="selectPracticeOption('direction','Push-draw',this)">Push-draw</button>
-      <button type="button" class="practice-choice" data-field="direction" data-value="Fade" onclick="selectPracticeOption('direction','Fade',this)">Fade</button>
-      <button type="button" class="practice-choice" data-field="direction" data-value="Slice" onclick="selectPracticeOption('direction','Slice',this)">Slice</button>
-      <button type="button" class="practice-choice" data-field="direction" data-value="Push" onclick="selectPracticeOption('direction','Push',this)">Push</button>
-      <button type="button" class="practice-choice" data-field="direction" data-value="Pull" onclick="selectPracticeOption('direction','Pull',this)">Pull</button>
-      <button type="button" class="practice-choice" data-field="direction" data-value="Hook" onclick="selectPracticeOption('direction','Hook',this)">Hook</button>
-      <button type="button" class="practice-choice" data-field="direction" data-value="Pull-hook" onclick="selectPracticeOption('direction','Pull-hook',this)">Pull-hook</button>
-    </div>
-    <label for="direction" class="visually-hidden">Direction and shot shape value</label>
-    <select id="direction" class="practice-data-select" aria-hidden="true" tabindex="-1">
-      <option>Straight</option><option>Draw</option><option>Push-draw</option><option>Fade</option><option>Slice</option><option>Push</option><option>Pull</option><option>Hook</option><option>Pull-hook</option>
-    </select>
-
-    <details class="practice-notes">
-      <summary>＋ Add a note <span>OPTIONAL</span></summary>
-      <label for="notes">Shot notes</label>
-      <textarea id="notes" placeholder="Anything worth remembering about this shot…"></textarea>
-    </details>
-    <button class="full practice-add-shot" id="addShotButton" onclick="addShot()">＋ Save Shot</button>
   </div>
 
   <div class="card practice-live-summary">
