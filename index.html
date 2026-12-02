@@ -1957,7 +1957,7 @@ nav button:active:not(:disabled){transform:scale(.96)}
 <section id="aiCoach" class="hidden ai-coach-clean">
   <button type="button" class="coach-back" onclick="showTab('dashboard')">← Home</button>
   <div class="coach-page-heading"><div class="coach-label">GOLFMATE PERFORMANCE</div><h1>AI Coach</h1><p>Your next best step to play better.</p></div>
-  <div class="coach-data-line"><span><strong id="coachPracticeShots">0</strong> balls logged</span><i></i><span><strong id="coachContactRecords">0</strong> with contact data</span><i></i><span><strong id="coachRounds">0</strong> rounds</span><i></i><span>Avg <strong id="coachAverage">—</strong></span></div>
+  <div class="coach-data-line"><span><strong id="coachPracticeShots">0</strong> practice records</span><i></i><span><strong id="coachContactRecords">0</strong> with contact data</span><i></i><span><strong id="coachRounds">0</strong> rounds</span><i></i><span>Avg <strong id="coachAverage">—</strong></span></div>
   <div class="coach-panel coach-priority">
     <div class="coach-label">YOUR MAIN FOCUS</div>
     <h2 id="coachHeadline">Your coaching insights will build as you record data.</h2>
@@ -2229,7 +2229,7 @@ function renderContactByClub(list,prefix='club'){
 function update(){
   const balls=shots.length+batchTotal();
   $('total').textContent=shots.length+batches.length;
-  const distances=shots.map(s=>Number(s.carry)||Number(s.batchAverageCarry)||0).filter(v=>v>0);const bcarries=batches.filter(b=>Number(b.averageCarry)>0);const bN=bcarries.reduce((n,b)=>n+(Number(b.count)||1),0);const bSum=bcarries.reduce((n,b)=>n+Number(b.averageCarry)*(Number(b.count)||1),0);
+  const distances=shots.map(s=>Number(s.carry)||Number(s.batchAverageCarry)||0).filter(v=>v>0);const bcarries=batches.filter(b=>Number(b.averageCarry)>0);const bN=bcarries.length;const bSum=bcarries.reduce((n,b)=>n+Number(b.averageCarry),0);
   $('average').textContent=(distances.length+bN)?Math.round((distances.reduce((a,b)=>a+b,0)+bSum)/(distances.length+bN))+'m':'—';
   const recordedContacts=shots.filter(s=>normalizeContact(s.contact));const bc=batchContactSummary();const contactN=recordedContacts.length+bc.total;const goodContacts=recordedContacts.filter(s=>['excellent','good'].includes(normalizeContact(s.contact))).length+bc.counts.excellent+bc.counts.good;
   $('practiceGoodRate').textContent=contactN?Math.round(goodContacts/contactN*100)+'%':'—';
@@ -2345,7 +2345,7 @@ function renderSessions(){
           <span class="session-card-main">
             <span class="session-card-title">${session.isTestData?'SAMPLE TEST SESSION':'Practice Session'}</span>
             <span class="session-card-meta">
-              <span>${count} shots</span>
+              <span>${count} ${session.countMode==='practice-records'?'records':'shots'}</span>
               <span>${escapeHTML(session.duration||'—')} minutes</span>
               <span>Avg carry: ${average==='—'?'—':escapeHTML(average)+'m'}</span>
               <span class="session-card-rate">${contactLabel} good contact</span>
@@ -2409,7 +2409,7 @@ function renderSessionDetail(session){
     <div class="card">
       <div class="section-title">Practice Overview</div>
       <div class="stats detail-stats">
-        <div class="stat"><strong>${escapeHTML(Number(session.count)||(sessionShots.length+sessionBatches.reduce((n,b)=>n+(Number(b.count)||0),0)))}</strong><small>TOTAL SHOTS</small></div>
+        <div class="stat"><strong>${escapeHTML(Number(session.count)||(sessionShots.length+sessionBatches.reduce((n,b)=>n+(Number(b.count)||0),0)))}</strong><small>${session.countMode==='practice-records'?'PRACTICE RECORDS':'TOTAL SHOTS'}</small></div>
         <div class="stat"><strong>${escapeHTML(session.duration||'—')}</strong><small>MINUTES</small></div>
         <div class="stat"><strong class="good-rate">${contactMetrics.total?contactMetrics.rate+'% ('+contactMetrics.total+' recorded)':'Not recorded'}</strong><small>GOOD CONTACT</small></div>
       </div>
