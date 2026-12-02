@@ -2204,10 +2204,12 @@ function buildCoachAnalysis(){
   const weakContacts=Object.entries(contactCounts).filter(([key])=>!['excellent','good'].includes(key)).sort((a,b)=>b[1]-a[1]);
   const clubStats={};
   practiceShots.forEach(shot=>{
+    const contact=normalizeContact(shot.contact);
+    if(!contact)return;
     const club=String(shot.club||'Unknown');
     if(!clubStats[club])clubStats[club]={total:0,good:0};
     clubStats[club].total++;
-    if(['excellent','good'].includes(normalizeContact(shot.contact)))clubStats[club].good++;
+    if(['excellent','good'].includes(contact))clubStats[club].good++;
   });
   const clubWeakness=Object.entries(clubStats).filter(([,v])=>v.total>=5).map(([club,v])=>({club,total:v.total,rate:v.good/v.total*100})).filter(v=>v.rate<55).sort((a,b)=>a.rate-b.rate);
   const directionCounts={};
@@ -2241,7 +2243,7 @@ function buildCoachAnalysis(){
   const recordedPenalties=penaltyRounds.reduce((sum,r)=>sum+r.penalties,0);
   const fairways=rounds.flatMap(r=>r.fairways);
   const fairwayHitRate=fairways.length?fairways.filter(v=>v==='Hit').length/fairways.length*100:null;
-  const puttRounds=rounds.filter(r=>r.putts.length>=9);
+  const puttRounds=rounds.filter(r=>r.putts.length===18);
   const averagePutts=puttRounds.length?puttRounds.reduce((sum,r)=>sum+r.puttTotal,0)/puttRounds.length:null;
   const holeCount=rounds.length*18;
   const bigNumberRate=holeCount?rounds.reduce((sum,r)=>sum+r.bigNumbers,0)/holeCount*100:0;
