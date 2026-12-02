@@ -1453,6 +1453,28 @@ button,input,select,textarea,.dashboard-coach-link,
   border-radius:12px!important;
 }
 
+
+/* AI Coach foundation — consistent navy / fairway green / gold cards */
+.coach-intro{color:var(--muted);font-size:13px;line-height:1.55;margin:7px 0 16px}
+.coach-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:14px 0}
+.coach-metric{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 9px;min-width:0}
+.coach-metric strong{display:block;font-size:21px;color:var(--good);line-height:1.2}
+.coach-metric span{display:block;color:var(--muted);font-size:9px;line-height:1.35;margin-top:5px;text-transform:uppercase;letter-spacing:.45px}
+.coach-panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:15px;margin:12px 0}
+.coach-panel h2{font-size:15px;margin:0 0 9px;color:var(--text)}
+.coach-panel p{font-size:12px;line-height:1.55;color:var(--muted);margin:0}
+.coach-panel .coach-highlight{color:var(--text);font-size:13px;line-height:1.55}
+.coach-label{font-size:9px;font-weight:850;letter-spacing:.8px;text-transform:uppercase;color:var(--gold);margin-bottom:7px}
+.coach-list{display:grid;gap:10px}
+.coach-item{padding-top:10px;border-top:1px solid var(--line)}
+.coach-item:first-child{padding-top:0;border-top:0}
+.coach-item strong{display:block;font-size:12px;color:var(--text);margin-bottom:4px}
+.coach-item p{font-size:11px}
+.coach-next{border-color:color-mix(in srgb,var(--good) 55%,var(--line));background:linear-gradient(135deg,color-mix(in srgb,var(--good) 13%,var(--panel)),var(--panel) 68%)}
+.coach-next h2{color:var(--good)}
+.coach-footnote{font-size:10px!important;line-height:1.5!important}
+@media(max-width:380px){.coach-metrics{gap:6px}.coach-metric{padding:10px 7px}.coach-metric strong{font-size:18px}}
+
 </style>
 </head>
 <body>
@@ -1494,7 +1516,7 @@ button,input,select,textarea,.dashboard-coach-link,
     <div class="dashboard-coach-content">
       <div class="dashboard-coach-heading">AI Coach</div>
       <div class="dashboard-coach-copy" id="dashboardInsight">Your personal golf insights will appear as you record rounds.</div>
-      <button type="button" class="dashboard-coach-link" onclick="openDashboardDestination('Practice')">View Practice <span>→</span></button>
+      <button type="button" class="dashboard-coach-link" onclick="openDashboardDestination('AI Coach')">View Coach <span>→</span></button>
     </div>
   </div>
 
@@ -1660,12 +1682,47 @@ button,input,select,textarea,.dashboard-coach-link,
     <p class="note">Prototype version 1.0</p>
   </div>
 </section>
+
+<section id="aiCoach" class="hidden">
+  <h1>AI Coach</h1>
+  <div class="coach-intro">Your personal golf performance analyst. GolfMate looks at your practice and completed rounds to help you decide what to work on next.</div>
+  <div class="coach-metrics">
+    <div class="coach-metric"><strong id="coachPracticeShots">0</strong><span>Practice shots analysed</span></div>
+    <div class="coach-metric"><strong id="coachRounds">0</strong><span>Completed rounds</span></div>
+    <div class="coach-metric"><strong id="coachAverage">—</strong><span>Average score</span></div>
+  </div>
+  <div class="coach-panel">
+    <div class="coach-label">Performance overview</div>
+    <h2 id="coachHeadline">Your coaching insights will build as you record data.</h2>
+    <p class="coach-highlight" id="coachOverview">Record practice shots and completed rounds to start building your performance picture.</p>
+  </div>
+  <div class="coach-panel">
+    <div class="coach-label">What is going well</div>
+    <h2>Strengths</h2>
+    <div class="coach-list" id="coachStrengths"><p>Strengths will appear when there is enough recorded data.</p></div>
+  </div>
+  <div class="coach-panel">
+    <div class="coach-label">Where you can improve</div>
+    <h2>Areas to work on</h2>
+    <div class="coach-list" id="coachWeaknesses"><p>GolfMate will look for repeat patterns rather than judge individual shots.</p></div>
+  </div>
+  <div class="coach-panel coach-next">
+    <div class="coach-label">Your next step</div>
+    <h2 id="coachNextTitle">Build a useful baseline</h2>
+    <p class="coach-highlight" id="coachNextStep">Your next practice recommendation will appear here.</p>
+  </div>
+  <div class="coach-panel">
+    <div class="coach-label">About your analysis</div>
+    <p class="coach-footnote" id="coachConfidence">Insights are based only on information you have recorded. Optional or missing statistics are not treated as confirmed results. More rounds and practice sessions will make the analysis more useful.</p>
+  </div>
+</section>
 </main>
 
 <nav>
   <button class="active" onclick="showTab('dashboard',this)">Home</button>
   <button onclick="showTab('practice',this)">Practice</button>
   <button onclick="showTab('history',this)">History</button>
+  <button onclick="showTab('aiCoach',this)">AI Coach</button>
 </nav>
 
 <script src="round-tracker.js"></script>
@@ -2132,6 +2189,168 @@ function savePlayerProfile(){
   $('profileSaveStatus').classList.remove('hidden');
   updateDashboardGreeting();
 }
+
+function buildCoachAnalysis(){
+  const practiceSessions=Array.isArray(sessions)?sessions:[];
+  const practiceShots=practiceSessions.flatMap(session=>Array.isArray(session.shots)?session.shots:[]);
+  const goodShots=practiceShots.filter(shot=>['excellent','good'].includes(normalizeContact(shot.contact))).length;
+  const contactCount=practiceShots.filter(shot=>normalizeContact(shot.contact)).length;
+  const goodRate=contactCount?goodShots/contactCount*100:null;
+  const contactCounts={};
+  practiceShots.forEach(shot=>{
+    const key=normalizeContact(shot.contact);
+    if(key)contactCounts[key]=(contactCounts[key]||0)+1;
+  });
+  const weakContacts=Object.entries(contactCounts).filter(([key])=>!['excellent','good'].includes(key)).sort((a,b)=>b[1]-a[1]);
+  const clubStats={};
+  practiceShots.forEach(shot=>{
+    const club=String(shot.club||'Unknown');
+    if(!clubStats[club])clubStats[club]={total:0,good:0};
+    clubStats[club].total++;
+    if(['excellent','good'].includes(normalizeContact(shot.contact)))clubStats[club].good++;
+  });
+  const clubWeakness=Object.entries(clubStats).filter(([,v])=>v.total>=5).map(([club,v])=>({club,total:v.total,rate:v.good/v.total*100})).filter(v=>v.rate<55).sort((a,b)=>a.rate-b.rate);
+  const directionCounts={};
+  practiceShots.forEach(shot=>{
+    const direction=String(shot.direction||'').trim();
+    if(direction)directionCounts[direction]=(directionCounts[direction]||0)+1;
+  });
+  const directionPattern=Object.entries(directionCounts).sort((a,b)=>b[1]-a[1])[0]||null;
+
+  const rounds=readPersonalRounds().filter(r=>{
+    if(!r||r.completed!==true||!Array.isArray(r.holes)||r.holes.length!==18)return false;
+    const me=(r.players||[]).find(p=>p.id==='player-1');
+    if(!me)return false;
+    return r.holes.every((hole,i)=>{
+      const score=r.scores&&r.scores[String(i)]&&r.scores[String(i)][me.id];
+      return score&&Number.isInteger(Number(score.strokes))&&Number(score.strokes)>0;
+    });
+  }).map(r=>{
+    const me=r.players.find(p=>p.id==='player-1');
+    const holes=r.holes.map((hole,i)=>({hole,score:r.scores[String(i)][me.id]}));
+    const total=holes.reduce((sum,x)=>sum+Number(x.score.strokes),0);
+    const penalties=holes.reduce((sum,x)=>sum+Math.max(0,Number(x.score.penalties)||0),0);
+    const penaltyRecorded=holes.some(x=>Number(x.score.penalties)>0);
+    const putts=holes.filter(x=>x.score.putts!==''&&x.score.putts!=null&&Number.isFinite(Number(x.score.putts))).map(x=>Number(x.score.putts));
+    const fairways=holes.map(x=>x.score.fairway).filter(v=>v==='Hit'||v==='Miss');
+    const bigNumbers=holes.filter(x=>Number(x.score.strokes)-Number(x.hole.par)>=2).length;
+    return {date:r.date||'',course:r.course||'Golf round',total,penalties,penaltyRecorded,putts,puttTotal:putts.reduce((a,b)=>a+b,0),fairways,bigNumbers};
+  });
+  const average=rounds.length?rounds.reduce((sum,r)=>sum+r.total,0)/rounds.length:null;
+  const penaltyRounds=rounds.filter(r=>r.penaltyRecorded);
+  const recordedPenalties=penaltyRounds.reduce((sum,r)=>sum+r.penalties,0);
+  const fairways=rounds.flatMap(r=>r.fairways);
+  const fairwayHitRate=fairways.length?fairways.filter(v=>v==='Hit').length/fairways.length*100:null;
+  const puttRounds=rounds.filter(r=>r.putts.length>=9);
+  const averagePutts=puttRounds.length?puttRounds.reduce((sum,r)=>sum+r.puttTotal,0)/puttRounds.length:null;
+  const holeCount=rounds.length*18;
+  const bigNumberRate=holeCount?rounds.reduce((sum,r)=>sum+r.bigNumbers,0)/holeCount*100:0;
+
+  const strengths=[];
+  const weaknesses=[];
+  if(goodRate!==null&&contactCount>=12&&goodRate>=70){
+    strengths.push({title:'Reliable contact in practice',body:goodRate.toFixed(0)+'% of your recorded shots are marked Good or Excellent. Keep reinforcing the same repeatable routine.'});
+  }
+  if(fairwayHitRate!==null&&fairways.length>=8&&fairwayHitRate>=60){
+    strengths.push({title:'Fairway accuracy',body:'You have hit '+fairwayHitRate.toFixed(0)+'% of the fairways you recorded. Keep prioritising a playable tee shot.'});
+  }
+  if(averagePutts!==null&&puttRounds.length>=2&&averagePutts<=32){
+    strengths.push({title:'Putting results',body:'Your recorded putting average is '+averagePutts.toFixed(1)+' per round across '+puttRounds.length+' rounds.'});
+  }
+  if(rounds.length>=6){
+    const ordered=[...rounds].reverse();
+    const previous=ordered.slice(0,-3),recent=ordered.slice(-3);
+    const prevAvg=previous.reduce((s,r)=>s+r.total,0)/previous.length;
+    const recentAvg=recent.reduce((s,r)=>s+r.total,0)/recent.length;
+    if(recentAvg<prevAvg-1)strengths.push({title:'Scoring trend moving in the right direction',body:'Your latest three rounds average '+recentAvg.toFixed(1)+', compared with '+prevAvg.toFixed(1)+' across earlier rounds.'});
+  }
+  if(goodRate!==null&&contactCount>=12&&goodRate<60){
+    const topIssue=weakContacts[0];
+    weaknesses.push({title:'Contact consistency',body:'Only '+goodRate.toFixed(0)+'% of your recorded shots are Good or Excellent.'+(topIssue?' '+topIssue[0].replace(/^./,c=>c.toUpperCase())+' is your most frequent recorded mishit ('+topIssue[1]+' shots).':'')});
+  }
+  if(clubWeakness.length){
+    const item=clubWeakness[0];
+    weaknesses.push({title:item.club+' needs attention',body:item.rate.toFixed(0)+'% Good / Excellent contact across '+item.total+' recorded shots. This is a useful club-specific practice target.'});
+  }
+  if(recordedPenalties>=2){
+    weaknesses.push({title:'Penalty strokes are appearing in your rounds',body:recordedPenalties+' penalty strokes were explicitly recorded across '+penaltyRounds.length+' rounds. Review the holes where they happened and look for avoidable risk.'});
+  }
+  if(fairwayHitRate!==null&&fairways.length>=8&&fairwayHitRate<50){
+    weaknesses.push({title:'Tee-shot accuracy',body:'You hit '+fairwayHitRate.toFixed(0)+'% of the fairways you recorded. Consider choosing a club and target that keep more tee shots in play.'});
+  }
+  if(averagePutts!==null&&puttRounds.length>=2&&averagePutts>36){
+    weaknesses.push({title:'Putting may be costing strokes',body:'Your recorded putting average is '+averagePutts.toFixed(1)+' across '+puttRounds.length+' rounds. A short-putt and distance-control check could help.'});
+  }
+  if(rounds.length>=2&&bigNumberRate>=25){
+    weaknesses.push({title:'Avoiding big-number holes',body:bigNumberRate.toFixed(0)+'% of your holes were double bogey or worse. Focus on recovery decisions and taking the safe next shot after trouble.'});
+  }
+  if(directionPattern&&practiceShots.length>=12&&directionPattern[1]>=5&&directionPattern[1]/practiceShots.length>=.3){
+    weaknesses.push({title:'A repeated shot pattern',body:directionPattern[0]+' is your most common recorded direction / shape ('+directionPattern[1]+' shots). Track whether this pattern is intentional or a miss.'});
+  }
+
+  let nextTitle='Build a useful baseline';
+  let nextStep='At your next range visit, log your shots as you normally practise. Try to record contact quality and direction consistently. After a few sessions, GolfMate can identify repeat patterns.';
+  if(recordedPenalties>=2){
+    nextTitle='Make better decisions when in trouble';
+    nextStep='Review the holes where penalty strokes were recorded. In your next round, choose a safe target that leaves the ball in play rather than forcing a low-percentage recovery.';
+  }else if(clubWeakness.length){
+    const item=clubWeakness[0];
+    nextTitle='Improve '+item.club+' contact';
+    nextStep='Use your next practice session to focus on '+item.club+' contact. Record each shot normally and compare the next session’s Good / Excellent rate with the current '+item.rate.toFixed(0)+'%.';
+  }else if(goodRate!==null&&contactCount>=12&&goodRate<60){
+    nextTitle='Build more consistent contact';
+    nextStep='Spend the first 15–20 minutes of your next range session on controlled half-swings with a mid-iron. Prioritise centred contact and balance over distance, then log the shots as usual.';
+  }else if(fairwayHitRate!==null&&fairways.length>=8&&fairwayHitRate<50){
+    nextTitle='Keep more tee shots in play';
+    nextStep='Practise a reliable tee-shot shape and pick a wider target. On the course, use the club that gives you the best chance of avoiding trouble, not automatically the longest club.';
+  }else if(averagePutts!==null&&puttRounds.length>=2&&averagePutts>36){
+    nextTitle='Work on putting distance control';
+    nextStep='Include a pace-control putting session: roll putts from different distances and focus on leaving the next putt close. Continue recording putts in your rounds when convenient.';
+  }else if(rounds.length>=2&&bigNumberRate>=25){
+    nextTitle='Reduce double bogeys and worse';
+    nextStep='Practise choosing a safe recovery target. When a hole goes off plan, take the shot that gets you back into position instead of trying to recover everything at once.';
+  }else if(goodRate!==null&&contactCount>=12){
+    nextTitle='Keep your contact pattern consistent';
+    nextStep='Continue recording your normal practice. Compare contact quality by club over the next few sessions before making a major swing change.';
+  }
+
+  let headline='Your coaching baseline is taking shape';
+  let overview='GolfMate has '+practiceSessions.length+' saved practice sessions and '+rounds.length+' completed rounds to learn from.';
+  if(!practiceShots.length&&!rounds.length){
+    headline='Start by recording your game';
+    overview='Save a practice session and complete a round. GolfMate will then begin identifying patterns across your range work and on-course results.';
+  }else if(rounds.length&&practiceShots.length){
+    headline='Practice and course data are connected';
+    const practiceSignal=clubWeakness.length
+      ?clubWeakness[0].club+' has '+clubWeakness[0].rate.toFixed(0)+'% Good / Excellent contact across '+clubWeakness[0].total+' shots'
+      :(goodRate!==null&&contactCount>=12&&goodRate<60?'only '+goodRate.toFixed(0)+'% of recorded practice shots are Good / Excellent':'no clear contact weakness is confirmed yet');
+    overview='Your completed rounds average '+average.toFixed(1)+'. In practice, '+practiceSignal+'. Use this as a practical area to test and track; the data does not prove it caused your scores.';
+  }else if(rounds.length){
+    headline='Your round history is ready to analyse';
+    overview='Your completed rounds average '+average.toFixed(1)+'. Add practice shots to help connect your range work with your on-course results.';
+  }else if(practiceShots.length){
+    headline='Your practice patterns are taking shape';
+    overview='You have recorded '+practiceShots.length+' practice shots. Complete a round to help GolfMate connect practice habits with scoring outcomes.';
+  }
+  if(!strengths.length)strengths.push({title:'More data needed',body:'As you record more shots and rounds, GolfMate will highlight reliable strengths instead of drawing conclusions from a small sample.'});
+  if(!weaknesses.length)weaknesses.push({title:'No confirmed priority yet',body:'There is not enough consistent evidence to identify a clear weakness. Keep recording your normal practice and round statistics where convenient.'});
+  const confidence='Based on '+practiceShots.length+' shot-level practice entries and '+rounds.length+' completed 18-hole rounds. This first version uses transparent on-device rules, not generative AI, and does not claim that a practice pattern caused a scoring result. Optional round statistics are only analysed when explicitly recorded. Greens in Regulation is not used yet because the current tracker does not distinguish a confirmed miss from an unrecorded value.';
+  return {practiceShots:practiceShots.length,rounds:rounds.length,average,headline,overview,strengths,weaknesses,nextTitle,nextStep,confidence};
+}
+function renderAICoach(){
+  const a=buildCoachAnalysis();
+  $('coachPracticeShots').textContent=a.practiceShots;
+  $('coachRounds').textContent=a.rounds;
+  $('coachAverage').textContent=a.average===null?'—':a.average.toFixed(1);
+  $('coachHeadline').textContent=a.headline;
+  $('coachOverview').textContent=a.overview;
+  $('coachStrengths').innerHTML=a.strengths.map(x=>'<div class="coach-item"><strong>'+escapeHTML(x.title)+'</strong><p>'+escapeHTML(x.body)+'</p></div>').join('');
+  $('coachWeaknesses').innerHTML=a.weaknesses.map(x=>'<div class="coach-item"><strong>'+escapeHTML(x.title)+'</strong><p>'+escapeHTML(x.body)+'</p></div>').join('');
+  $('coachNextTitle').textContent=a.nextTitle;
+  $('coachNextStep').textContent=a.nextStep;
+  $('coachConfidence').textContent=a.confidence;
+}
+
 function renderDashboard(){
   const rounds=getPersonalCompletedRounds();
   const avg=rounds.length?rounds.reduce((sum,r)=>sum+r.score,0)/rounds.length:null;
@@ -2172,8 +2391,9 @@ function renderDashboard(){
       }
     }
   }
-  if(rounds.length)$('dashboardInsight').textContent='Your average is '+avg.toFixed(1)+'. Focus on course management and avoiding unnecessary penalty strokes to lower your scores.';
-  else $('dashboardInsight').textContent='Start tracking your rounds hole by hole. As your scores build, your AI Coach can help identify where you can save strokes.';
+  const coach=buildCoachAnalysis();
+  if(rounds.length)$('dashboardInsight').textContent='Your average is '+avg.toFixed(1)+'. '+coach.nextStep;
+  else $('dashboardInsight').textContent=coach.overview;
 }
 function openDashboardDestination(label){
   const button=[...document.querySelectorAll('nav button')].find(b=>b.textContent.trim()===label);
@@ -2203,7 +2423,7 @@ function savePersonalTarget(){
 $('personalTarget').addEventListener('change',()=>{$('customTarget').classList.toggle('hidden',$('personalTarget').value!=='custom');});
 $('savePersonalTargetButton').addEventListener('click',savePersonalTarget);
 function showTab(tab,button){
-  ['dashboard','practice','history','sessionDetail','profile','roundTracker'].forEach(id=>{
+  ['dashboard','practice','history','sessionDetail','profile','roundTracker','aiCoach'].forEach(id=>{
     const section=$(id);
     if(section){
       section.classList.toggle('hidden',id!==tab);
@@ -2211,10 +2431,11 @@ function showTab(tab,button){
     }
   });
   document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
-  const active=button||[...document.querySelectorAll('nav button')].find(b=>b.textContent.trim()===(tab==='dashboard'?'Home':tab==='practice'?'Practice':tab==='history'?'History':tab==='roundTracker'?'Round':'Profile'));
+  const active=button||[...document.querySelectorAll('nav button')].find(b=>b.textContent.trim()===(tab==='dashboard'?'Home':tab==='practice'?'Practice':tab==='history'?'History':tab==='roundTracker'?'Round':tab==='aiCoach'?'AI Coach':'Profile'));
   if(active)active.classList.add('active');
   if(tab==='history')renderSessions();
   if(tab==='dashboard')renderDashboard();
+  if(tab==='aiCoach')renderAICoach();
   if(tab==='profile')renderPlayerProfile();
   window.scrollTo(0,0);
 }
