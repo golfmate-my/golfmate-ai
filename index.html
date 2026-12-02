@@ -2086,6 +2086,15 @@ function addBatch(){
 function deleteBatch(i){if(saved)return;batches.splice(i,1);update();}
 function batchTotal(list=batches){return list.reduce((n,b)=>n+(Number(b.count)||0),0);}
 function batchContactSummary(list=batches){const c={excellent:0,good:0,fat:0,thin:0,topped:0,other:0};list.forEach(b=>Object.keys(c).forEach(k=>c[k]+=Number(b.contacts&&b.contacts[k])||0));const n=Object.values(c).reduce((a,v)=>a+v,0);return {counts:c,total:n,goodRate:n?Math.round((c.excellent+c.good)/n*100):null};}
+function getSessionContactMetrics(session){
+  const shots=Array.isArray(session&&session.shots)?session.shots:[];
+  const batches=Array.isArray(session&&session.batches)?session.batches:[];
+  const shotMetrics=contactBreakdown(shots);
+  const batchMetrics=batchContactSummary(batches);
+  const total=shotMetrics.total+batchMetrics.total;
+  const good=shots.filter(s=>['excellent','good'].includes(normalizeContact(s&&s.contact))).length+batchMetrics.counts.excellent+batchMetrics.counts.good;
+  return {total,good,rate:total?Math.round(good/total*100):null};
+}
 function renderBatchList(list,prefix='batch'){
  if(!list.length)return '';
  return '<div class="batch-history-list">'+list.map((b,i)=>{const c=b.contacts||{},tracked=Object.values(c).reduce((a,v)=>a+(Number(v)||0),0);return '<div class="club-shot-row"><div class="club-shot-main"><strong>'+escapeHTML(b.club)+' · '+b.count+' balls</strong><small>'+(tracked?'Contact: '+['excellent','good','fat','thin','topped','other'].filter(k=>Number(c[k])>0).map(k=>k+' '+c[k]).join(', '):'Contact not recorded')+(b.direction?' · '+escapeHTML(b.direction):'')+(b.notes?' · '+escapeHTML(b.notes):'')+'</small></div><span class="club-shot-distance">'+(b.averageCarry?escapeHTML(b.averageCarry)+'m avg':'—')+'</span>'+(prefix==='live'?'<button class="danger" onclick="deleteBatch('+i+')" '+(saved?'disabled':'')+'>Undo</button>':'')+'</div>';}).join('')+'</div>';
@@ -2137,10 +2146,11 @@ function contactBreakdown(list){
     const key=normalizeContact(shot&&shot.contact);
     if(key)counts[key]++;
   });
-  const total=list.length;
+  const total=Object.values(counts).reduce((sum,n)=>sum+n,0);
   return{
     total,
-    goodRate:total?Math.round((counts.excellent+counts.good)/total*100):0,
+    shotCount:list.length,
+    goodRate:total?Math.round((counts.excellent+counts.good)/total*100):null,
     categories:contactCategories.map(category=>({
       ...category,
       count:counts[category.key],
@@ -2258,6 +2268,7 @@ function saveSession(){
     saved=true;
     update();
     renderSessions();
+    window.dispatchEvent(new CustomEvent('golfmate:data-updated',{detail:{key:'gm_sessions'}}));
   }catch(e){
     sessions.shift();
     alert('Could not save this session. Your current practice is still on screen.');
@@ -2307,9 +2318,11 @@ function renderSessions(){
     const totalDuration=entries.reduce((sum,{session})=>sum+(Number(session.duration)||0),0);
     const legacyEntries=entries.filter(({session})=>!Array.isArray(session.shots)||session.shots.length===0);
     const batchMetrics=batchContactSummary(dayBatches);
-    const allContactCount=dayShots.filter(x=>normalizeContact(x.contact)).length+batchMetrics.total;
-    const allGoodCount=dayShots.filter(x=>['excellent','good'].includes(normalizeContact(x.contact))).length+batchMetrics.counts.excellent+batchMetrics.counts.good;
-    const goodContactLabel=allContactCount?Math.round(allGoodCount/allContactCount*100)+'%':'—';
+    const dailyContact=entries.reduce((tot,{session})=>{
+      const m=getSessionContactMetrics(session);
+      tot.total+=m.total;tot.good+=m.good;return tot;
+    },{total:0,good:0});
+    const goodContactLabel=dailyContact.total?Math.round(dailyContact.good/dailyContact.total*100)+'%':'—';
     const dataNote=legacyEntries.length&&dayShots.length?
       '<div class="note">Contact quality and shot details are based on recorded shot-level data; older sessions may only contain totals.</div>':
       legacyEntries.length&&!dayShots.length?
@@ -2322,7 +2335,7 @@ function renderSessions(){
       const distances=hasShots?session.shots.map(s=>Number(s.carry)||Number(s.batchAverageCarry)||0).filter(v=>v>0):[];
       const batchDistances=hasBatches?session.batches.filter(b=>Number(b.averageCarry)>0):[];const weightedN=batchDistances.reduce((n,b)=>n+Number(b.count),0);const weightedSum=batchDistances.reduce((n,b)=>n+Number(b.averageCarry)*Number(b.count),0);
       const average=(distances.length+weightedN)?Math.round((distances.reduce((sum,value)=>sum+value,0)+weightedSum)/(distances.length+weightedN)):(session.average==null?'—':session.average);
-      const bc=hasBatches?batchContactSummary(session.batches):{total:0,counts:{excellent:0,good:0}};const cn=(hasShots?session.shots.filter(x=>normalizeContact(x.contact)).length:0)+bc.total;const gn=(hasShots?session.shots.filter(x=>['excellent','good'].includes(normalizeContact(x.contact))).length:0)+bc.counts.excellent+bc.counts.good;const contactLabel=cn?Math.round(gn/cn*100)+'%':'Not recorded';
+      const contactMetrics=getSessionContactMetrics(session);const contactLabel=contactMetrics.total?contactMetrics.rate+'% good contact':'Not recorded';
       return `
         <button class="session-card" onclick="openSession(${index})">
           <span class="session-card-main">
@@ -2376,6 +2389,7 @@ function renderSessionDetail(session){
   const sessionShots=Array.isArray(session.shots)?session.shots:[];
   const sessionBatches=Array.isArray(session.batches)?session.batches:[];
   const metrics=contactBreakdown(sessionShots);
+  const contactMetrics=getSessionContactMetrics(session);
   const shotRows=sessionShots.length?sessionShots.map(shot=>`
     <div class="shot">
       <div>
@@ -2394,7 +2408,7 @@ function renderSessionDetail(session){
       <div class="stats detail-stats">
         <div class="stat"><strong>${escapeHTML(Number(session.count)||sessionShots.length)}</strong><small>TOTAL SHOTS</small></div>
         <div class="stat"><strong>${escapeHTML(session.duration||'—')}</strong><small>MINUTES</small></div>
-        <div class="stat"><strong class="good-rate">${(sessionShots.length||sessionBatches.length)?(sessionShots.length?metrics.goodRate+'%':'Batch data'):'—'}</strong><small>GOOD CONTACT</small></div>
+        <div class="stat"><strong class="good-rate">${contactMetrics.total?contactMetrics.rate+'% ('+contactMetrics.total+' recorded)':'Not recorded'}</strong><small>GOOD CONTACT</small></div>
       </div>
     </div>
     <div class="card">
@@ -2420,6 +2434,7 @@ function csvCell(value){
 }
 
 function exportCSV(){
+  try{const latest=JSON.parse(localStorage.getItem('gm_sessions')||'[]');if(Array.isArray(latest))sessions=latest;}catch(e){}
   if(!sessions.length){
     alert('No saved practice sessions to export.');
     return;
@@ -2434,8 +2449,9 @@ function exportCSV(){
     const hasShots=sessionShots.length>0;
     const distances=hasShots?sessionShots.map(s=>Number(s.carry)||Number(s.batchAverageCarry)||0).filter(v=>v>0):[];const exportBatches=Array.isArray(session.batches)?session.batches:[];const batchCarryN=exportBatches.filter(b=>Number(b.averageCarry)>0).reduce((n,b)=>n+Number(b.count),0);const batchCarrySum=exportBatches.reduce((n,b)=>n+(Number(b.averageCarry)>0?Number(b.averageCarry)*Number(b.count):0),0);
     const average=(distances.length+batchCarryN)?Math.round((distances.reduce((sum,value)=>sum+value,0)+batchCarrySum)/(distances.length+batchCarryN)):(session.average==null?'':session.average);
-    const goodContact=hasShots?contactBreakdown(sessionShots).goodRate:'Not recorded';
-    const total=Number(session.count)||sessionShots.length;
+    const contactMetrics=getSessionContactMetrics(session);
+    const goodContact=contactMetrics.total?contactMetrics.rate:'Not recorded';
+    const total=Number(session.count)||(sessionShots.length+exportBatches.reduce((n,b)=>n+(Number(b.count)||0),0));
 
     rows.push([
       'Session Summary',
@@ -2494,7 +2510,9 @@ function readPersonalRounds(){
   }catch(e){return [];}
 }
 function getPersonalCompletedRoundCount(){
-  return readPersonalRounds().filter(r=>r&&r.completed===true&&Array.isArray(r.players)&&(r.players||[]).some(p=>p.id==='player-1')).length;
+  // Use the exact same validation as the average and AI Coach: a completed,
+  // fully scored 18-hole round for the primary player.
+  return getPersonalCompletedRounds().length;
 }
 function getPersonalCompletedRounds(){
   return readPersonalRounds().filter(r=>{
@@ -2927,17 +2945,19 @@ function showTab(tab,button){
   window.scrollTo({top:0,behavior:'instant'});
 }
 
-// Keep visible summaries in sync when practice or round records change in another tab.
-window.addEventListener('storage',event=>{
-  if(event.key==='gm_sessions'||event.key==='gm_round_tracker_sessions_v1'){
-    if(event.key==='gm_sessions'){
-      try{const latest=JSON.parse(localStorage.getItem('gm_sessions')||'[]');if(Array.isArray(latest))sessions=latest;}catch(e){}
-    }
+// Keep visible summaries in sync after same-tab saves and cross-tab updates.
+function refreshVisibleData(key){
+  if(key==='gm_sessions'){
+    try{const latest=JSON.parse(localStorage.getItem('gm_sessions')||'[]');if(Array.isArray(latest))sessions=latest;}catch(e){}
+  }
+  if(key==='gm_sessions'||key==='gm_round_tracker_sessions_v1'){
     if(!$('aiCoach').classList.contains('hidden'))renderAICoach();
     if(!$('dashboard').classList.contains('hidden'))renderDashboard();
     if(!$('history').classList.contains('hidden'))renderSessions();
   }
-});
+}
+window.addEventListener('storage',event=>refreshVisibleData(event.key));
+window.addEventListener('golfmate:data-updated',event=>refreshVisibleData(event.detail&&event.detail.key));
 
 $('savePlayerProfile').addEventListener('click',savePlayerProfile);
 $('practiceDate').addEventListener('change',persistDraft);
