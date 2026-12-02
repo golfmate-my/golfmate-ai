@@ -2339,7 +2339,7 @@ function renderSessions(){
       return `
         <button class="session-card" onclick="openSession(${index})">
           <span class="session-card-main">
-            <span class="session-card-title">Practice Session</span>
+            <span class="session-card-title">${session.isTestData?'SAMPLE TEST SESSION':'Practice Session'}</span>
             <span class="session-card-meta">
               <span>${count} shots</span>
               <span>${escapeHTML(session.duration||'—')} minutes</span>
@@ -2400,7 +2400,7 @@ function renderSessionDetail(session){
     </div>`).join(''):'<div class="empty">No shots recorded in this practice. Contact quality is not available for this older session.</div>';
 
   $('sessionDetailContent').innerHTML=`
-    <h1>Practice Details</h1>
+    <h1>Practice Details${session.isTestData?' · TEST DATA':''}</h1>
     <div class="sub">${escapeHTML(sessionDateValue(session)||'Practice Session')} · ${escapeHTML(session.duration||'—')} minutes</div>
     <div class="card">
       <div class="section-title">Practice Overview</div>
@@ -2453,7 +2453,7 @@ function exportCSV(){
     const total=Number(session.count)||(sessionShots.length+exportBatches.reduce((n,b)=>n+(Number(b.count)||0),0));
 
     rows.push([
-      'Session Summary',
+      session.isTestData?'TEST - Session Summary':'Session Summary',
       session.date||'',
       session.duration||'',
       total,
@@ -2469,7 +2469,7 @@ function exportCSV(){
 
     sessionShots.forEach(shot=>{
       rows.push([
-        'Shot Detail',
+        session.isTestData?'TEST - Shot Detail':'Shot Detail',
         session.date||'',
         session.duration||'',
         total,
@@ -2484,8 +2484,8 @@ function exportCSV(){
       ]);
     });
     (Array.isArray(session.batches)?session.batches:[]).forEach(batch=>{
-      rows.push(['Practice Batch',session.date||'',session.duration||'',total,average,goodContact,batch.club||'',batch.averageCarry==null?'':batch.averageCarry,'',batch.direction||'',batch.notes||'',batch.time||'']);
-      const c=batch.contacts||{};Object.entries(c).forEach(([quality,count])=>{if(Number(count)>0)rows.push(['Batch Contact Count',session.date||'',session.duration||'',total,average,goodContact,batch.club||'',batch.averageCarry==null?'':batch.averageCarry,quality,count,'',batch.time||'']);});
+      rows.push([session.isTestData?'TEST - Practice Batch':'Practice Batch',session.date||'',session.duration||'',total,average,goodContact,batch.club||'',batch.averageCarry==null?'':batch.averageCarry,'',batch.direction||'',batch.notes||'',batch.time||'']);
+      const c=batch.contacts||{};Object.entries(c).forEach(([quality,count])=>{if(Number(count)>0)rows.push([session.isTestData?'TEST - Batch Contact Count':'Batch Contact Count',session.date||'',session.duration||'',total,average,goodContact,batch.club||'',batch.averageCarry==null?'':batch.averageCarry,quality,count,'',batch.time||'']);});
     });
   });
 
@@ -2944,6 +2944,144 @@ function showTab(tab,button){
   window.scrollTo({top:0,behavior:'instant'});
 }
 
+const GM_TEST_BATCH_ID='gm-qa-sync-20261202-v1';
+function gmTestDate(daysAgo){
+  const d=new Date();d.setDate(d.getDate()-daysAgo);
+  return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+}
+function gmReadArray(key){
+  try{const value=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(value)?value:[];}catch(e){return [];}
+}
+function gmMakeTestRound(index,firstNine,secondNine,tee,daysAgo){
+  const course=window.GolfMateRoundTracker.courses.kgpa;
+  const source=[...course.nines[firstNine],...course.nines[secondNine]];
+  const teeIndex=course.teeIndex[tee];
+  const holes=source.map((h,i)=>({roundHole:i+1,courseHole:h[0],nine:i<9?firstNine:secondNine,par:h[1],strokeIndex:h[2]||null,distance:Number(h[teeIndex])||0}));
+  const increments=[1,2,1,2,2,1,2,1,2,2,1,2,1,2,1,2,1,2];
+  const scores={};
+  holes.forEach((hole,i)=>{
+    const strokes=hole.par+increments[(i+index)%increments.length];
+    scores[String(i)]={'player-1':{
+      strokes,putts:(i%4===0?3:2),
+      penalties:(i===4+index?1:0),
+      ob:(i===4+index&&index===0?1:0),
+      water:(i===12&&index===1?1:0),
+      hazard:0,lostBall:0,unplayable:0,
+      fairway:hole.par===3?'N/A':(i%3===0?'Miss':'Hit'),
+      gir:strokes<=hole.par+1
+    }};
+  });
+  const now=new Date().toISOString(),date=gmTestDate(daysAgo);
+  return {
+    id:GM_TEST_BATCH_ID+'-round-'+index,
+    testBatchId:GM_TEST_BATCH_ID,isTestData:true,testLabel:'GM TEST DATA',
+    course:course.name,courseId:'kgpa',layout:'27-hole course',
+    firstNine,secondNine,tee,unit:'m',date,
+    players:[{id:'player-1',name:'QA Sample Golfer',handicap:32}],
+    agreements:[],holes,scores,createdAt:now,updatedAt:now,
+    completedAt:now,completed:true
+  };
+}
+function gmMakeTestPracticeSessions(){
+  const shot=(club,carry,contact,direction,notes,time)=>({club,carry,contact,direction,notes,time});
+  const batch=(club,count,averageCarry,contacts,direction,notes,time)=>({club,count,averageCarry,contacts,direction,notes,time});
+  const raw=[
+    {days:13,duration:50,shots:[
+      shot('Driver',218,'Good','Push-draw','Controlled tee shot','09:05'),
+      shot('Driver',224,'Excellent','Push-draw','Balanced finish','09:08'),
+      shot('7 Iron',139,'Fat','Straight','Low point behind ball','09:12'),
+      shot('7 Iron',143,'Good','Draw','Better strike','09:15'),
+      shot('PW',101,'Excellent','Straight','Solid contact','09:19'),
+      shot('SW',88,'Thin','Fade','Needs cleaner strike','09:22')
+    ],batches:[]},
+    {days:9,duration:65,shots:[],batches:[
+      batch('Driver',10,220,{excellent:2,good:4,fat:2,thin:1,topped:1,other:0},'Push-draw','Fairway finder set','10:05'),
+      batch('7 Iron',10,140,{excellent:3,good:3,fat:2,thin:1,topped:1,other:0},'Draw','Mid-iron contact','10:20'),
+      batch('PW',10,102,{excellent:5,good:3,fat:1,thin:1,topped:0,other:0},'Straight','Wedge distance control','10:35')
+    ]},
+    {days:5,duration:45,shots:[
+      shot('5 Wood',170,'Good','Draw','Targeted tee shot','16:02'),
+      shot('5 Wood',174,'Excellent','Straight','Good balance','16:05'),
+      shot('8 Iron',130,'Fat','Straight','Low point check','16:09'),
+      shot('8 Iron',134,'Good','Draw','Improved contact','16:12')
+    ],batches:[
+      batch('8 Iron',8,132,{excellent:2,good:3,fat:2,thin:1,topped:0,other:0},'Draw','Repeatable strike set','16:18')
+    ]},
+    {days:2,duration:55,shots:[],batches:[
+      batch('Hybrid',12,169,{excellent:3,good:5,fat:2,thin:1,topped:1,other:0},'Push-draw','Long-club control','08:40'),
+      batch('SW',8,89,{excellent:3,good:3,fat:1,thin:1,topped:0,other:0},'Straight','Short-game distance','08:58')
+    ]}
+  ];
+  return raw.map((x,i)=>{
+    const shotCarries=x.shots.map(s=>Number(s.carry)||0).filter(v=>v>0);
+    const batchCount=x.batches.reduce((n,b)=>n+b.count,0);
+    const weightedBatch=x.batches.reduce((n,b)=>n+(b.averageCarry>0?b.averageCarry*b.count:0),0);
+    const batchCarryCount=x.batches.reduce((n,b)=>n+(b.averageCarry>0?b.count:0),0);
+    const contactFat=x.shots.filter(s=>normalizeContact(s.contact)==='fat').length+x.batches.reduce((n,b)=>n+(Number(b.contacts.fat)||0),0);
+    return {
+      id:GM_TEST_BATCH_ID+'-practice-'+(i+1),
+      testBatchId:GM_TEST_BATCH_ID,isTestData:true,testLabel:'GM TEST DATA',
+      date:gmTestDate(x.days),duration:String(x.duration),
+      count:x.shots.length+batchCount,
+      average:(shotCarries.length+batchCarryCount)?Math.round((shotCarries.reduce((a,b)=>a+b,0)+weightedBatch)/(shotCarries.length+batchCarryCount)):null,
+      batches:x.batches,shots:x.shots,fat:contactFat
+    };
+  });
+}
+function loadGMSampleData(){
+  if(!confirm('Add 3 clearly labelled sample rounds and 4 sample practice sessions to this browser? Your existing records will be kept.'))return;
+  const oldRounds=gmReadArray('gm_round_tracker_sessions_v1');
+  const oldSessions=gmReadArray('gm_sessions');
+  const testRounds=[
+    gmMakeTestRound(0,'Hills','Lakes','Blue',14),
+    gmMakeTestRound(1,'Lakes','Forest','White',7),
+    gmMakeTestRound(2,'Forest','Hills','Red',2)
+  ];
+  const testSessions=gmMakeTestPracticeSessions();
+  const rounds=[...oldRounds,...testRounds.filter(r=>!oldRounds.some(x=>x&&x.id===r.id))];
+  const sessions=[...oldSessions,...testSessions.filter(s=>!oldSessions.some(x=>x&&x.id===s.id))];
+  try{
+    localStorage.setItem('gm_round_tracker_sessions_v1',JSON.stringify(rounds));
+    localStorage.setItem('gm_sessions',JSON.stringify(sessions));
+  }catch(e){
+    try{localStorage.setItem('gm_round_tracker_sessions_v1',JSON.stringify(oldRounds));localStorage.setItem('gm_sessions',JSON.stringify(oldSessions));}catch(restoreError){}
+    alert('Sample data could not be saved. Your existing records have been preserved.');
+    return;
+  }
+  refreshVisibleData('gm_round_tracker_sessions_v1');
+  refreshVisibleData('gm_sessions');
+  $('gmTestDataStatus').textContent='Sample data loaded: 3 completed rounds and 4 practice sessions. All are marked TEST DATA.';
+}
+function removeGMSampleData(){
+  if(!confirm('Remove only GolfMate sample test records? Your real rounds, practice sessions and drafts will be kept.'))return;
+  const rounds=gmReadArray('gm_round_tracker_sessions_v1');
+  const sessions=gmReadArray('gm_sessions');
+  const keptRounds=rounds.filter(r=>!r||r.testBatchId!==GM_TEST_BATCH_ID);
+  const keptSessions=sessions.filter(s=>!s||s.testBatchId!==GM_TEST_BATCH_ID);
+  try{
+    localStorage.setItem('gm_round_tracker_sessions_v1',JSON.stringify(keptRounds));
+    localStorage.setItem('gm_sessions',JSON.stringify(keptSessions));
+  }catch(e){alert('Could not remove the sample records. Your data has not been intentionally cleared.');return;}
+  refreshVisibleData('gm_round_tracker_sessions_v1');
+  refreshVisibleData('gm_sessions');
+  $('gmTestDataStatus').textContent='Sample test records removed. All non-test records were kept.';
+}
+function initGMTestDataTools(){
+  if(new URLSearchParams(window.location.search).get('test')!=='1')return;
+  const dashboard=$('dashboard');
+  if(!dashboard||$('gmTestDataPanel'))return;
+  dashboard.insertAdjacentHTML('beforeend',`
+    <div class="card" id="gmTestDataPanel" style="border:1px dashed var(--gold)">
+      <div class="section-title">Test Data Tools</div>
+      <div class="note">Synthetic QA records only. Load these to check Dashboard, Round Tracker, Practice, History, AI Coach and CSV. They are marked TEST DATA and can be removed without touching your own records.</div>
+      <button type="button" class="full" id="gmLoadTestData">Load 3 Sample Rounds + 4 Practice Sessions</button>
+      <button type="button" class="secondary full" id="gmRemoveTestData">Remove Sample Test Data</button>
+      <div class="note" id="gmTestDataStatus" aria-live="polite">No sample data has been loaded automatically.</div>
+    </div>`);
+  $('gmLoadTestData').addEventListener('click',loadGMSampleData);
+  $('gmRemoveTestData').addEventListener('click',removeGMSampleData);
+}
+
 // Keep visible summaries in sync after same-tab saves and cross-tab updates.
 function refreshVisibleData(key){
   if(key==='gm_sessions'){
@@ -2953,6 +3091,9 @@ function refreshVisibleData(key){
     if(!$('aiCoach').classList.contains('hidden'))renderAICoach();
     if(!$('dashboard').classList.contains('hidden'))renderDashboard();
     if(!$('history').classList.contains('hidden'))renderSessions();
+    if(key==='gm_round_tracker_sessions_v1'&&window.GolfMateRoundTracker&&window.GolfMateRoundTracker.refreshPreviousRounds){
+      window.GolfMateRoundTracker.refreshPreviousRounds();
+    }
   }
 }
 window.addEventListener('storage',event=>refreshVisibleData(event.key));
@@ -2970,6 +3111,7 @@ renderPlayerProfile();
 update();
 renderSessions();
 renderDashboard();
+initGMTestDataTools();
 </script>
 </body>
 </html>
