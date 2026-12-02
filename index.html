@@ -2654,6 +2654,7 @@ function buildCoachAnalysis(){
     }
   });
   const contactCount=Object.values(contactCounts).reduce((sum,n)=>sum+n,0);
+  const contactRecordCount=individualShots.filter(shot=>normalizeContact(shot.contact)).length+batchSets.reduce((sum,b)=>sum+(b.contactPercentages?1:Object.values(b.contacts||{}).reduce((n,v)=>n+(Number(v)||0),0)),0);
   const goodShots=contactCounts.excellent+contactCounts.good;
   const goodRate=contactCount?goodShots/contactCount*100:null;
   const weakContacts=Object.entries(contactCounts).filter(([key,n])=>!['excellent','good'].includes(key)&&n>0).sort((a,b)=>b[1]-a[1]);
@@ -2710,7 +2711,7 @@ function buildCoachAnalysis(){
     clubRows.filter(v=>v.total>0).sort((a,b)=>b.total-a.total).forEach(item=>{
       const weakest=Object.entries(item.counts).filter(([key,n])=>!['excellent','good'].includes(key)&&n>0).sort((a,b)=>b[1]-a[1])[0];
       if(item.sets>=2||(!item.sets&&item.total>=3)){
-        const detail=item.rate.toFixed(0)+'% Pure / Good'+(item.sets?' across '+item.sets+' percentage-based sets':' across '+item.total+' recorded shots')+(weakest?'; most common issue: '+weakest[0]+' ('+weakest[1]+')':'')+'.';
+        const detail=item.rate.toFixed(0)+'% Pure / Good'+(item.sets?' across '+item.sets+' percentage-based sets':' across '+item.total+' recorded shots')+(weakest?'; most common issue: '+weakest[0]+' ('+weakest[1]+' percentage points)':'')+'.';
         if(item.rate<60)weaknesses.push({title:item.club+' contact pattern',body:detail+(item.total<8?' Early sample—log another set before making a swing change.':' Use this club as a focused practice priority.')});
         else strengths.push({title:item.club+' contact',body:detail});
       }else{
@@ -2819,7 +2820,7 @@ function buildCoachAnalysis(){
   const roundPriority=weaknesses.find(x=>/fairway|putt|penalt|incident|double bogey/i.test(x.title));
   const practiceOverview=practiceEntries?practiceEntries+' practice entries analysed. Percentage sets are compared as estimates per set; individual-shot records remain separate.':'Save a practice set to unlock club-by-club contact analysis.';
   const roundOverview=rounds.length?rounds.length+' completed rounds analysed, averaging '+average.toFixed(1)+'. Round recommendations use recorded scoring, fairways, putts and penalties.':'Complete an 18-hole round to unlock scoring and course-management analysis.';
-  return {practiceShots:practiceEntries,contactRecords:contactCount,rounds:getPersonalCompletedRoundCount(),average,headline,overview,strengths,weaknesses,nextTitle,nextStep,drill,confidence,breakdown,practiceInsights,roundInsights,practiceOverview,roundOverview,roundPriority};
+  return {practiceShots:practiceEntries,contactRecords:contactRecordCount,rounds:getPersonalCompletedRoundCount(),average,headline,overview,strengths,weaknesses,nextTitle,nextStep,drill,confidence,breakdown,practiceInsights,roundInsights,practiceOverview,roundOverview,roundPriority};
 }
 function renderAICoach(){
   const a=buildCoachAnalysis();
