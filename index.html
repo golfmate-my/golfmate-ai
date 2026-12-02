@@ -2302,7 +2302,7 @@ function renderSessions(){
     const dailyMetrics=contactBreakdown(dayShots);
     const totalShots=entries.reduce((sum,{session})=>{
       const shotCount=Array.isArray(session.shots)?session.shots.length:0;
-      return sum+(shotCount||Number(session.count)||0);
+      const recordedCount=Number(session.count); return sum+(Number.isFinite(recordedCount)&&recordedCount>0?recordedCount:shotCount);
     },0);
     const totalDuration=entries.reduce((sum,{session})=>sum+(Number(session.duration)||0),0);
     const legacyEntries=entries.filter(({session})=>!Array.isArray(session.shots)||session.shots.length===0);
