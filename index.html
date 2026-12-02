@@ -2561,6 +2561,12 @@ function savePlayerProfile(){
 }
 
 function buildCoachAnalysis(){
+  // Always read the latest saved practice records before calculating coaching insights.
+  // This prevents stale in-memory data when another tab or app view has saved a session.
+  try{
+    const latestPracticeSessions=JSON.parse(localStorage.getItem('gm_sessions')||'[]');
+    if(Array.isArray(latestPracticeSessions))sessions=latestPracticeSessions;
+  }catch(e){}
   const practiceSessions=Array.isArray(sessions)?sessions:[];
   const individualShots=practiceSessions.flatMap(session=>Array.isArray(session.shots)?session.shots:[]);
   const batchSets=practiceSessions.flatMap(session=>Array.isArray(session.batches)?session.batches:[]);
@@ -2911,12 +2917,27 @@ function showTab(tab,button){
   });
   const active=button||navButtons.find(b=>b.dataset.navTab===tab)||navButtons.find(b=>b.dataset.navTab===(tab==='aiCoach'?'dashboard':tab==='profile'?'dashboard':tab));
   if(active){active.classList.add('active');active.setAttribute('aria-current','page');}
-  if(tab==='history')renderSessions();
+  if(tab==='history'){
+    try{const latest=JSON.parse(localStorage.getItem('gm_sessions')||'[]');if(Array.isArray(latest))sessions=latest;}catch(e){}
+    renderSessions();
+  }
   if(tab==='dashboard')renderDashboard();
   if(tab==='aiCoach')renderAICoach();
   if(tab==='profile')renderPlayerProfile();
   window.scrollTo({top:0,behavior:'instant'});
 }
+
+// Keep visible summaries in sync when practice or round records change in another tab.
+window.addEventListener('storage',event=>{
+  if(event.key==='gm_sessions'||event.key==='gm_round_tracker_sessions_v1'){
+    if(event.key==='gm_sessions'){
+      try{const latest=JSON.parse(localStorage.getItem('gm_sessions')||'[]');if(Array.isArray(latest))sessions=latest;}catch(e){}
+    }
+    if(!$('aiCoach').classList.contains('hidden'))renderAICoach();
+    if(!$('dashboard').classList.contains('hidden'))renderDashboard();
+    if(!$('history').classList.contains('hidden'))renderSessions();
+  }
+});
 
 $('savePlayerProfile').addEventListener('click',savePlayerProfile);
 $('practiceDate').addEventListener('change',persistDraft);
