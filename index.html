@@ -1874,7 +1874,7 @@ nav button:active:not(:disabled){transform:scale(.96)}
   <div class="card practice-session-setup">
     <div class="practice-card-heading">
       <div><div class="practice-eyebrow">SESSION DETAILS</div><div class="section-title">Your practice session</div></div>
-      <span class="practice-status">● READY</span>
+      <span class="practice-status" id="practiceStatus">● READY</span>
     </div>
     <div class="grid">
       <div><label for="practiceDate">Date</label><input type="date" id="practiceDate"></div>
@@ -1887,7 +1887,7 @@ nav button:active:not(:disabled){transform:scale(.96)}
   </div>
 
   <div class="card practice-log-card">
-    <div class="practice-card-heading"><div><div class="practice-eyebrow">RANGE SET</div><div class="section-title">Log a practice set</div></div><div class="shot-number" id="practiceShotNumber">0 SETS</div></div>
+    <div class="practice-card-heading"><div><div class="practice-eyebrow">RANGE SET</div><div class="section-title">Record a practice set</div></div><div class="shot-number" id="practiceShotNumber">0 SETS</div></div>
     <p class="practice-helper">Choose a club and estimate the contact percentages for the set. No need to count individual shots.</p>
     <label for="batchClub">Club</label><select id="batchClub"><option>Driver</option><option>3 Wood</option><option>5 Wood</option><option>Hybrid</option><option>4 Iron</option><option>5 Iron</option><option>6 Iron</option><option>7 Iron</option><option>8 Iron</option><option>9 Iron</option><option>PW</option><option>GW</option><option>SW</option><option>LW</option></select>
     <div class="practice-distance-heading"><label for="batchCarry">Average carry</label><span>METRES · OPTIONAL</span></div>
@@ -1897,8 +1897,8 @@ nav button:active:not(:disabled){transform:scale(.96)}
     <div class="practice-helper" id="batchContactHint">Select percentages in 5% steps. Other is calculated automatically as the remaining percentage, so you only adjust the categories you want to track.</div>
     <label for="batchDirection">Typical shot shape <span class="practice-optional">OPTIONAL</span></label><select id="batchDirection"><option value="">Not recorded</option><option>Straight</option><option>Draw</option><option>Push-draw</option><option>Fade</option><option>Slice</option><option>Push</option><option>Pull</option><option>Hook</option><option>Pull-hook</option><option>Mixed</option></select>
     <details class="practice-notes"><summary>＋ Add a note <span>OPTIONAL</span></summary><label for="batchNotes">Set notes</label><textarea id="batchNotes" placeholder="What were you working on?"></textarea></details>
-    <button class="full practice-add-shot" id="addBatchButton" onclick="addBatch()">＋ Add Set to Session</button>
-    <div class="practice-helper">Prefer detailed tracking? <button type="button" class="text-button" onclick="toggleIndividualLogger()">Use individual shot logging</button></div>
+    <button class="full practice-add-shot" id="addBatchButton" onclick="addBatch()">＋ Record Set</button>
+    <div class="practice-helper" id="practiceAutoSaveNote">Your entries are automatically saved on this device as you go.</div>
     <div id="individualLogger" class="hidden"><div class="practice-field-heading"><label>Individual shot logging</label><span>ONE AT A TIME</span></div>
       <label for="club">Club</label><select id="club"><option>Driver</option><option>3 Wood</option><option>5 Wood</option><option>Hybrid</option><option>4 Iron</option><option>5 Iron</option><option>6 Iron</option><option>7 Iron</option><option>8 Iron</option><option>9 Iron</option><option>PW</option><option>GW</option><option>SW</option><option>LW</option></select>
       <label for="carry">Carry (metres)</label><div class="carry-stepper"><button type="button" class="stepper-button" onclick="adjustCarry(-1)">−</button><div class="carry-value-wrap"><input type="number" id="carry" min="1" max="400" inputmode="decimal" placeholder="—"><span>m</span></div><button type="button" class="stepper-button" onclick="adjustCarry(1)">+</button></div>
@@ -1923,7 +1923,7 @@ nav button:active:not(:disabled){transform:scale(.96)}
     </details>
     <div id="savedConfirmation" class="confirmation hidden" role="status">Session saved. Your practice is safe in History.</div>
     <div class="saved-actions practice-session-actions">
-      <button class="secondary" id="saveButton" onclick="saveSession()">Finish & Save Session</button>
+      <button class="secondary" id="saveButton" onclick="saveSession()">Finish Practice</button>
       <button class="secondary hidden" id="newPracticeButton" onclick="startNewPractice()">Start New Practice</button>
     </div>
   </div>
@@ -2067,7 +2067,8 @@ function setPracticeState(){
   ['batchClub','batchCarry','batchExcellent','batchGood','batchFat','batchThin','batchTopped','batchOther','batchDirection','batchNotes','addBatchButton'].forEach(id=>{if($(id))$(id).disabled=disabled;});$('practiceDate').disabled=disabled;$('duration').disabled=disabled;
   ['club','carry','contact','direction','notes','addShotButton'].forEach(id=>$(id).disabled=disabled);
   document.querySelectorAll('.stepper-button,.practice-choice').forEach(button=>button.disabled=disabled);
-  $('saveButton').disabled=disabled;$('saveButton').textContent=disabled?'Saved successfully':'Save Session';
+  $('saveButton').disabled=disabled;$('saveButton').textContent=disabled?'Practice Finished':'Finish Practice';
+  if($('practiceStatus'))$('practiceStatus').textContent=(shots.length||batches.length)?'● AUTO-SAVED':'● READY';
   $('savedConfirmation').classList.toggle('hidden',!saved);$('newPracticeButton').classList.toggle('hidden',!saved);
 }
 function toggleIndividualLogger(){ $('individualLogger').classList.toggle('hidden'); }
