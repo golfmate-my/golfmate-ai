@@ -2230,6 +2230,8 @@ function startNewPractice(){
   $('duration').value='60';
   $('carry').value='';
   $('notes').value='';
+  if($('batchCount'))$('batchCount').value='';if($('batchCarry'))$('batchCarry').value='';if($('batchNotes'))$('batchNotes').value='';
+  ['batchExcellent','batchGood','batchFat','batchThin','batchTopped','batchOther'].forEach(id=>{if($(id))$(id).value='0';});
   try{
     localStorage.removeItem(DRAFT_KEY);
   }catch(e){}
@@ -2388,8 +2390,8 @@ function exportCSV(){
   sessions.forEach(session=>{
     const sessionShots=Array.isArray(session.shots)?session.shots:[];
     const hasShots=sessionShots.length>0;
-    const distances=hasShots?sessionShots.map(s=>Number(s.carry)||Number(s.batchAverageCarry)||0).filter(v=>v>0):[];
-    const average=distances.length?Math.round(distances.reduce((sum,value)=>sum+value,0)/distances.length):(session.average==null?'':session.average);
+    const distances=hasShots?sessionShots.map(s=>Number(s.carry)||Number(s.batchAverageCarry)||0).filter(v=>v>0):[];const exportBatches=Array.isArray(session.batches)?session.batches:[];const batchCarryN=exportBatches.filter(b=>Number(b.averageCarry)>0).reduce((n,b)=>n+Number(b.count),0);const batchCarrySum=exportBatches.reduce((n,b)=>n+(Number(b.averageCarry)>0?Number(b.averageCarry)*Number(b.count):0),0);
+    const average=(distances.length+batchCarryN)?Math.round((distances.reduce((sum,value)=>sum+value,0)+batchCarrySum)/(distances.length+batchCarryN)):(session.average==null?'':session.average);
     const goodContact=hasShots?contactBreakdown(sessionShots).goodRate:'Not recorded';
     const total=Number(session.count)||sessionShots.length;
 
