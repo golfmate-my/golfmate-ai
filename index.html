@@ -2536,7 +2536,12 @@ function buildCoachAnalysis(){
   const individualShots=practiceSessions.flatMap(session=>Array.isArray(session.shots)?session.shots:[]);
   const batchSets=practiceSessions.flatMap(session=>Array.isArray(session.batches)?session.batches:[]);
   const batchBalls=batchSets.reduce((sum,b)=>sum+Math.max(0,Number(b.count)||0),0);
-  const totalBalls=individualShots.length+batchBalls;
+  const legacyBalls=practiceSessions.reduce((sum,session)=>{
+    const hasShots=Array.isArray(session.shots)&&session.shots.length>0;
+    const hasBatches=Array.isArray(session.batches)&&session.batches.length>0;
+    return sum+(!hasShots&&!hasBatches?Math.max(0,Number(session.count)||0):0);
+  },0);
+  const totalBalls=individualShots.length+batchBalls+legacyBalls;
   const contactCounts={excellent:0,good:0,fat:0,thin:0,topped:0,other:0};
   const clubStats={};
   const directionCounts={};
@@ -2683,12 +2688,12 @@ function buildCoachAnalysis(){
   }else if(contactCount>0&&goodRate<70){
     nextTitle='Improve strike quality before chasing distance';
     nextStep='Use a mid-iron for 10–15 half-to-three-quarter swings. Keep the finish balanced and note whether contact is Pure, Good, Fat or Thin. Compare the next set with your current '+goodRate.toFixed(0)+'% Pure / Good rate.';
-  }else if(directionPattern&&directionTotal>=3){
-    nextTitle='Check whether your shot shape is intentional';
-    nextStep='Choose one target line and hit a small set while recording the shape. If the ball starts on the intended line and curves as planned, keep it; if it starts offline, record that separately as a miss rather than changing your swing immediately.';
   }else if(totalBalls>0&&contactCount===0){
     nextTitle='Add contact quality to your next range set';
     nextStep='You have logged '+totalBalls+' balls, but no contact breakdown yet. For your next set, count how many were Pure, Good, Fat, Thin, Topped or Other. GolfMate can then show which strike pattern deserves attention.';
+  }else if(directionPattern&&directionTotal>=3){
+    nextTitle='Check whether your shot shape is intentional';
+    nextStep='Choose one target line and hit a small set while recording the shape. If the ball starts on the intended line and curves as planned, keep it; if it starts offline, record that separately as a miss rather than changing your swing immediately.';
   }else if(averagePutts!==null&&averagePutts>36){
     nextTitle='Work on putting distance control';
     nextStep='Roll putts from several distances and focus on leaving the next putt close. Keep recording putts in completed rounds so the trend can be checked.';
