@@ -1839,7 +1839,7 @@ nav button:active:not(:disabled){transform:scale(.96)}
 #dashboard .dashboard-mini-row>span{min-width:0;flex:1;overflow-wrap:anywhere}
 #dashboard .dashboard-mini-row>strong{flex:0 0 auto;max-width:44%;text-align:right;white-space:normal;overflow-wrap:anywhere}
 #dashboard .dashboard-mini-row small{display:block;margin-top:3px}
-#dashboard .dashboard-view-more{display:flex;width:calc(100% - 20px);justify-content:space-between;align-items:center;margin:5px 10px 10px;padding:9px 0 2px;border:0;border-top:1px solid rgba(255,255,255,.12);border-radius:0;background:transparent;color:var(--gold);font-size:10px;font-weight:750;box-shadow:none!important}
+#dashboard .dashboard-view-more{box-sizing:border-box;display:flex;width:calc(100% - 20px);min-height:36px;justify-content:space-between;align-items:center;text-align:left;margin:6px 10px 10px;padding:0 2px;border:0;border-top:1px solid rgba(255,255,255,.12);border-radius:0;background:transparent;color:var(--gold);font-size:10px;line-height:1.2;font-weight:750;box-shadow:none!important}
 #dashboard .dashboard-view-more span{font-size:14px}
 #dashboard .dashboard-empty{padding:12px 2px;text-align:center}
 @media(max-width:380px){#dashboard .dashboard-game-expand>summary{min-height:122px;padding:10px 5px}#dashboard .dashboard-game-expand>summary strong{font-size:24px}#dashboard .dashboard-mini-row{font-size:10px}}
@@ -1865,7 +1865,7 @@ nav button:active:not(:disabled){transform:scale(.96)}
       <details class="dashboard-game-stat dashboard-game-expand">
         <summary><strong id="dashboardRoundTotal">0</strong><span>Rounds</span><small>completed</small><b>Tap to view recent rounds⌄</b></summary>
         <div class="dashboard-game-detail" id="dashboardRecentRounds"><div class="dashboard-empty">No completed rounds yet.</div></div>
-        <button type="button" class="dashboard-view-more" onclick="showTab('roundTracker')">View all rounds <span>→</span></button>
+        <button type="button" class="dashboard-view-more" onclick="showTab('roundTracker'); setTimeout(()=>document.getElementById('gmPrevious')?.scrollIntoView({behavior:'smooth',block:'start'}),180)">View all rounds <span>→</span></button>
       </details>
       <details class="dashboard-game-stat dashboard-game-expand">
         <summary><strong id="dashboardShotTotal">0</strong><span>Practice</span><small>sessions</small><b>Tap to view recent practice⌄</b></summary>
