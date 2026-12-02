@@ -1962,50 +1962,14 @@ nav button:active:not(:disabled){transform:scale(.96)}
   <button type="button" class="coach-back" onclick="showTab('dashboard')">← Home</button>
   <div class="coach-page-heading"><div class="coach-label">GOLFMATE PERFORMANCE</div><h1>AI Coach</h1><p>Your next best step to play better.</p></div>
   <div class="coach-data-line"><span><strong id="coachPracticeShots">0</strong> practice records</span><i></i><span><strong id="coachContactRecords">0</strong> with contact data</span><i></i><span><strong id="coachRounds">0</strong> rounds</span><i></i><span>Avg <strong id="coachAverage">—</strong></span></div>
-  <div class="coach-panel coach-priority">
-    <div class="coach-label">YOUR MAIN FOCUS</div>
-    <h2 id="coachHeadline">Your coaching insights will build as you record data.</h2>
-    <p class="coach-highlight" id="coachOverview">Record practice shots and completed rounds to start building your performance picture.</p>
-    <details class="coach-focus-details">
-      <summary><span>View performance details</span><span class="coach-focus-chevron">＋</span></summary>
-      <div class="coach-focus-detail-content">
-        <div class="coach-practice-breakdown" id="coachPracticeBreakdown"></div>
-        <div class="coach-brief-list" id="coachWeaknesses"></div>
-      </div>
-    </details>
+  <div class="coach-panel coach-priority"><div class="coach-label">VIEW PERFORMANCE DETAILS</div><h2>Understand your game</h2>
+    <details class="coach-focus-details"><summary><span>Practice Analysis</span><span class="coach-focus-chevron">＋</span></summary><div class="coach-focus-detail-content"><p class="coach-highlight" id="coachPracticeOverview"></p><div class="coach-practice-breakdown" id="coachPracticeBreakdown"></div><div class="coach-brief-list" id="coachPracticeInsights"></div></div></details>
+    <details class="coach-focus-details"><summary><span>Round Analysis</span><span class="coach-focus-chevron">＋</span></summary><div class="coach-focus-detail-content"><p class="coach-highlight" id="coachRoundOverview"></p><div class="coach-brief-list" id="coachRoundInsights"></div></div></details>
   </div>
-  <div class="coach-panel coach-next">
-    <div class="coach-label">ONE ACTION TO TAKE</div>
-    <h2 id="coachNextTitle">Build a useful baseline</h2>
-    <p class="coach-highlight" id="coachNextStep">Your next practice recommendation will appear here.</p>
-    <div class="coach-drill" id="coachDrill">
-      <div class="coach-drill-kicker">YOUR PRACTICE DRILL</div>
-      <h3 id="coachDrillTitle">Build your baseline</h3>
-      <p id="coachDrillHow">Record a few focused practice sets to unlock a targeted drill.</p>
-      <div class="coach-drill-meta"><span id="coachDrillDose">10–15 balls</span><span id="coachDrillGoal">Focus on repeatable contact</span></div>
-    </div>
+  <div class="coach-panel coach-next"><div class="coach-label">ACTION TO TAKE</div><h2 id="coachNextTitle">Build a useful baseline</h2><p class="coach-highlight" id="coachNextStep">Your personalised recommendation will appear here.</p>
+    <div class="coach-drill" id="coachDrill"><div class="coach-drill-kicker">YOUR NEXT FOCUS</div><h3 id="coachDrillTitle">Build your baseline</h3><p id="coachDrillHow">Record practice sets or completed rounds to unlock a targeted recommendation.</p><div class="coach-drill-meta"><span id="coachDrillDose">Based on your data</span><span id="coachDrillGoal">Build consistency</span></div></div>
   </div>
-  <div class="coach-panel coach-practice-analysis">
-    <div class="coach-label">PRACTICE ANALYSIS</div><h2>Improve your technique</h2>
-    <p class="coach-highlight" id="coachPracticeOverview"></p>
-    <div class="coach-brief-list" id="coachPracticeInsights"></div>
-    <div class="coach-drill"><div class="coach-drill-kicker">PRACTICE RECOMMENDATION</div><h3 id="coachPracticeActionTitle"></h3><p id="coachPracticeAction"></p></div>
-  </div>
-  <div class="coach-panel coach-round-analysis">
-    <div class="coach-label">ROUND ANALYSIS</div><h2>Improve your course performance</h2>
-    <p class="coach-highlight" id="coachRoundOverview"></p>
-    <div class="coach-brief-list" id="coachRoundInsights"></div>
-    <div class="coach-drill"><div class="coach-drill-kicker">ON-COURSE RECOMMENDATION</div><h3 id="coachRoundActionTitle"></h3><p id="coachRoundAction"></p></div>
-  </div>
-  <details class="coach-more">
-    <summary>More insights <span>＋</span></summary>
-    <div class="coach-more-content">
-      <div class="coach-label">WHAT'S GOING WELL</div>
-      <div class="coach-list" id="coachStrengths"><p>Strengths will appear when there is enough recorded data.</p></div>
-      <div class="coach-label coach-more-gap">ANALYSIS NOTES</div>
-      <p class="coach-footnote" id="coachConfidence">Insights are based only on information you have recorded.</p>
-    </div>
-  </details>
+  <details class="coach-more"><summary>More insights <span>＋</span></summary><div class="coach-more-content"><div class="coach-label">WHAT'S GOING WELL</div><div class="coach-list" id="coachStrengths"><p>Strengths will appear when there is enough recorded data.</p></div><div class="coach-label coach-more-gap">ANALYSIS NOTES</div><p class="coach-footnote" id="coachConfidence">Insights are based only on information you have recorded.</p></div></details>
 </section>
 </main>
 
@@ -2827,6 +2791,30 @@ function buildCoachAnalysis(){
   else if(averagePutts!==null&&averagePutts>36)roundAction={title:'Improve putting distance control',body:'Your average is '+averagePutts.toFixed(1)+' putts per round. Practise pace from 3m, 6m and 9m, aiming to leave the next putt close.'};
   else if(rounds.length&&bigNumberRate>=20)roundAction={title:'Reduce double bogeys or worse',body:bigNumberRate.toFixed(0)+'% of your recorded holes were double bogey or worse. After a mistake, choose the safest recovery and avoid compounding the score.'};
   else if(rounds.length)roundAction={title:'Build scoring consistency',body:'Your current average is '+average.toFixed(1)+'. Keep tracking fairways, putts and penalties so GolfMate can spot where strokes are being lost.'};
+  // Combined action adapts to the data available across practice and completed rounds.
+  if(practiceEntries>0&&rounds.length>0){
+    if(recordedPenalties>=2){
+      nextTitle='Reduce avoidable penalty strokes';
+      nextStep='You recorded '+recordedPenalties+' penalty strokes across '+penaltyRounds.length+' rounds. Keep your range work focused, then choose wider targets and simpler recovery shots on the course.';
+    }else if(weakClub){
+      const issue=Object.entries(weakClub.counts).filter(([key,n])=>!['excellent','good'].includes(key)&&n>0).sort((a,b)=>b[1]-a[1])[0];
+      nextTitle='Improve '+weakClub.club+' contact and transfer it to the course';
+      nextStep='Your '+weakClub.club+' practice sets show '+weakClub.rate.toFixed(0)+'% Pure / Good'+(issue?'; '+issue[0]+' is the most frequent miss':'')+'. Work on repeatable contact at a controlled tempo, then track how this club performs on suitable approach shots. Your rounds currently average '+average.toFixed(1)+'.';
+    }else if(averagePutts!==null&&averagePutts>36){
+      nextTitle='Connect range consistency with better scoring';
+      nextStep='Your practice data has no confirmed weak club, while your rounds average '+average.toFixed(1)+' with '+averagePutts.toFixed(1)+' putts per complete putting round. Maintain your range routine and make putting pace control the next scoring priority.';
+    }else{
+      nextTitle='Build consistency from range to course';
+      nextStep='Your practice data shows '+(goodRate===null?'no confirmed contact percentage':goodRate.toFixed(0)+'% estimated Pure / Good')+' and your completed rounds average '+average.toFixed(1)+'. Repeat your most reliable club pattern in practice, then choose course targets that suit that dependable shot.';
+    }
+    drill={title:weakClub?'Focused '+weakClub.club+' contact':'Range-to-course consistency',how:weakClub?'Use comfortable half-swings with '+weakClub.club+' and focus on repeatable contact. On your next round, note whether this club produces a predictable approach.':'Repeat your most dependable club pattern at the range, then use that shot when the course offers a suitable target.',dose:'One focused practice set, then review next round',goal:'Check whether practice improvements transfer to scoring'};
+  }else if(practiceEntries>0&&rounds.length===0){
+    nextTitle=weakClub?'Improve '+weakClub.club+' contact':'Build a useful practice baseline';
+    nextStep=weakClub?'Your '+weakClub.club+' sets show '+weakClub.rate.toFixed(0)+'% Pure / Good. Focus on the most frequent miss, use a controlled tempo and compare your next set. Round analysis will be available after your first completed round.':'Use your recorded percentages, carry and shot shape to build a baseline. Once you complete a round, GolfMate can connect range patterns with course performance.';
+  }else if(rounds.length>0&&practiceEntries===0){
+    nextTitle=recordedPenalties>=2?'Reduce avoidable penalty strokes':averagePutts!==null&&averagePutts>36?'Improve putting distance control':'Build a more consistent round';
+    nextStep=recordedPenalties>=2?'Your completed rounds contain '+recordedPenalties+' recorded penalty strokes. Review those holes and choose safer targets and simpler recovery shots.':averagePutts!==null&&averagePutts>36?'Your rounds average '+average.toFixed(1)+' and '+averagePutts.toFixed(1)+' putts per complete putting round. Practise pace control from 3m, 6m and 9m.':'Your completed rounds average '+average.toFixed(1)+'. Keep recording fairways, putts and penalties so the coach can identify a reliable scoring priority.';
+  }
   return {practiceShots:practiceEntries,contactRecords:contactRecordCount,rounds:getPersonalCompletedRoundCount(),average,headline,overview,strengths,weaknesses,nextTitle,nextStep,drill,confidence,breakdown,practiceInsights,roundInsights,practiceOverview,roundOverview,roundPriority,roundAction};
 }
 function renderAICoach(){
@@ -2851,10 +2839,6 @@ function renderAICoach(){
   $('coachRoundOverview').textContent=a.roundOverview;
   $('coachPracticeInsights').innerHTML=a.practiceInsights.length?a.practiceInsights.map(x=>'<div class="coach-item"><strong>'+escapeHTML(x.title)+'</strong><p>'+escapeHTML(x.body)+'</p></div>').join(''):'<div class="coach-item"><p>Not enough practice data yet to identify a reliable trend.</p></div>';
   $('coachRoundInsights').innerHTML=a.roundInsights.length?a.roundInsights.map(x=>'<div class="coach-item"><strong>'+escapeHTML(x.title)+'</strong><p>'+escapeHTML(x.body)+'</p></div>').join(''):'<div class="coach-item"><p>Not enough completed-round data yet to identify a reliable trend.</p></div>';
-  $('coachPracticeActionTitle').textContent=a.drill.title;
-  $('coachPracticeAction').textContent=a.drill.how+' '+a.drill.dose+'. Goal: '+a.drill.goal+'.';
-  $('coachRoundActionTitle').textContent=a.roundAction.title;
-  $('coachRoundAction').textContent=a.roundAction.body;
 }
 
 function renderDashboard(){
