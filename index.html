@@ -1828,21 +1828,11 @@ nav button:active:not(:disabled){transform:scale(.96)}
     <div class="dashboard-approved-section-title"><span class="dashboard-bars">▮▮▮</span> YOUR GAME</div>
     <div class="dashboard-approved-stats dashboard-game-stats">
       <div class="dashboard-game-stat"><strong id="dashboardRoundTotal">0</strong><span>Rounds</span><small>completed</small></div>
-      <div class="dashboard-game-stat"><strong id="dashboardShotTotal">0</strong><span>Practice</span><small>records</small></div>
+      <div class="dashboard-game-stat"><strong id="dashboardShotTotal">0</strong><span>Practice</span><small>sessions</small></div>
     </div>
     <div class="dashboard-game-recent">
-      <details class="dashboard-recent-toggle">
-        <summary><span>Your Recent Games</span><b>＋</b></summary>
-        <div class="dashboard-recent-content"><div id="dashboardRecentRounds"></div>
-          <details class="dashboard-view-all"><summary>Older games</summary><div id="dashboardOlderRounds"></div></details>
-        </div>
-      </details>
-      <details class="dashboard-recent-toggle">
-        <summary><span>Your Recent Practice</span><b>＋</b></summary>
-        <div class="dashboard-recent-content"><div id="dashboardRecentPractice"></div>
-          <details class="dashboard-view-all"><summary>Older practice</summary><div id="dashboardOlderPractice"></div></details>
-        </div>
-      </details>
+      <div class="dashboard-mini-row"><span>Last game<small id="dashboardLastGameDate" style="display:block;color:var(--muted)">No completed games yet</small></span><strong id="dashboardLastGameScore">—</strong></div>
+      <div class="dashboard-mini-row"><span>Last practice<small id="dashboardLastPracticeDate" style="display:block;color:var(--muted)">No saved practice yet</small></span><strong id="dashboardLastPracticeInfo">—</strong></div>
     </div>
   </div>
 
@@ -2883,16 +2873,15 @@ function renderDashboard(){
   $('dashboardRoundTotal').textContent=completedRoundCount;
   const practiceSessions=(()=>{try{const data=JSON.parse(localStorage.getItem('gm_sessions')||'[]');return Array.isArray(data)?data:[];}catch(e){return Array.isArray(sessions)?sessions:[];}})();
   const practiceRecords=practiceSessions.reduce((n,s)=>n+(Array.isArray(s.shots)?s.shots.length:0)+(Array.isArray(s.batches)?s.batches.length:0)+((!Array.isArray(s.shots)||!s.shots.length)&&(!Array.isArray(s.batches)||!s.batches.length)?1:0),0);
-  $('dashboardShotTotal').textContent=practiceRecords;
-  const roundRow=r=>'<div class="dashboard-mini-row"><span>'+escapeHTML(r.course)+'<small style="display:block;color:var(--muted)">'+escapeHTML(r.date||'Date not set')+'</small></span><strong>'+r.score+'</strong></div>';
-  const practiceRow=s=>{const n=(Array.isArray(s.shots)?s.shots.length:0)+(Array.isArray(s.batches)?s.batches.length:0)||1;return '<div class="dashboard-mini-row"><span>Practice session<small style="display:block;color:var(--muted)">'+escapeHTML(s.date||'Date not set')+'</small></span><strong>'+n+' records</strong></div>';};
-  const recentRounds=rounds.slice(0,3),olderRounds=rounds.slice(3);
+  $('dashboardShotTotal').textContent=practiceSessions.length;
+  const sortedRounds=rounds.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
   const sortedPractice=practiceSessions.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
-  const recentPractice=sortedPractice.slice(0,3),olderPractice=sortedPractice.slice(3);
-  $('dashboardRecentRounds').innerHTML=recentRounds.length?recentRounds.map(roundRow).join(''):'<div class="dashboard-empty">No completed games yet.</div>';
-  $('dashboardOlderRounds').innerHTML=olderRounds.length?olderRounds.map(roundRow).join(''):'<div class="dashboard-empty">No older games.</div>';
-  $('dashboardRecentPractice').innerHTML=recentPractice.length?recentPractice.map(practiceRow).join(''):'<div class="dashboard-empty">No saved practice yet.</div>';
-  $('dashboardOlderPractice').innerHTML=olderPractice.length?olderPractice.map(practiceRow).join(''):'<div class="dashboard-empty">No older practice.</div>';
+  const lastRound=sortedRounds[0],lastPractice=sortedPractice[0];
+  $('dashboardLastGameDate').textContent=lastRound?(lastRound.course+' · '+(lastRound.date||'Date not set')):'No completed games yet';
+  $('dashboardLastGameScore').textContent=lastRound?String(lastRound.score):'—';
+  $('dashboardLastPracticeDate').textContent=lastPractice?(lastPractice.date||'Date not set'):'No saved practice yet';
+  const lastPracticeCount=lastPractice?((Array.isArray(lastPractice.shots)?lastPractice.shots.length:0)+(Array.isArray(lastPractice.batches)?lastPractice.batches.length:0)):0;
+  $('dashboardLastPracticeInfo').textContent=lastPractice?(lastPracticeCount?lastPracticeCount+' entries':'Saved'):'—';
   const avg=completedRoundCount?rounds.reduce((sum,r)=>sum+r.score,0)/completedRoundCount:null;
   const best=completedRoundCount?Math.min(...rounds.map(r=>r.score)):null;
   const savedTarget=readSavedTarget();
