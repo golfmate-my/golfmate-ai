@@ -508,7 +508,7 @@
       b.type="button";
       b.textContent="Round";
       b.addEventListener("click",showRound);
-      nav.insertBefore(b,nav.lastElementChild);
+      nav.appendChild(b);
       nav.addEventListener("click",e=>{
         const clicked=e.target.closest("button");
         if(clicked&&clicked!==b){
