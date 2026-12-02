@@ -537,20 +537,7 @@
       section.className="hidden";
       main.insertBefore(section,main.firstElementChild);
     }
-    if(![...nav.querySelectorAll("button")].some(b=>b.textContent.trim()==="Round")){
-      const b=document.createElement("button");
-      b.type="button";
-      b.textContent="Round";
-      b.addEventListener("click",showRound);
-      nav.appendChild(b);
-      nav.addEventListener("click",e=>{
-        const clicked=e.target.closest("button");
-        if(clicked&&clicked!==b){
-          $("roundTracker").classList.add("hidden");
-          b.classList.remove("active");
-        }
-      },true);
-    }
+    // Round navigation already exists in index.html; never inject a duplicate.
     return true;
   }
 
@@ -874,7 +861,8 @@
   function getHoleScore(index,pid) {
     const key=String(index);
     if(!round.scores[key])round.scores[key]={};
-    if(!round.scores[key][pid])round.scores[key][pid]={strokes:null,putts:"",penalties:0,fairway:"N/A",gir:false};
+    if(!round.scores[key][pid])round.scores[key][pid]={strokes:null,putts:"",penalties:0,ob:0,water:0,hazard:0,lostBall:0,unplayable:0,fairway:"N/A",gir:false};
+    ["ob","water","hazard","lostBall","unplayable"].forEach(k=>{if(round.scores[key][pid][k]==null)round.scores[key][pid][k]=0;});
     return round.scores[key][pid];
   }
 
@@ -935,7 +923,12 @@
           <details class="gm-stats"><summary>More Stats (optional)</summary>
             <div class="gm-grid">
               <div><label>Putts</label><input type="number" min="0" max="20" data-metric="putts" data-player="${p.id}" value="${esc(s.putts)}"></div>
-              <div><label>Penalties</label><input type="number" min="0" max="20" data-metric="penalties" data-player="${p.id}" value="${esc(s.penalties)}"></div>
+              <div><label>Penalty strokes</label><input type="number" min="0" max="20" data-metric="penalties" data-player="${p.id}" value="${esc(s.penalties)}"></div>
+              <div><label>OB incidents</label><input type="number" min="0" max="20" data-metric="ob" data-player="${p.id}" value="${esc(s.ob)}"></div>
+              <div><label>Water balls</label><input type="number" min="0" max="20" data-metric="water" data-player="${p.id}" value="${esc(s.water)}"></div>
+              <div><label>Hazard incidents</label><input type="number" min="0" max="20" data-metric="hazard" data-player="${p.id}" value="${esc(s.hazard)}"></div>
+              <div><label>Lost balls</label><input type="number" min="0" max="20" data-metric="lostBall" data-player="${p.id}" value="${esc(s.lostBall)}"></div>
+              <div><label>Unplayable lies</label><input type="number" min="0" max="20" data-metric="unplayable" data-player="${p.id}" value="${esc(s.unplayable)}"></div>
               <div><label>Fairway</label><select data-metric="fairway" data-player="${p.id}">${["N/A","Hit","Miss"].map(v=>`<option ${s.fairway===v?"selected":""}>${v}</option>`).join("")}</select></div>
               <div><label>Green in Regulation</label><select data-metric="gir" data-player="${p.id}"><option value="false" ${!s.gir?"selected":""}>No / Not recorded</option><option value="true" ${s.gir?"selected":""}>Yes</option></select></div>
             </div>
@@ -963,10 +956,10 @@
     box.querySelectorAll("[data-metric]").forEach(input=>input.addEventListener("change",()=>{
       const s=getHoleScore(currentHole,input.dataset.player),k=input.dataset.metric;
       if(k==="gir")s.gir=input.value==="true";
-      else if(k==="putts"||k==="penalties"){
+      else if(["putts","penalties","ob","water","hazard","lostBall","unplayable"].includes(k)){
         const v=input.value===""?0:Number(input.value);
         if(!Number.isInteger(v)||v<0||v>20){alert("Enter a whole number from 0 to 20.");return;}
-        s[k]=input.value===""?"":v;
+        s[k]=input.value===""?0:v;
       } else s[k]=input.value;
       saveDraft();
       renderLeaderboard();
