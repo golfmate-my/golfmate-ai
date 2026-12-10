@@ -189,6 +189,26 @@
     provisional: true
   };
 
+  COURSES.bukitberuntung = {
+    name: "Bukit Beruntung Golf",
+    layouts: ["18-hole course"],
+    tees: ["Black","Blue","White","Red (Ladies)"],
+    teeIndex: {Black:3,Blue:4,White:5,"Red (Ladies)":6},
+    fullCourse: [
+      [1,5,5,466,454,454,448],[2,3,11,186,172,160,149],
+      [3,4,15,322,283,276,256],[4,3,17,161,147,140,134],
+      [5,4,13,325,311,299,272],[6,5,9,507,465,447,411],
+      [7,4,3,374,343,341,297],[8,4,7,347,328,316,263],
+      [9,4,1,410,386,383,351],[10,4,8,375,357,334,320],
+      [11,4,2,384,371,358,340],[12,5,10,443,427,421,394],
+      [13,5,6,503,462,453,372],[14,3,18,170,165,139,131],
+      [15,4,16,315,302,298,270],[16,3,12,195,190,128,112],
+      [17,4,4,389,370,361,346],[18,4,14,358,329,315,291]
+    ],
+    provisional: true,
+    verified: "Hole pars, stroke indexes and metre distances transcribed from TheGrint scorecard. Please confirm against the club's current scorecard."
+  };
+
   function readStorage(key, fallback) {
     try {
       const v = JSON.parse(localStorage.getItem(key) || "null");
@@ -572,6 +592,7 @@
           <option value="templer">Templer Park Country Club</option>
           <option value="saujana">Saujana Golf and Country Club</option>
           <option value="tropicana">Tropicana Golf & Country Resort</option>
+          <option value="bukitberuntung">Bukit Beruntung Golf</option>
         </select>
         <label>Course / Layout</label><select id="gmLayout" disabled><option value="">Select golf club first</option></select>
         <div id="gmNineFields" class="gm-grid" hidden>
