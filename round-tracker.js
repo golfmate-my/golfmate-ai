@@ -190,7 +190,7 @@
   };
 
   COURSES.bukitberuntung = {
-    name: "Bukit Beruntung Golf",
+    name: "Bukit Beruntung Golf & Country Club",
     layouts: ["18-hole course"],
     tees: ["Black","Blue","White","Red (Ladies)"],
     teeIndex: {Black:3,Blue:4,White:5,"Red (Ladies)":6},
@@ -592,7 +592,7 @@
           <option value="templer">Templer Park Country Club</option>
           <option value="saujana">Saujana Golf and Country Club</option>
           <option value="tropicana">Tropicana Golf & Country Resort</option>
-          <option value="bukitberuntung">Bukit Beruntung Golf</option>
+          <option value="bukitberuntung">Bukit Beruntung Golf & Country Club</option>
         </select>
         <label>Course / Layout</label><select id="gmLayout" disabled><option value="">Select golf club first</option></select>
         <div id="gmNineFields" class="gm-grid" hidden>
