@@ -189,34 +189,24 @@
     provisional: true
   };
 
-  const bukitBeruntungLayouts = {
-    "East Course": [
-      [5,5,525,466],[3,11,204,172],[4,15,352,283],[3,17,176,147],[4,13,355,311],
-      [5,9,555,465],[4,3,409,343],[4,7,380,328],[4,1,448,386],[4,8,410,357],
-      [4,2,420,371],[5,10,485,427],[5,6,550,462],[3,18,186,165],[4,16,345,302],
-      [3,12,213,190],[4,4,426,370],[4,14,388,329]
-    ],
-    "West Course": [
-      [4,5,383,350],[3,15,153,140],[4,7,373,341],[4,13,377,345],[3,17,139,127],
-      [4,3,351,321],[5,11,523,478],[4,9,395,361],[5,1,499,456],[4,10,401,367],
-      [4,4,351,321],[4,12,372,340],[3,18,172,157],[5,6,547,500],[4,14,328,300],
-      [4,2,410,375],[3,16,170,155],[5,8,543,496]
-    ]
-  };
-
   COURSES.bukitberuntung = {
-    name: "Bukit Beruntung Golf & Country Club",
-    layouts: ["East Course","West Course"],
-    tees: ["Black","Blue"],
-    teeIndex: {Black:3,Blue:4},
-    fullLayouts: Object.fromEntries(
-      Object.entries(bukitBeruntungLayouts).map(([layout,holes])=>[
-        layout,
-        holes.map((h,i)=>[i+1,h[0],h[1],yd(h[2]),yd(h[3])])
-      ])
-    ),
+    name: "Bukit Beruntung Golf",
+    layouts: ["18-hole course"],
+    tees: ["Black","Blue","White","Red"],
+    teeIndex: {Black:3,Blue:4,White:5,Red:6},
+    fullCourse: [
+      [1,5,5,466,454,454,448],[2,3,11,186,172,160,149],
+      [3,4,15,322,283,276,256],[4,3,17,161,147,140,134],
+      [5,4,13,325,311,299,272],[6,5,9,507,465,447,411],
+      [7,4,3,374,343,341,297],[8,4,7,347,328,316,263],
+      [9,4,1,410,386,383,351],[10,4,8,375,357,334,320],
+      [11,4,2,384,371,358,340],[12,5,10,443,427,421,394],
+      [13,5,6,503,462,453,372],[14,3,18,170,165,139,131],
+      [15,4,16,315,302,298,270],[16,3,12,195,190,128,112],
+      [17,4,4,389,370,361,346],[18,4,14,358,329,315,291]
+    ],
     provisional: true,
-    verified: "Published East and West scorecard data; Black and Blue tee distances converted from yards to metres. Confirm current club scorecards before relying on yardages."
+    verified: "Hole pars, stroke indexes and metre distances transcribed from TheGrint scorecard. Please confirm against the club's current scorecard."
   };
 
   function readStorage(key, fallback) {
@@ -602,7 +592,7 @@
           <option value="templer">Templer Park Country Club</option>
           <option value="saujana">Saujana Golf and Country Club</option>
           <option value="tropicana">Tropicana Golf & Country Resort</option>
-          <option value="bukitberuntung">Bukit Beruntung Golf &amp; Country Club</option>
+          <option value="bukitberuntung">Bukit Beruntung Golf</option>
         </select>
         <label>Course / Layout</label><select id="gmLayout" disabled><option value="">Select golf club first</option></select>
         <div id="gmNineFields" class="gm-grid" hidden>
