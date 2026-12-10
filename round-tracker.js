@@ -115,8 +115,8 @@
   COURSES.templer = {
     name: "Templer Park Country Club",
     layouts: ["18-hole course"],
-    tees: ["Black","Blue","White","Red (Ladies)"],
-    teeIndex: {Black:3,Blue:4,White:5,"Red (Ladies)":6},
+    tees: ["Black","Blue","White","Red"],
+    teeIndex: {Black:3,Blue:4,White:5,Red:6},
     fullCourse: [
       [5,11,544,535,505,440],[3,15,190,160,145,120],
       [4,1,430,400,370,350],[4,7,395,365,340,315],
@@ -192,8 +192,8 @@
   COURSES.bukitberuntung = {
     name: "Bukit Beruntung Golf",
     layouts: ["18-hole course"],
-    tees: ["Black","Blue","White","Red"],
-    teeIndex: {Black:3,Blue:4,White:5,Red:6},
+    tees: ["Black","Blue","White","Red (Ladies)"],
+    teeIndex: {Black:3,Blue:4,White:5,"Red (Ladies)":6},
     fullCourse: [
       [1,5,5,466,454,454,448],[2,3,11,186,172,160,149],
       [3,4,15,322,283,276,256],[4,3,17,161,147,140,134],
